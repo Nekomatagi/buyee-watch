@@ -102,6 +102,41 @@ web({
 });
 
 web({
+  key: 'monitorPc',
+  url: '/monitor/pc',
+  note: 'PC status for the monitor: CPU, memory, disks, parts, logs (v0.7.16)',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = await watch.pc.status();',
+    "  msg.headers = { 'Cache-Control': 'no-store' };",
+    '} catch (e) {',
+    '  msg.statusCode = 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'monitorLog',
+  url: '/monitor/log/:group/:name',
+  note: 'The last 300 lines of one log file, as plain text (v0.7.16)',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = watch.pc.log(msg.req.params.group, msg.req.params.name);',
+    "  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' };",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    "  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8' };",
+    '  msg.payload = e.message;',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
   key: 'monitor_customer',
   url: '/monitor/customer/:id',
   note: "One customer's items, loaded when their card is opened (v0.7.8)",

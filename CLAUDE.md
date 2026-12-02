@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.15)
+# Buyee Watch server (v0.7.16)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -7,7 +7,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - Reads watched Yahoo Auctions items on a per-auction schedule (`check-rules.json`: 30 min → 2 h far away, 5 → 15 min, 1 min in the last hour, 5 s in the last 5 min). Buyee links accepted, read via the Yahoo page; never read Buyee.
 - Change-only price/bid history. Emails via Gmail API: 1 hour left, 5 min left, auto-extend, price jump.
 - English title (DeepL) + 2-line summary (Ollama) once per item.
-- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (100 tests).
+- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (103 tests).
 - Customer monitor: http://127.0.0.1:1880/monitor (`lib/monitor.js` + `monitor.html`, Node-RED http nodes from `tools/build-flows.js`).
 - Installs: put changed files in `update\` on the PC; CEO double-clicks `install-update.cmd` (snapshot → copy → restart).
 - Simulator: `npm run simulate` (CEO 77 items + testers A–J, real scheduler, frozen test sets in `tools/sim/sets/`).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.16 2 Dec: 'This PC' section in the monitor (lib/pc.js, /monitor/pc, /monitor/log/:group/:name).
 - v0.7.15 2 Dec: '15 minutes left' email on Normal/All (alerts.js 15m, schedule mark, notified_15m_for migration). Low = 5 min only.
 - v0.7.14 2 Dec: seller stars removed from titles; RELEASE.md + `npm run release-check`.
 - v0.7.13 2 Dec: alert emails from the CEO's mobile redesign artifact (63391c38-…): photo first, short subjects + preview line, 'since you added it' metrics (lib/metrics.js, bar chart), new final price email (Normal/All). Live box / photo viewer / Quiet-Live settings wait for HTTPS.

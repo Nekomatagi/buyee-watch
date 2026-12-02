@@ -7,8 +7,12 @@ Run `npm run release-check` first. It checks the items marked ✓auto.
 3. ✓auto Extension: manifest version = top of extension/CHANGELOG.md (only when the extension changed).
 4. Copy changed files to `D:\buyee-watch\update` and compare fingerprints (md5) with the workspace.
 5. CEO runs `install-update.cmd` (snapshot → copy → restart). Check the monitor shows the new version.
-6. Private GitHub repo for the server + extension: commit and push the same files. Never `.env`, `data/`, logs, or the business plan.
-7. App repo (Nekomatagi/buyee-search-builder): only when the app changes. Spec → Copilot PR → CEO merges.
+6. Private repo `Nekomatagi/buyee-watch`: Claude commits and pushes the same files (git). Never `.env`, `data/`, logs, or the business plan.
+7. App repo `Nekomatagi/buyee-search-builder` (only when the app changes), through Copilot:
+   a. Claude writes the spec as a GitHub issue and assigns it to Copilot.
+   b. Copilot opens a pull request. Claude reviews it and says what to fix.
+   c. CEO merges. Claude checks the release built and the app offers the update within a minute.
+   d. Server-side changes for the same feature ship in the same update (steps 4–6).
 8. Website (Nekomatagi.github.io): only when what we collect or email changes (privacy page).
 9. Notion: one short note on the sprint page (what changed, what waits).
 10. Extension zip for the 4 accounts / Web Store: only when the extension changed.
