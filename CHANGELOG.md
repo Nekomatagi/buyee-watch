@@ -1,5 +1,10 @@
 # Changelog (watch server)
 
+## 0.7.35 (3 Dec 2026): Email buttons that work on a phone
+- Email buttons (Stop alerts, Normal, High, the summary's priority) pointed to 127.0.0.1, which only works on the server PC (CEO, 3 Dec 00:58: nothing worked from Gmail on the iPhone).
+- New **public-links.cmd**: uses Tailscale Funnel (free) to give the PC one HTTPS address and puts **only the /alerts pages** on it. The console, PocketBase and the Node-RED editor stay private. The links are signed, so nobody can change an item without the exact link from the email.
+- Then the CEO adds `PUBLIC_URL=https://<pc>.<tailnet>.ts.net` to `.env` (the script copies the line) and restarts. New emails get working buttons; emails already sent keep the old links.
+
 ## 0.7.34 (3 Dec 2026): Our icon and name in the browser tab
 - The console tab is now called **"Buyee Watch · Console"** and shows our orange-handle icon instead of Node-RED's red one. Same icon on the summary preview, the confirm pages and sent-email copies.
 
