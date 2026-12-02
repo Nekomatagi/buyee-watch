@@ -1,7 +1,7 @@
 # Changelog (watch server)
 
-## 0.7.16 (2 Dec 2026): "This PC" in the monitor
-- New section at the bottom of http://127.0.0.1:1880/monitor (CEO, 2 Dec): CPU now (with the hour's average and peak), memory, every disk the server uses (free GB), how long the PC and the server have been on.
+## 0.7.16 (2 Dec 2026): "Server health" in the monitor
+- New section at the bottom of http://127.0.0.1:1880/monitor (CEO, 2 Dec), titled "Server health on DESKTOP-00996MG" (the PC's name): CPU now (with the hour's average and peak), memory, every disk the server uses (free GB), how long the PC and the server have been on.
 - CPU chart for the last hour, one bar a minute. Over 85% turns orange.
 - Each part, green or red: Node-RED, PocketBase, Ollama, and the heartbeat the watchdog checks.
 - Log files (server logs and the daily event logs), newest first. Click one to read its last 300 lines. Only .txt, .log and .jsonl files in those two folders can be opened.

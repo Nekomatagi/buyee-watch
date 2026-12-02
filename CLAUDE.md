@@ -18,7 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
-- v0.7.16 2 Dec: 'This PC' section in the monitor (lib/pc.js, /monitor/pc, /monitor/log/:group/:name).
+- v0.7.16 2 Dec: 'Server health' section in the monitor (shows the PC name, DESKTOP-00996MG) (lib/pc.js, /monitor/pc, /monitor/log/:group/:name).
 - v0.7.15 2 Dec: '15 minutes left' email on Normal/All (alerts.js 15m, schedule mark, notified_15m_for migration). Low = 5 min only.
 - v0.7.14 2 Dec: seller stars removed from titles; RELEASE.md + `npm run release-check`.
 - v0.7.13 2 Dec: alert emails from the CEO's mobile redesign artifact (63391c38-…): photo first, short subjects + preview line, 'since you added it' metrics (lib/metrics.js, bar chart), new final price email (Normal/All). Live box / photo viewer / Quiet-Live settings wait for HTTPS.
