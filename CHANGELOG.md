@@ -6,6 +6,7 @@
 - Each part, green or red: Node-RED, PocketBase, Ollama, and the heartbeat the watchdog checks.
 - Log files (server logs and the daily event logs), newest first. Click one to read its last 300 lines. Only .txt, .log and .jsonl files in those two folders can be opened.
 - Uses only Node's own system numbers: nothing new installed, one tiny sample every 10 seconds.
+- **RustDesk light** (CEO, 2 Dec): green when the RustDesk service is running, red when it is stopped. Read-only: it only asks Windows (`sc query`). A switch to turn it on or off from the page is in the backlog on purpose (security risk for little gain).
 - Activity list now names the 15-minute and final price emails.
 
 ## 0.7.15 (2 Dec 2026): "15 minutes left" email on the Normal level

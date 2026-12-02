@@ -54,3 +54,17 @@ test('pc: a log can be read only by its plain name in a known folder', () => {
   }
   assert.equal(listLogs({ gone: path.join(dir, 'nothing') }).length, 0);
 });
+
+test('pc: Windows service light (RustDesk), read-only', async () => {
+  const { serviceState } = require('../node-red/data/lib/pc');
+  const asked = [];
+  const run = (out, fail) => async (cmd, args) => { asked.push([cmd, ...args]); if (fail) throw Object.assign(new Error('exit 1060'), { stdout: out }); return out; };
+  assert.deepEqual(await serviceState('RustDesk', run('SERVICE_NAME: RustDesk\n        STATE              : 4  RUNNING\n')), { ok: true, state: 'running' });
+  assert.deepEqual(await serviceState('RustDesk', run('        STATE              : 1  STOPPED\n')), { ok: false, state: 'stopped' });
+  assert.deepEqual(await serviceState('RustDesk', run('[SC] OpenService FAILED 1060:', true)), { ok: false, state: 'not installed' });
+  assert.deepEqual(asked[0], ['sc.exe', 'query', 'RustDesk'], 'only "query", never start or stop');
+  assert.deepEqual(await serviceState('x & del *', run('')), { ok: false, state: 'unknown' }, 'odd names are never run');
+  const pc = createPc({ services: { 'RustDesk (remote desktop)': 'RustDesk' }, runImpl: run('STATE : 4 RUNNING'), cacheMs: 0, fetchImpl: async () => ({ ok: true }) });
+  const s = await pc.status();
+  assert.deepEqual(s.parts.at(-1), { name: 'RustDesk (remote desktop)', service: true, ok: true, state: 'running' });
+});
