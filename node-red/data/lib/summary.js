@@ -3,6 +3,8 @@
 // Thai time. What ends next, what ended since the last summary, and the customer's alert level
 // with buttons to change it. Everyone gets the summaries, whatever their alert level.
 
+// Our orange-handle icon for browser tabs (v0.7.34), same as the extension and the app.
+const FAVICON = '<link rel="icon" type="image/png" href="data:image/png;base64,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">';
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -266,7 +268,7 @@ function page(body, { close = false } = {}) {
   const auto = close
     ? '<p class="m" id="bye">This tab closes by itself.</p><script>setTimeout(function(){window.close();setTimeout(function(){var b=document.getElementById("bye");if(b)b.textContent="Saved. You can close this tab.";},400);},2500);</script>'
     : '';
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Buyee Watch</title>' +
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Buyee Watch</title>' + FAVICON +
     '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f5f7;color:#1d1d1f;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}' +
     'main{background:#fff;border-radius:24px;padding:40px 36px;max-width:420px;margin:24px;text-align:center}.big{font-size:44px;color:' + ORANGE + ';line-height:1}' +
     'h1{font-size:28px;margin:12px 0 8px;letter-spacing:-.02em}.btn{display:inline-block;margin-top:8px;padding:10px 22px;border-radius:999px;border:1.5px solid ' + ORANGE + ';color:' + ORANGE + ';font-weight:600;text-decoration:none}.m{color:#86868b;font-size:13px}.brand{font-size:13px;color:#86868b;font-weight:600;margin-bottom:18px}.brand b{color:' + ORANGE + '}' +
@@ -388,7 +390,7 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
     const rate = fx ? await fx().catch(() => null) : null;
     const mail = buildSummary({ slot, user: u, items: items.filter((i) => i.owner === u.id), t, rate, times, linkBase, secret, defaultLevel });
     if (!mail) return '<p style="font-family:system-ui;padding:40px">Nothing to send to this customer: no watched items.</p>';
-    return '<!doctype html><meta charset="utf-8"><title>' + esc(mail.subject) + '</title><div style="padding:24px 16px;background:#fff">' +
+    return '<!doctype html><meta charset="utf-8">' + FAVICON + '<title>' + esc(mail.subject) + '</title><div style="padding:24px 16px;background:#fff">' +
       '<p style="font:13px system-ui;color:#86868b;max-width:600px;margin:0 auto 18px">Preview, not sent · Subject: <b style="color:#1d1d1f">' + esc(mail.subject) + '</b></p>' + mail.html + '</div>';
   }
 
@@ -444,4 +446,4 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
   return { tick, preview, sendTest, setLevel, setItemAlerts, times };
 }
 
-module.exports = { createSummary, buildSummary, parseTimes, windowFor, sign, itemLink, priorityLink, thaiDay, at };
+module.exports = { FAVICON, createSummary, buildSummary, parseTimes, windowFor, sign, itemLink, priorityLink, thaiDay, at };

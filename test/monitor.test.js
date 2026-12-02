@@ -133,7 +133,7 @@ test('monitor: data() asks the database and adds storage; page() serves the HTML
   assert.equal(d.uptimeSec, 90);
   assert.ok(d.storage.dataMB >= 0);
   assert.ok(d.storage.freeGB > 0);
-  assert.match(m.page(), /<title>Buyee Watch · Customers<\/title>/);
+  assert.match(m.page(), /<title>Buyee Watch · Console<\/title>/);
 });
 
 test('monitor: one customer\'s items load on demand; a bad id is refused', async () => {

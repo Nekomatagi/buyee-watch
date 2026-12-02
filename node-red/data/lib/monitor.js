@@ -345,7 +345,7 @@ function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, v
   return { data, customer, setPriority, sentEmail: (day, id) => {
       if (!sent) throw Object.assign(new Error('Unknown email'), { status: 404 });
       // Shown in a browser tab with a small note on top; the email itself is unchanged.
-      return '<!doctype html><meta charset="utf-8"><title>Sent email</title><div style="padding:24px 16px;background:#fff"><p style="font:13px system-ui;color:#86868b;max-width:600px;margin:0 auto 18px">Copy of an email the server sent · ' + day + '</p>' + sent.read(day, id) + '</div>';
+      return '<!doctype html><meta charset="utf-8">' + require('./summary').FAVICON + '<title>Sent email · Buyee Watch</title><div style="padding:24px 16px;background:#fff"><p style="font:13px system-ui;color:#86868b;max-width:600px;margin:0 auto 18px">Copy of an email the server sent · ' + day + '</p>' + sent.read(day, id) + '</div>';
     }, page };
 }
 

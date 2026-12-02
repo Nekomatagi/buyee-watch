@@ -1,5 +1,8 @@
 # Changelog (watch server)
 
+## 0.7.34 (3 Dec 2026): Our icon and name in the browser tab
+- The console tab is now called **"Buyee Watch · Console"** and shows our orange-handle icon instead of Node-RED's red one. Same icon on the summary preview, the confirm pages and sent-email copies.
+
 ## 0.7.33 (3 Dec 2026): Bulk lots or single items
 - Click the chosen filter chip again to switch: **bulk lots** (tiny squares icon) → **single items** (one square icon) → all (no icon). The list and the 4 numbers follow. A lot is found from the title: "bulk", "lot", "set of 11", "8 pieces", "bundle", "roundup", まとめ, セット, 大量, "20点".
 - "from ฿0" for ¥1 starts now says "from ¥1".
