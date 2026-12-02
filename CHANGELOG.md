@@ -1,5 +1,8 @@
 # Changelog (watch server)
 
+## 0.7.32 (3 Dec 2026): Ended-auction numbers follow the filter
+- Choosing a filter (Sold, Not sold, a category) now changes the 4 numbers above it too: sold / total, median sold price, total sold value, bids per sold item. The first box says which filter it shows.
+
 ## 0.7.31 (3 Dec 2026): Customer cards
 - Card line is now just "Latest added 2 h ago" (no priority text).
 - Two new counts under emails / shared / alerts off: how many watched items are **Normal** and **High**, in the same ocean blues as the priority buttons.

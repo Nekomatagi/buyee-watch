@@ -532,11 +532,15 @@ async function loadStorage() {
 }
 
 function renderArc() {
-  const all = arc.items, sold = all.filter((a) => a.sold);
+  const all = arc.items;
+  const fl = arc.filter;
+  // The 4 numbers follow the chosen filter (v0.7.32).
+  const shown = all.filter((a) => fl === 'all' || (fl === 'sold' && a.sold) || (fl === 'unsold' && !a.sold) || (fl.startsWith('c:') && (a.category || 'Other') === fl.slice(2)));
+  const sold = shown.filter((a) => a.sold);
   $('arcCount').textContent = all.length ? all.length : '';
   $('arcWhere').textContent = arc.dir ? 'Saved in ' + arc.dir + (arc.photoMB != null ? ' · photos ' + arc.photoMB + ' MB' : '') : '';
   $('arcTop').innerHTML = all.length ? [
-    [sold.length + ' / ' + all.length, 'sold'],
+    [sold.length + ' / ' + shown.length, 'sold' + (fl === 'all' ? '' : ' · ' + (fl === 'sold' ? 'Sold' : fl === 'unsold' ? 'Not sold' : fl.slice(2)))],
     [yen(median(sold.map((a) => a.final_yen))), 'median sold price'],
     [yen(sold.reduce((t, a) => t + a.final_yen, 0)), 'total sold value'],
     [sold.length ? Math.round(sold.reduce((t, a) => t + a.bids, 0) / sold.length) : 0, 'bids per sold item'],
