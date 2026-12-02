@@ -1,0 +1,48 @@
+'use strict';
+// Long-term price archive (v0.7.24).
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { createArchive } = require('../node-red/data/lib/archive');
+
+const item = { auction_id: 'x123', title_en: '[Starting at 1 Yen!!] Seiko Mechanical 4R35-03X0 Automatic', title_ja: 'セイコー', price: 30500, final_price: 30500, bids: 46, start_price: 1, end_time: '2026-12-02T12:16:00Z', image_url: 'https://auctions.c.yimg.jp/a.jpg', owner: 'u1', expand: { owner: { email: 'a@example.com' } } };
+const okImage = async () => ({ ok: true, status: 200, headers: { get: () => 'image/jpeg' }, arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer });
+
+test('archive: one JSON line + CSV row + small photo, no customer data, never twice', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arch-'));
+  const a = createArchive({ dir, fx: async () => 0.2117, fetchImpl: okImage });
+  const r = await a.record(item);
+  assert.equal(r.final_yen, 30500);
+  assert.equal(r.final_thb, 6457);
+  assert.equal(r.sold, true);
+  assert.equal(r.image_file, 'images/2026-12/x123.jpg');
+  assert.ok(fs.existsSync(path.join(dir, 'images/2026-12/x123.jpg')));
+  const lines = fs.readFileSync(path.join(dir, 'prices/2026/2026-12.jsonl'), 'utf8').trim().split('\n');
+  assert.equal(lines.length, 1);
+  assert.ok(!/example\.com|u1/.test(lines[0]), 'no owner or email');
+  const csv = fs.readFileSync(path.join(dir, 'prices/2026/2026-12.csv'), 'utf8');
+  assert.equal(csv.trim().split('\r\n').length, 2);
+  assert.equal(await a.record(item), null, 'already archived');
+  // Even after a restart (new archive object), not written twice.
+  const b = createArchive({ dir, fetchImpl: okImage });
+  assert.equal(await b.record(item), null);
+});
+
+test('archive: a failed photo download still saves the price', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arch-'));
+  const a = createArchive({ dir, fetchImpl: async () => ({ ok: false, status: 404 }) });
+  const r = await a.record({ ...item, bids: 0 }, { source: 'last seen' });
+  assert.equal(r.image_file, '');
+  assert.equal(r.sold, false);
+  assert.equal(r.price_source, 'last seen');
+});
+
+test('archive: backfill adds every ended item once', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arch-'));
+  const a = createArchive({ dir, fetchImpl: okImage });
+  const pb = { list: async () => [{ ...item, status: 'ended' }, { ...item, auction_id: 'x9', status: 'ended' }, { ...item, auction_id: 'x8', status: 'running' }] };
+  assert.equal(await a.backfill(pb), 2);
+  assert.equal(await a.backfill(pb), 0);
+});

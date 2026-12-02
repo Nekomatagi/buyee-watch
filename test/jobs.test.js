@@ -7,7 +7,7 @@ const { createJobs } = require('../node-red/data/lib/jobs');
 const M = 60e3;
 const S = 1e3;
 
-function setup(items, { pages, now = new Date('2026-12-02T10:00:00Z'), mailFails = 0, listFailures = 0, title = 'Test item' } = {}) {
+function setup(items, { pages, now = new Date('2026-12-02T10:00:00Z'), mailFails = 0, listFailures = 0, title = 'Test item', archive = null } = {}) {
   const clock = { t: now };
   const updates = { n: 0 };
   const listFails = { n: listFailures };
@@ -29,6 +29,7 @@ function setup(items, { pages, now = new Date('2026-12-02T10:00:00Z'), mailFails
   let fails = mailFails;
   const jobs = createJobs({
     pb,
+    archive,
     readItem: async (id) => {
       reads.push(id);
       const p = typeof pages === 'function' ? pages(id, clock.t) : pages[id];
@@ -363,4 +364,36 @@ test('long English title: cut to fit, so photos, price and end time still save (
   assert.equal(b.status, 'running', 'the stuck one is read again');
   assert.equal(b.image_url, 'https://img/b1252651334.jpg');
   assert.equal(c.status, 'error', 'a real Yahoo error stays');
+});
+
+test('Yahoo closed the page (HTTP 500) after the end: item ends with the last price, archived once, never read again (v0.7.24)', async () => {
+  const kept = [];
+  const archive = { record: async (item, o) => kept.push({ id: item.auction_id, price: item.final_price, source: o.source }) };
+  const e500 = Object.assign(new Error('Yahoo returned HTTP 500 for x1'), { status: 500 });
+  const { jobs, db, reads, logs, advance } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 9100, bids: 83, end_time: '2026-12-02T09:59:00Z', next_check_at: '' }], { pages: { x1: e500 }, archive });
+  await jobs.tick();
+  assert.equal(db.items[0].status, 'ended');
+  assert.equal(db.items[0].final_price, 9100);
+  assert.equal(db.items[0].next_check_at, '');
+  assert.deepEqual(kept, [{ id: 'x1', price: 9100, source: 'last seen' }]);
+  assert.equal(logs.filter((l) => l.ev === 'item.error').length, 0, 'no error line');
+  advance(60 * M);
+  await jobs.tick();
+  assert.equal(reads.length, 1, 'never read again');
+});
+
+test('HTTP 500 before the end is still an error and is tried again (v0.7.24)', async () => {
+  const e500 = Object.assign(new Error('Yahoo returned HTTP 500 for x1'), { status: 500 });
+  const { jobs, db, logs } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 1000, bids: 0, end_time: '2026-12-02T12:00:00Z', next_check_at: '' }], { pages: { x1: e500 } });
+  await jobs.tick();
+  assert.equal(db.items[0].status, 'running');
+  assert.equal(logs.filter((l) => l.ev === 'item.error').length, 1);
+});
+
+test('a normal end goes into the price archive as "final read" (v0.7.24)', async () => {
+  const kept = [];
+  const archive = { record: async (item, o) => kept.push({ id: item.auction_id, price: item.final_price, source: o.source }) };
+  const { jobs } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 1000, bids: 2, end_time: '2026-12-02T09:59:00Z', next_check_at: '' }], { pages: { x1: { price: 4200, bids: 5, status: 'ended', endTime: '2026-12-02T09:59:00Z' } }, archive });
+  await jobs.tick();
+  assert.deepEqual(kept, [{ id: 'x1', price: 4200, source: 'final read' }]);
 });

@@ -1,5 +1,11 @@
 # Changelog (watch server)
 
+## 0.7.24 (2 Dec 2026): Price archive on drive C; ended auctions are never read again
+- **Price archive** (CEO, 2 Dec 22:34: "collect the historical ended prices so I know the product value"). Every ended auction is written once, forever, to `C:\BuyeeWatchData`: `prices\2026\2026-12.jsonl` (master), the same as `.csv` for Excel, and one small main photo in `images\2026-12\`. Product name, titles, start and final price (¥ and ฿ at that day's rate), bids, sold or not, end time, Buyee link. No customer data, so it can be shown to investors later. It lives outside PocketBase: deleting items or users never deletes price history.
+- On the first start, every ended auction already in the database is added (backfill).
+- **Yahoo closes pages after the end (HTTP 500)**: an auction past its end time that can't be read is now closed at once with the last price we saw ("last seen" in the archive) and is never called again. Before, it was retried every minute forever. A 500 before the end is still retried.
+- An auction removed from Yahoo keeps its last price as the final price.
+
 ## 0.7.23 (2 Dec 2026): The product's name first in every subject
 - Subjects now start with what the item is (CEO, 2 Dec 20:07): "⏰ 5 min left — ¥12,500 · SEIKO 8F56-0040 Perpetual Calendar…" instead of "… · Starting at 1 yen…". The same item always gets the same name, so customers learn to spot it.
 - How: seller codes (HH11, K-11292SS, W261201-47), [tags], "(notes)" and sales words ("Starting at 1 yen", "Rare", "Like-new") are removed; a known brand + its model number goes first. No AI.
