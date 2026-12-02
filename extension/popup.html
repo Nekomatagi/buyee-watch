@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px/1.45 system-ui, sans-serif; width: 320px; margin: 12px; color: #1e1e1e; }
+  .muted { color: #666; }
+  .err { color: #d93025; }
+  ul { padding-left: 16px; margin: 6px 0; }
+  li { margin-bottom: 4px; }
+  a { color: #f39200; }
+  .count { font-size: 15px; margin: 4px 0 10px; }
+  .count b { color: #f39200; }
+</style>
+</head>
+<body>
+  <img src="icons/icon-16.png" alt="" width="16" height="16" style="vertical-align:-3px;margin-right:4px"><b>Buyee Watch</b> <span class="muted" id="ver"></span>
+  <p id="who" class="muted"></p>
+  <p id="count" class="count" hidden></p>
+  <b>Recent</b>
+  <ul id="log"><li class="muted">Nothing yet. Click Watch on a Buyee item.</li></ul>
+  <a href="welcome.html" target="_blank">Account and help</a>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+.env
+pocketbase/pb_data/
+data/
+node-red/data/.config*
+node-red/data/.flows*
+node-red/data/*.backup
+node-red/data/node_modules/
+node-red/data/package*.json
+node-red/data/lib/node_modules/
+bin/
+logs/
+snapshots/
+client_secret*.json

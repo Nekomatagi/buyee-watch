@@ -1,0 +1,47 @@
+# Buyee Watch server (v0.7.15)
+
+Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
+Owner is the CEO; answer in plain, simple English (they are learning English).
+
+## What it does
+- Reads watched Yahoo Auctions items on a per-auction schedule (`check-rules.json`: 30 min → 2 h far away, 5 → 15 min, 1 min in the last hour, 5 s in the last 5 min). Buyee links accepted, read via the Yahoo page; never read Buyee.
+- Change-only price/bid history. Emails via Gmail API: 1 hour left, 5 min left, auto-extend, price jump.
+- English title (DeepL) + 2-line summary (Ollama) once per item.
+- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (100 tests).
+- Customer monitor: http://127.0.0.1:1880/monitor (`lib/monitor.js` + `monitor.html`, Node-RED http nodes from `tools/build-flows.js`).
+- Installs: put changed files in `update\` on the PC; CEO double-clicks `install-update.cmd` (snapshot → copy → restart).
+- Simulator: `npm run simulate` (CEO 77 items + testers A–J, real scheduler, frozen test sets in `tools/sim/sets/`).
+
+## Where it runs
+- CEO's Windows 11 PC, native Windows scripts (no Docker), folder D:\buyee-watch. Always on 24/7 (`always-on.cmd`), watchdog every 5 min, downtime email.
+- Snapshots: `snapshot.cmd` → C:\buyee-watch-snapshots (60 days); `rollback.cmd` to go back. **Snapshot before every install.**
+- BIOS: AC power back on, SVM enabled (2 Dec).
+
+## Status (2 Dec 2026)
+- v0.7.15 2 Dec: '15 minutes left' email on Normal/All (alerts.js 15m, schedule mark, notified_15m_for migration). Low = 5 min only.
+- v0.7.14 2 Dec: seller stars removed from titles; RELEASE.md + `npm run release-check`.
+- v0.7.13 2 Dec: alert emails from the CEO's mobile redesign artifact (63391c38-…): photo first, short subjects + preview line, 'since you added it' metrics (lib/metrics.js, bar chart), new final price email (Normal/All). Live box / photo viewer / Quiet-Live settings wait for HTTPS.
+- v0.7.12 2 Dec: no-bid badge first in alert emails and summaries; signed "Stop alerts for this item" link (+ Undo); new alert email layout; "Line 1:" labels removed. 16:20 summary went out to all 4 accounts on 2 Dec (0.7.10).
+- v0.7.11 2 Dec: monitor ฿/¥ toggle (baht default) and the app's 3 themes.
+- v0.7.10 2 Dec: refined summary emails (morning = results first, time-of-day groups, number tiles, clearer level buttons). Figma file "Buyee Watch · Emails" (0O1NUzZDGwWLMrh4NeS9Ke) has a broken first draft; the Figma connector hit the Starter plan limit (~20 actions/month), so the design was finished in code.
+- v0.7.9 2 Dec: alert levels (Low default for everyone: 5-min only; Normal; All) + summary emails 08:00 and 16:20 with signed level buttons (`lib/summary.js`).
+- v0.7.8 2 Dec: monitor fixes (overflow, emails per customer, reads survive restart), customer detail sheet, built for many customers. v0.7.7 installed 12:50 via install-update.cmd; 4 accounts signed in from the extension 12:53.
+- v0.7.7 2 Dec: customer monitor, "Buyee Watch" sender name, extension 0.1.4, install-update.cmd. 4 test accounts (personas in Notion), pick sheet artifact; shared items A/B/C for the overlap test.
+- Disk: server folder ~150 MB; D: has ~40 GB free; CEO offers up to 100 GB on C: if ever needed (not needed now).
+- v0.7.5 installed 2 Dec (one scheduler, good-guest reading, never-stop slow-down, simulator). `restart-server.cmd` needs admin (the server runs before sign-in).
+- Simulator (set 1): ~12,300 reads/day, all final prices right; shared auctions would save 44%; CEO would get ~43 alert emails/day.
+
+## Next steps
+- Sprint 3 backlog (CEO decision 2 Dec): at Google sign-in, save the profile picture in the logs folder on C: and show it as the customer's picture in the monitor (needs an extension change; replaces the old "no profile photos" rule once built).
+- CEO decides: alert email volume (digest / fewer types / starred only).
+- Sprint 2 story 4 shared auctions; story 7 timing; test set 2 from the CEO's own picks.
+- Backlog: PC admin page (status, temperature, power use) on the phone.
+
+## Rules
+- Every update: follow RELEASE.md and run `npm run release-check` before copying to the PC.
+- Secrets only in `.env` or the CEO's own files, never in chat or GitHub. Never write, recreate or read out `.env`.
+- Code for the app repo goes through Copilot: prepare the spec, Copilot makes the PR, CEO merges.
+- Every change gets a new version number. Business plan / vision is confidential.
+- Reader stays honest: no proxies, no IP rotation, honest User-Agent.
+- Security approvals (UAC, Copilot trust) are clicked by the CEO.
+- Project notes live in Notion ("Japan → Thailand Sourcing Project"); add every new CEO idea there.

@@ -1,0 +1,3199 @@
+{
+ "note": "Set 1, frozen 2 Dec 2026 (Bangkok morning). The CEO 77 watched at the start, and every tester action, as the simulator made them with seed 20261202. Replay: node tools/simulate.js --set set1-2026-12-02-am",
+ "seed": 20261202,
+ "start": "2026-12-02T01:10:00Z",
+ "days": 3,
+ "ceoStart": [
+  "j1254318796",
+  "c1243158789",
+  "c1253646261",
+  "g1253981991",
+  "x768866348",
+  "l1254197195",
+  "h1224175707",
+  "h1254090199",
+  "p1254359827",
+  "h1254221867",
+  "h1211151579",
+  "u1244798964",
+  "o1254200251",
+  "h1254168614",
+  "q1254306406",
+  "o1248966188",
+  "c1254190156",
+  "u1254284282",
+  "v1238326119",
+  "m1228877201",
+  "c1227823669",
+  "x1254098714",
+  "j1184464243",
+  "w1050808250",
+  "d1253858015",
+  "t1254113114",
+  "1251737709",
+  "o1254239524",
+  "u1238459183",
+  "r1253687315",
+  "u1244312831",
+  "c1254097702",
+  "h1169175702",
+  "c1124717841",
+  "t1254359956",
+  "c1254230761",
+  "j1010714953",
+  "r1253823017",
+  "b1198046982",
+  "j1253790755",
+  "x1254362485",
+  "1253975599",
+  "h1254130151",
+  "e1253960820",
+  "c1254172674",
+  "w1254094416",
+  "u1198350407",
+  "e1254367697",
+  "m1254340855",
+  "e1226010169",
+  "d1254223386",
+  "o1253812085",
+  "s1254111985",
+  "1254346884",
+  "o1253850358",
+  "h1253690744",
+  "r1254329599",
+  "j1253788261",
+  "l1253781619",
+  "1254319367",
+  "s1253990291",
+  "q1254170338",
+  "t1253765629",
+  "r1076611031",
+  "u1253998764",
+  "m1244719165",
+  "p1253717009",
+  "d1254093072",
+  "t1253454354",
+  "c1211177574",
+  "e1107653419",
+  "w1248815657",
+  "s1254224531",
+  "p1253620167",
+  "m1253716916",
+  "g1254192287",
+  "n1254455712"
+ ],
+ "users": [
+  {
+   "id": "ceo",
+   "name": "CEO",
+   "perHour": 0.3,
+   "style": "random"
+  },
+  {
+   "id": "tester-a",
+   "name": "Tester A",
+   "perHour": 0.5,
+   "style": "random"
+  },
+  {
+   "id": "tester-b",
+   "name": "Tester B",
+   "perHour": 0.12,
+   "style": "random"
+  },
+  {
+   "id": "tester-c",
+   "name": "Tester C",
+   "perHour": 0.25,
+   "style": "most-bids"
+  },
+  {
+   "id": "tester-d",
+   "name": "Tester D",
+   "perHour": 0.5,
+   "style": "cheap"
+  },
+  {
+   "id": "tester-e",
+   "name": "Tester E",
+   "perHour": 0.25,
+   "style": "random"
+  },
+  {
+   "id": "tester-f",
+   "name": "Tester F",
+   "perHour": 0.12,
+   "style": "cheap"
+  },
+  {
+   "id": "tester-g",
+   "name": "Tester G",
+   "perHour": 0.25,
+   "style": "ending-soon"
+  },
+  {
+   "id": "tester-h",
+   "name": "Tester H",
+   "perHour": 0.5,
+   "style": "cheap"
+  },
+  {
+   "id": "tester-i",
+   "name": "Tester I",
+   "perHour": 0.5,
+   "style": "cheap"
+  },
+  {
+   "id": "tester-j",
+   "name": "Tester J",
+   "perHour": 0.5,
+   "style": "ending-soon"
+  }
+ ],
+ "actions": [
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "j1254318796"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "c1243158789"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "c1253646261"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "g1253981991"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "x768866348"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "l1254197195"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "h1224175707"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "h1254090199"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "p1254359827"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "h1254221867"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "h1211151579"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "u1244798964"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "o1254200251"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "h1254168614"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "q1254306406"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "o1248966188"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "u1254284282"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "v1238326119"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "m1228877201"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "c1227823669"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "x1254098714"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "j1184464243"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "w1050808250"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "d1253858015"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "t1254113114"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "1251737709"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "o1254239524"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "u1238459183"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "r1253687315"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "u1244312831"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "c1254097702"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "h1169175702"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "c1124717841"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "t1254359956"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "c1254230761"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "j1010714953"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "r1253823017"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "b1198046982"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "j1253790755"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "x1254362485"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "1253975599"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "h1254130151"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "e1253960820"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "c1254172674"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "w1254094416"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "u1198350407"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "e1254367697"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "m1254340855"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "e1226010169"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "d1254223386"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "o1253812085"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "s1254111985"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "1254346884"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "o1253850358"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "h1253690744"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "r1254329599"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "j1253788261"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "l1253781619"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "1254319367"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "s1253990291"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "q1254170338"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "t1253765629"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "r1076611031"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "u1253998764"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "m1244719165"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "p1253717009"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "d1254093072"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "t1253454354"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "c1211177574"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "e1107653419"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "w1248815657"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "s1254224531"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "p1253620167"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "m1253716916"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "g1254192287"
+  },
+  {
+   "atHour": 0,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "n1254455712"
+  },
+  {
+   "atHour": 2.2,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "g1254192287"
+  },
+  {
+   "atHour": 2.25,
+   "user": "tester-d",
+   "kind": "remove",
+   "auction": "g1254192287"
+  },
+  {
+   "atHour": 2.28,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "g1254192287"
+  },
+  {
+   "atHour": 2.33,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "b1252443646"
+  },
+  {
+   "atHour": 2.38,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "r1254329599"
+  },
+  {
+   "atHour": 2.43,
+   "user": "tester-d",
+   "kind": "remove",
+   "auction": "r1254329599"
+  },
+  {
+   "atHour": 3.4,
+   "user": "tester-d",
+   "kind": "remove",
+   "auction": "b1252443646"
+  },
+  {
+   "atHour": 3.42,
+   "user": "ceo",
+   "kind": "toggle",
+   "auction": "j1253788261",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 3.43,
+   "user": "ceo",
+   "kind": "remove",
+   "auction": "g1253981991"
+  },
+  {
+   "atHour": 3.43,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "r1254329599"
+  },
+  {
+   "atHour": 5,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "b1252443646"
+  },
+  {
+   "atHour": 5.05,
+   "user": "tester-d",
+   "kind": "toggle",
+   "auction": "g1254192287",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 5.6,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "r1253826285"
+  },
+  {
+   "atHour": 5.65,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "v1254193547"
+  },
+  {
+   "atHour": 5.68,
+   "user": "tester-c",
+   "kind": "toggle",
+   "auction": "r1253826285",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 5.72,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "d1251928502"
+  },
+  {
+   "atHour": 5.77,
+   "user": "tester-c",
+   "kind": "toggle",
+   "auction": "v1254193547",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 5.82,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "1253598623"
+  },
+  {
+   "atHour": 6.28,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "d1253865187"
+  },
+  {
+   "atHour": 9.1,
+   "user": "ceo",
+   "kind": "toggle",
+   "auction": "t1253454354",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 9.13,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "l1237063302"
+  },
+  {
+   "atHour": 9.42,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "r1253687315"
+  },
+  {
+   "atHour": 9.45,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "r1253687315",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 9.47,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "q1254306406"
+  },
+  {
+   "atHour": 9.48,
+   "user": "tester-i",
+   "kind": "remove",
+   "auction": "q1254306406"
+  },
+  {
+   "atHour": 9.53,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "d1253865187"
+  },
+  {
+   "atHour": 9.53,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "g1254192287"
+  },
+  {
+   "atHour": 9.58,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "r1253823017"
+  },
+  {
+   "atHour": 10.57,
+   "user": "tester-c",
+   "kind": "toggle",
+   "auction": "d1251928502",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 10.62,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "l1254469186"
+  },
+  {
+   "atHour": 10.77,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "r1253826285"
+  },
+  {
+   "atHour": 10.78,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "1253975599"
+  },
+  {
+   "atHour": 10.83,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "b1252443646"
+  },
+  {
+   "atHour": 10.88,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "m1254340855"
+  },
+  {
+   "atHour": 10.93,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "r1253826285",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 10.98,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "r1253826285",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 11.1,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "j1254318796"
+  },
+  {
+   "atHour": 11.23,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 11.27,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "u1253998764"
+  },
+  {
+   "atHour": 11.32,
+   "user": "tester-d",
+   "kind": "remove",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 11.37,
+   "user": "tester-i",
+   "kind": "remove",
+   "auction": "d1253865187"
+  },
+  {
+   "atHour": 11.42,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 11.52,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "1253975599"
+  },
+  {
+   "atHour": 11.57,
+   "user": "tester-e",
+   "kind": "toggle",
+   "auction": "1253975599",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 11.58,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "d1253865187"
+  },
+  {
+   "atHour": 11.62,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "x1253821636"
+  },
+  {
+   "atHour": 11.63,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "c1248453202"
+  },
+  {
+   "atHour": 11.65,
+   "user": "tester-e",
+   "kind": "toggle",
+   "auction": "x1253821636",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 11.65,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "s1253990291"
+  },
+  {
+   "atHour": 11.67,
+   "user": "tester-e",
+   "kind": "remove",
+   "auction": "x1253821636"
+  },
+  {
+   "atHour": 11.7,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "v1254193547"
+  },
+  {
+   "atHour": 11.7,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "l1254469186"
+  },
+  {
+   "atHour": 11.75,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "1253893493"
+  },
+  {
+   "atHour": 11.77,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "c1248453202",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 11.8,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "j1010714953"
+  },
+  {
+   "atHour": 11.85,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "c1254230761"
+  },
+  {
+   "atHour": 11.87,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "d1253865187"
+  },
+  {
+   "atHour": 12.12,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "n1227062541"
+  },
+  {
+   "atHour": 12.12,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "j1254318796",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 12.13,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "x1254170689"
+  },
+  {
+   "atHour": 12.15,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "1253893493"
+  },
+  {
+   "atHour": 12.15,
+   "user": "tester-e",
+   "kind": "remove",
+   "auction": "1253975599"
+  },
+  {
+   "atHour": 12.2,
+   "user": "tester-a",
+   "kind": "remove",
+   "auction": "1253975599"
+  },
+  {
+   "atHour": 12.2,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "1253975599"
+  },
+  {
+   "atHour": 12.58,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 12.58,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "c1254190156",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 12.6,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "c1254190156",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 13.22,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "g1253981991"
+  },
+  {
+   "atHour": 13.6,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "d1253865187"
+  },
+  {
+   "atHour": 13.65,
+   "user": "tester-i",
+   "kind": "remove",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 13.68,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "l1253781619"
+  },
+  {
+   "atHour": 14.08,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "b1198046982"
+  },
+  {
+   "atHour": 14.1,
+   "user": "tester-j",
+   "kind": "toggle",
+   "auction": "b1198046982",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 14.22,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "l1253781619"
+  },
+  {
+   "atHour": 14.23,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "x1254173108"
+  },
+  {
+   "atHour": 14.28,
+   "user": "tester-j",
+   "kind": "toggle",
+   "auction": "x1254173108",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 14.3,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "d1253865187"
+  },
+  {
+   "atHour": 14.35,
+   "user": "tester-j",
+   "kind": "remove",
+   "auction": "x1254173108"
+  },
+  {
+   "atHour": 14.4,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "h1253937280"
+  },
+  {
+   "atHour": 14.6,
+   "user": "tester-c",
+   "kind": "toggle",
+   "auction": "c1254230761",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 14.62,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "1254346884"
+  },
+  {
+   "atHour": 14.67,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "b1254092534"
+  },
+  {
+   "atHour": 15.25,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "x1254173108"
+  },
+  {
+   "atHour": 15.28,
+   "user": "tester-c",
+   "kind": "toggle",
+   "auction": "d1253865187",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 15.3,
+   "user": "tester-c",
+   "kind": "remove",
+   "auction": "l1254469186"
+  },
+  {
+   "atHour": 15.45,
+   "user": "tester-b",
+   "kind": "add",
+   "auction": "c1243158789"
+  },
+  {
+   "atHour": 15.47,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "x1254173108"
+  },
+  {
+   "atHour": 15.5,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "t1253923908"
+  },
+  {
+   "atHour": 15.52,
+   "user": "tester-b",
+   "kind": "add",
+   "auction": "j1184998426"
+  },
+  {
+   "atHour": 15.55,
+   "user": "tester-b",
+   "kind": "add",
+   "auction": "o1254239524"
+  },
+  {
+   "atHour": 15.55,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "x1243376991"
+  },
+  {
+   "atHour": 15.57,
+   "user": "tester-b",
+   "kind": "toggle",
+   "auction": "j1184998426",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 15.62,
+   "user": "tester-b",
+   "kind": "add",
+   "auction": "q1254170338"
+  },
+  {
+   "atHour": 15.72,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "l1253781619"
+  },
+  {
+   "atHour": 15.75,
+   "user": "tester-h",
+   "kind": "remove",
+   "auction": "b1254092534"
+  },
+  {
+   "atHour": 15.78,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "x1253821636"
+  },
+  {
+   "atHour": 15.78,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "d1253865187",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 17.07,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "m1254219403"
+  },
+  {
+   "atHour": 17.1,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "g1253981991"
+  },
+  {
+   "atHour": 17.12,
+   "user": "ceo",
+   "kind": "remove",
+   "auction": "g1253981991"
+  },
+  {
+   "atHour": 17.15,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "j1184998426"
+  },
+  {
+   "atHour": 19.28,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "l1253781619",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 19.33,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "g1254346126"
+  },
+  {
+   "atHour": 19.38,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "x1254173108"
+  },
+  {
+   "atHour": 19.42,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 23.27,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "j1254318796",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 23.28,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "j1254318796",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 23.32,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "f1253863010"
+  },
+  {
+   "atHour": 23.32,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "h1254130151"
+  },
+  {
+   "atHour": 23.33,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "h1254168614"
+  },
+  {
+   "atHour": 23.35,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "b1253832888"
+  },
+  {
+   "atHour": 23.35,
+   "user": "tester-c",
+   "kind": "toggle",
+   "auction": "h1254130151",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 23.37,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "w1254094416"
+  },
+  {
+   "atHour": 23.72,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "m1254126411"
+  },
+  {
+   "atHour": 23.75,
+   "user": "tester-d",
+   "kind": "remove",
+   "auction": "m1254126411"
+  },
+  {
+   "atHour": 24.33,
+   "user": "tester-h",
+   "kind": "remove",
+   "auction": "1253893493"
+  },
+  {
+   "atHour": 24.35,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "b1254092534"
+  },
+  {
+   "atHour": 25.15,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "x1243376991"
+  },
+  {
+   "atHour": 25.18,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "h1169175702"
+  },
+  {
+   "atHour": 26.3,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "o1253812085"
+  },
+  {
+   "atHour": 26.35,
+   "user": "tester-g",
+   "kind": "toggle",
+   "auction": "o1253812085",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 26.4,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "p1253996603"
+  },
+  {
+   "atHour": 26.42,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "e1253960820"
+  },
+  {
+   "atHour": 26.42,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "q1166466628"
+  },
+  {
+   "atHour": 26.43,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "o1254221008"
+  },
+  {
+   "atHour": 26.45,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "d1254176790"
+  },
+  {
+   "atHour": 26.45,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "l1254141862"
+  },
+  {
+   "atHour": 26.47,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "t1254307037"
+  },
+  {
+   "atHour": 26.48,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "j1169080570"
+  },
+  {
+   "atHour": 26.52,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "e1107653419"
+  },
+  {
+   "atHour": 27.3,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "l1254469186"
+  },
+  {
+   "atHour": 27.33,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "m1254126411"
+  },
+  {
+   "atHour": 27.75,
+   "user": "tester-h",
+   "kind": "remove",
+   "auction": "b1254092534"
+  },
+  {
+   "atHour": 27.77,
+   "user": "tester-h",
+   "kind": "remove",
+   "auction": "d1253865187"
+  },
+  {
+   "atHour": 27.78,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "r1254329599"
+  },
+  {
+   "atHour": 27.82,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "x1253821636"
+  },
+  {
+   "atHour": 28.03,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "q1166466628"
+  },
+  {
+   "atHour": 28.08,
+   "user": "tester-a",
+   "kind": "remove",
+   "auction": "b1253832888"
+  },
+  {
+   "atHour": 28.08,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "t1208699973"
+  },
+  {
+   "atHour": 28.1,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "o1254221008",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 28.12,
+   "user": "tester-c",
+   "kind": "toggle",
+   "auction": "x1254173108",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 28.17,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "m1254219403"
+  },
+  {
+   "atHour": 28.43,
+   "user": "tester-i",
+   "kind": "remove",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 28.48,
+   "user": "tester-i",
+   "kind": "remove",
+   "auction": "l1253781619"
+  },
+  {
+   "atHour": 28.53,
+   "user": "tester-i",
+   "kind": "remove",
+   "auction": "x1254173108"
+  },
+  {
+   "atHour": 28.55,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "h1169175702",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 29.77,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "o1253812085"
+  },
+  {
+   "atHour": 29.83,
+   "user": "tester-d",
+   "kind": "remove",
+   "auction": "g1254192287"
+  },
+  {
+   "atHour": 30.05,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "h1169175702",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 30.08,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "c1254230761"
+  },
+  {
+   "atHour": 30.1,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "m1254126411"
+  },
+  {
+   "atHour": 30.13,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "b1254092534"
+  },
+  {
+   "atHour": 30.13,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 30.15,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "o1253812085"
+  },
+  {
+   "atHour": 30.18,
+   "user": "tester-h",
+   "kind": "remove",
+   "auction": "c1248453202"
+  },
+  {
+   "atHour": 30.32,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "b1252443646",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 30.32,
+   "user": "tester-j",
+   "kind": "remove",
+   "auction": "x1243376991"
+  },
+  {
+   "atHour": 30.33,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "g1253981991"
+  },
+  {
+   "atHour": 30.35,
+   "user": "tester-a",
+   "kind": "remove",
+   "auction": "1253893493"
+  },
+  {
+   "atHour": 30.35,
+   "user": "tester-j",
+   "kind": "toggle",
+   "auction": "x1254173108",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 30.38,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "o1253812085"
+  },
+  {
+   "atHour": 30.43,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "x1243376991"
+  },
+  {
+   "atHour": 30.65,
+   "user": "ceo",
+   "kind": "toggle",
+   "auction": "w1254094416",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 30.7,
+   "user": "ceo",
+   "kind": "remove",
+   "auction": "c1124717841"
+  },
+  {
+   "atHour": 30.72,
+   "user": "ceo",
+   "kind": "remove",
+   "auction": "n1227062541"
+  },
+  {
+   "atHour": 30.73,
+   "user": "ceo",
+   "kind": "remove",
+   "auction": "x1254170689"
+  },
+  {
+   "atHour": 30.75,
+   "user": "tester-b",
+   "kind": "toggle",
+   "auction": "c1243158789",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 31.03,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "b1254335572"
+  },
+  {
+   "atHour": 31.2,
+   "user": "tester-h",
+   "kind": "remove",
+   "auction": "r1254329599"
+  },
+  {
+   "atHour": 31.35,
+   "user": "tester-g",
+   "kind": "remove",
+   "auction": "o1253812085"
+  },
+  {
+   "atHour": 31.37,
+   "user": "tester-g",
+   "kind": "toggle",
+   "auction": "p1253996603",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 31.38,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "l1254197195"
+  },
+  {
+   "atHour": 31.68,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "l1253781619"
+  },
+  {
+   "atHour": 31.72,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "g1136176665"
+  },
+  {
+   "atHour": 31.77,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "g1136176665",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 31.8,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "u1198350407"
+  },
+  {
+   "atHour": 32,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "b1198046982"
+  },
+  {
+   "atHour": 32.02,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "x1254173108"
+  },
+  {
+   "atHour": 32.55,
+   "user": "tester-d",
+   "kind": "toggle",
+   "auction": "l1254197195",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 32.58,
+   "user": "tester-d",
+   "kind": "toggle",
+   "auction": "b1252443646",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 32.6,
+   "user": "tester-d",
+   "kind": "toggle",
+   "auction": "b1252443646",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 32.67,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "s1253990291"
+  },
+  {
+   "atHour": 32.68,
+   "user": "tester-j",
+   "kind": "toggle",
+   "auction": "j1169080570",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 32.77,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "b1253832888"
+  },
+  {
+   "atHour": 32.77,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 32.8,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "h1254130151"
+  },
+  {
+   "atHour": 32.82,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "b1252443646",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 32.83,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "l1254197195"
+  },
+  {
+   "atHour": 32.87,
+   "user": "tester-a",
+   "kind": "remove",
+   "auction": "b1253832888"
+  },
+  {
+   "atHour": 33.42,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "l1254469186",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 33.45,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "g1254346126"
+  },
+  {
+   "atHour": 33.47,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "c1248453202"
+  },
+  {
+   "atHour": 33.63,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "w1248815657"
+  },
+  {
+   "atHour": 33.77,
+   "user": "tester-f",
+   "kind": "add",
+   "auction": "s1253990291"
+  },
+  {
+   "atHour": 33.78,
+   "user": "tester-f",
+   "kind": "add",
+   "auction": "b1252443646"
+  },
+  {
+   "atHour": 33.82,
+   "user": "tester-f",
+   "kind": "add",
+   "auction": "w1248815657"
+  },
+  {
+   "atHour": 33.87,
+   "user": "tester-f",
+   "kind": "toggle",
+   "auction": "s1253990291",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 33.88,
+   "user": "tester-f",
+   "kind": "add",
+   "auction": "e1254224965"
+  },
+  {
+   "atHour": 33.93,
+   "user": "tester-f",
+   "kind": "remove",
+   "auction": "b1252443646"
+  },
+  {
+   "atHour": 34.17,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "c1254230761"
+  },
+  {
+   "atHour": 34.2,
+   "user": "tester-d",
+   "kind": "remove",
+   "auction": "d1253865187"
+  },
+  {
+   "atHour": 35.62,
+   "user": "tester-c",
+   "kind": "remove",
+   "auction": "c1254230761"
+  },
+  {
+   "atHour": 36.02,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "l1254469186"
+  },
+  {
+   "atHour": 36.05,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "t1254113114"
+  },
+  {
+   "atHour": 36.05,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "j1184998426"
+  },
+  {
+   "atHour": 36.08,
+   "user": "tester-d",
+   "kind": "toggle",
+   "auction": "r1254329599",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 36.1,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "c1254230761"
+  },
+  {
+   "atHour": 36.65,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "o1254239524"
+  },
+  {
+   "atHour": 36.67,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "c1193488828"
+  },
+  {
+   "atHour": 36.7,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "l1254197195"
+  },
+  {
+   "atHour": 36.73,
+   "user": "tester-g",
+   "kind": "toggle",
+   "auction": "e1253960820",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 36.77,
+   "user": "tester-g",
+   "kind": "toggle",
+   "auction": "e1253960820",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 36.77,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "c1254230761",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 36.78,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "l1254469186",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 36.83,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "g1254346126",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 37.08,
+   "user": "tester-e",
+   "kind": "remove",
+   "auction": "h1254130151"
+  },
+  {
+   "atHour": 37.17,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "1253893493"
+  },
+  {
+   "atHour": 37.18,
+   "user": "tester-j",
+   "kind": "toggle",
+   "auction": "q1166466628",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 37.22,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "b1252443646",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 38.23,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "l1254141862"
+  },
+  {
+   "atHour": 38.57,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "j1169080570"
+  },
+  {
+   "atHour": 38.58,
+   "user": "tester-j",
+   "kind": "remove",
+   "auction": "q1166466628"
+  },
+  {
+   "atHour": 38.62,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "j1184998426"
+  },
+  {
+   "atHour": 38.62,
+   "user": "tester-j",
+   "kind": "remove",
+   "auction": "l1254141862"
+  },
+  {
+   "atHour": 38.65,
+   "user": "ceo",
+   "kind": "remove",
+   "auction": "e1254367697"
+  },
+  {
+   "atHour": 38.67,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "j1184998426"
+  },
+  {
+   "atHour": 39,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "j1169080570"
+  },
+  {
+   "atHour": 39.02,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "r1254329599"
+  },
+  {
+   "atHour": 39.03,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "m1254219403"
+  },
+  {
+   "atHour": 39.05,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "l1250026276"
+  },
+  {
+   "atHour": 39.3,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "b1252443646"
+  },
+  {
+   "atHour": 39.35,
+   "user": "tester-i",
+   "kind": "remove",
+   "auction": "o1254239524"
+  },
+  {
+   "atHour": 39.37,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "b1252443646",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 39.4,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "o1254239524"
+  },
+  {
+   "atHour": 39.52,
+   "user": "ceo",
+   "kind": "toggle",
+   "auction": "j1254318796",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 39.58,
+   "user": "tester-j",
+   "kind": "toggle",
+   "auction": "g1253981991",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 39.7,
+   "user": "tester-b",
+   "kind": "remove",
+   "auction": "o1254239524"
+  },
+  {
+   "atHour": 39.73,
+   "user": "tester-b",
+   "kind": "toggle",
+   "auction": "j1184998426",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 39.75,
+   "user": "tester-d",
+   "kind": "toggle",
+   "auction": "j1184998426",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 41.3,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "j1254069030"
+  },
+  {
+   "atHour": 41.53,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "q1254170338"
+  },
+  {
+   "atHour": 42.82,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "x1243376991"
+  },
+  {
+   "atHour": 42.87,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "c1243158789"
+  },
+  {
+   "atHour": 42.92,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "q1166466628"
+  },
+  {
+   "atHour": 45.72,
+   "user": "ceo",
+   "kind": "toggle",
+   "auction": "j1184998426",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 47.08,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "v1254193547"
+  },
+  {
+   "atHour": 47.15,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "h1224175707"
+  },
+  {
+   "atHour": 47.18,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "q1254170338"
+  },
+  {
+   "atHour": 47.23,
+   "user": "tester-c",
+   "kind": "remove",
+   "auction": "v1254193547"
+  },
+  {
+   "atHour": 47.23,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "m1254219403"
+  },
+  {
+   "atHour": 47.27,
+   "user": "tester-c",
+   "kind": "remove",
+   "auction": "d1253865187"
+  },
+  {
+   "atHour": 47.28,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "c1243158789"
+  },
+  {
+   "atHour": 47.43,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "j1010714953"
+  },
+  {
+   "atHour": 47.48,
+   "user": "tester-j",
+   "kind": "toggle",
+   "auction": "x1254173108",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 47.53,
+   "user": "tester-j",
+   "kind": "remove",
+   "auction": "c1243158789"
+  },
+  {
+   "atHour": 47.58,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "b1254122742"
+  },
+  {
+   "atHour": 48.33,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "1253978210"
+  },
+  {
+   "atHour": 48.38,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "o1254239524"
+  },
+  {
+   "atHour": 48.43,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "h1253937280"
+  },
+  {
+   "atHour": 48.47,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "l1254141862"
+  },
+  {
+   "atHour": 48.48,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "q1166466628"
+  },
+  {
+   "atHour": 48.5,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "h1253937280"
+  },
+  {
+   "atHour": 49.27,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "c1049393006"
+  },
+  {
+   "atHour": 49.3,
+   "user": "ceo",
+   "kind": "remove",
+   "auction": "m1253716916"
+  },
+  {
+   "atHour": 49.58,
+   "user": "tester-a",
+   "kind": "remove",
+   "auction": "q1166466628"
+  },
+  {
+   "atHour": 49.62,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "o1254221008",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 49.65,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "l1237063302"
+  },
+  {
+   "atHour": 49.7,
+   "user": "tester-a",
+   "kind": "remove",
+   "auction": "b1252443646"
+  },
+  {
+   "atHour": 49.83,
+   "user": "tester-h",
+   "kind": "remove",
+   "auction": "1254346884"
+  },
+  {
+   "atHour": 49.87,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "x1254440906"
+  },
+  {
+   "atHour": 50.02,
+   "user": "tester-j",
+   "kind": "remove",
+   "auction": "e1107653419"
+  },
+  {
+   "atHour": 50.03,
+   "user": "tester-j",
+   "kind": "toggle",
+   "auction": "x1254173108",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 50.07,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "l1254141862"
+  },
+  {
+   "atHour": 50.08,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "b1254092534"
+  },
+  {
+   "atHour": 50.27,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "x1254440906"
+  },
+  {
+   "atHour": 50.3,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "x1254173108"
+  },
+  {
+   "atHour": 50.55,
+   "user": "tester-a",
+   "kind": "remove",
+   "auction": "r1253826285"
+  },
+  {
+   "atHour": 50.57,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "g1136176665"
+  },
+  {
+   "atHour": 50.6,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "l1250026276"
+  },
+  {
+   "atHour": 50.63,
+   "user": "tester-a",
+   "kind": "remove",
+   "auction": "o1254221008"
+  },
+  {
+   "atHour": 50.65,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "s1253990291",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 50.67,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "l1250026276"
+  },
+  {
+   "atHour": 50.7,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "v1254193547",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 50.72,
+   "user": "tester-h",
+   "kind": "remove",
+   "auction": "g1254346126"
+  },
+  {
+   "atHour": 50.73,
+   "user": "tester-c",
+   "kind": "toggle",
+   "auction": "x1254173108",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 50.75,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "v1254193547"
+  },
+  {
+   "atHour": 51.15,
+   "user": "tester-e",
+   "kind": "toggle",
+   "auction": "v1254193547",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 51.18,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "m1254219403"
+  },
+  {
+   "atHour": 51.22,
+   "user": "tester-e",
+   "kind": "toggle",
+   "auction": "m1254219403",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 51.57,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "x1243376991",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 51.58,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "j1169080570",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 51.58,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "e1107653419"
+  },
+  {
+   "atHour": 51.6,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "l1254141862",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 51.62,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "o1254221008"
+  },
+  {
+   "atHour": 51.65,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "l1237063302",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 51.67,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "t1254113114"
+  },
+  {
+   "atHour": 51.7,
+   "user": "tester-g",
+   "kind": "toggle",
+   "auction": "1253978210",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 51.72,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "d1254093072"
+  },
+  {
+   "atHour": 51.75,
+   "user": "tester-g",
+   "kind": "toggle",
+   "auction": "o1254239524",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 52.13,
+   "user": "tester-b",
+   "kind": "toggle",
+   "auction": "j1184998426",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 52.58,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "h1224175707"
+  },
+  {
+   "atHour": 52.62,
+   "user": "tester-e",
+   "kind": "remove",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 52.65,
+   "user": "tester-c",
+   "kind": "toggle",
+   "auction": "c1254230761",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 52.75,
+   "user": "tester-h",
+   "kind": "remove",
+   "auction": "g1253981991"
+  },
+  {
+   "atHour": 52.78,
+   "user": "tester-i",
+   "kind": "remove",
+   "auction": "b1252443646"
+  },
+  {
+   "atHour": 52.82,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "q1254170338",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 52.9,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "x1243376991",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 53.07,
+   "user": "tester-j",
+   "kind": "remove",
+   "auction": "j1010714953"
+  },
+  {
+   "atHour": 53.1,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "e1107653419"
+  },
+  {
+   "atHour": 53.15,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "g1254346126"
+  },
+  {
+   "atHour": 53.47,
+   "user": "tester-f",
+   "kind": "remove",
+   "auction": "e1254224965"
+  },
+  {
+   "atHour": 53.53,
+   "user": "tester-d",
+   "kind": "remove",
+   "auction": "o1253812085"
+  },
+  {
+   "atHour": 53.58,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "m1254126411"
+  },
+  {
+   "atHour": 53.62,
+   "user": "tester-d",
+   "kind": "toggle",
+   "auction": "l1254197195",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 53.62,
+   "user": "tester-i",
+   "kind": "remove",
+   "auction": "c1193488828"
+  },
+  {
+   "atHour": 53.67,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "c1193488828"
+  },
+  {
+   "atHour": 54.02,
+   "user": "tester-h",
+   "kind": "remove",
+   "auction": "h1224175707"
+  },
+  {
+   "atHour": 54.1,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "s1253990291",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 54.45,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "c1193488828"
+  },
+  {
+   "atHour": 54.62,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "x1254440906"
+  },
+  {
+   "atHour": 54.63,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "r1238318886"
+  },
+  {
+   "atHour": 55.38,
+   "user": "tester-i",
+   "kind": "remove",
+   "auction": "x1254173108"
+  },
+  {
+   "atHour": 55.42,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "h1169175702",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 55.52,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "q1254306406"
+  },
+  {
+   "atHour": 55.63,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "q1254306406"
+  },
+  {
+   "atHour": 55.68,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "c1254230761",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 55.7,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "l1254469186",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 55.72,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "v1254193547"
+  },
+  {
+   "atHour": 56.38,
+   "user": "tester-d",
+   "kind": "toggle",
+   "auction": "v1254193547",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 56.47,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "c1254097702"
+  },
+  {
+   "atHour": 56.52,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "j1184998426"
+  },
+  {
+   "atHour": 56.55,
+   "user": "tester-e",
+   "kind": "toggle",
+   "auction": "v1254193547",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 56.57,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "q1254306406"
+  },
+  {
+   "atHour": 56.62,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "j1184998426"
+  },
+  {
+   "atHour": 56.83,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "1254346884"
+  },
+  {
+   "atHour": 56.85,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "b1254122742"
+  },
+  {
+   "atHour": 57.33,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "1254319367"
+  },
+  {
+   "atHour": 57.37,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "h1254130151"
+  },
+  {
+   "atHour": 57.4,
+   "user": "tester-d",
+   "kind": "toggle",
+   "auction": "x1254440906",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 57.43,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "s1253990291"
+  },
+  {
+   "atHour": 57.48,
+   "user": "tester-j",
+   "kind": "toggle",
+   "auction": "b1254092534",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 57.5,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "g1136176665"
+  },
+  {
+   "atHour": 57.53,
+   "user": "tester-j",
+   "kind": "remove",
+   "auction": "l1253781619"
+  },
+  {
+   "atHour": 58.32,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "s1253990291",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 58.33,
+   "user": "tester-d",
+   "kind": "remove",
+   "auction": "l1254197195"
+  },
+  {
+   "atHour": 58.35,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "g1254346126"
+  },
+  {
+   "atHour": 58.37,
+   "user": "tester-d",
+   "kind": "toggle",
+   "auction": "c1254190156",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 58.48,
+   "user": "tester-j",
+   "kind": "remove",
+   "auction": "b1198046982"
+  },
+  {
+   "atHour": 58.53,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "1254346884"
+  },
+  {
+   "atHour": 58.7,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "j1169080570",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 58.72,
+   "user": "tester-a",
+   "kind": "remove",
+   "auction": "g1136176665"
+  },
+  {
+   "atHour": 59,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "c1254230761"
+  },
+  {
+   "atHour": 59.23,
+   "user": "tester-h",
+   "kind": "remove",
+   "auction": "1254346884"
+  },
+  {
+   "atHour": 59.37,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "e1107653419"
+  },
+  {
+   "atHour": 59.4,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "1253978210"
+  },
+  {
+   "atHour": 59.63,
+   "user": "tester-d",
+   "kind": "toggle",
+   "auction": "x1254440906",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 60.02,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "m1254126411"
+  },
+  {
+   "atHour": 60.07,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "c1049393006"
+  },
+  {
+   "atHour": 60.08,
+   "user": "tester-d",
+   "kind": "remove",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 60.2,
+   "user": "tester-a",
+   "kind": "add",
+   "auction": "b1198046982"
+  },
+  {
+   "atHour": 60.63,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "u1198350407",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 60.65,
+   "user": "tester-i",
+   "kind": "add",
+   "auction": "w1248815657"
+  },
+  {
+   "atHour": 60.72,
+   "user": "tester-f",
+   "kind": "add",
+   "auction": "e1254224965"
+  },
+  {
+   "atHour": 60.75,
+   "user": "tester-f",
+   "kind": "remove",
+   "auction": "s1253990291"
+  },
+  {
+   "atHour": 61.03,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "1254346884"
+  },
+  {
+   "atHour": 61.08,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 61.1,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "c1049393006"
+  },
+  {
+   "atHour": 61.12,
+   "user": "tester-e",
+   "kind": "toggle",
+   "auction": "q1254306406",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 61.2,
+   "user": "tester-c",
+   "kind": "remove",
+   "auction": "l1250026276"
+  },
+  {
+   "atHour": 61.22,
+   "user": "tester-c",
+   "kind": "remove",
+   "auction": "v1254193547"
+  },
+  {
+   "atHour": 61.23,
+   "user": "tester-c",
+   "kind": "remove",
+   "auction": "h1254130151"
+  },
+  {
+   "atHour": 61.23,
+   "user": "tester-j",
+   "kind": "remove",
+   "auction": "j1169080570"
+  },
+  {
+   "atHour": 61.28,
+   "user": "tester-j",
+   "kind": "toggle",
+   "auction": "s1253990291",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 61.32,
+   "user": "tester-j",
+   "kind": "toggle",
+   "auction": "q1166466628",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 61.55,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "c1254190156"
+  },
+  {
+   "atHour": 61.57,
+   "user": "tester-d",
+   "kind": "toggle",
+   "auction": "c1049393006",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 61.58,
+   "user": "tester-d",
+   "kind": "remove",
+   "auction": "x1253821636"
+  },
+  {
+   "atHour": 61.6,
+   "user": "tester-d",
+   "kind": "add",
+   "auction": "l1254197195"
+  },
+  {
+   "atHour": 61.65,
+   "user": "tester-f",
+   "kind": "add",
+   "auction": "x1243376991"
+  },
+  {
+   "atHour": 61.7,
+   "user": "tester-f",
+   "kind": "remove",
+   "auction": "w1248815657"
+  },
+  {
+   "atHour": 61.72,
+   "user": "tester-f",
+   "kind": "remove",
+   "auction": "e1254224965"
+  },
+  {
+   "atHour": 62.12,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "x1254440906",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 62.3,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "t1173779885"
+  },
+  {
+   "atHour": 62.32,
+   "user": "tester-j",
+   "kind": "remove",
+   "auction": "b1254122742"
+  },
+  {
+   "atHour": 62.33,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "s1253990291"
+  },
+  {
+   "atHour": 62.37,
+   "user": "tester-e",
+   "kind": "remove",
+   "auction": "l1254197195"
+  },
+  {
+   "atHour": 62.37,
+   "user": "tester-g",
+   "kind": "remove",
+   "auction": "j1254069030"
+  },
+  {
+   "atHour": 62.42,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "q1254170338"
+  },
+  {
+   "atHour": 62.42,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "x1243376991",
+   "field": "alert_1h"
+  },
+  {
+   "atHour": 62.45,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "c1211177574"
+  },
+  {
+   "atHour": 63.02,
+   "user": "ceo",
+   "kind": "toggle",
+   "auction": "h1254090199",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 63.03,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "b1254092534",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 63.07,
+   "user": "ceo",
+   "kind": "add",
+   "auction": "g1136176665"
+  },
+  {
+   "atHour": 63.08,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "g1254346126",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 63.12,
+   "user": "tester-e",
+   "kind": "add",
+   "auction": "l1254197195"
+  },
+  {
+   "atHour": 63.13,
+   "user": "tester-h",
+   "kind": "remove",
+   "auction": "l1250026276"
+  },
+  {
+   "atHour": 63.18,
+   "user": "tester-h",
+   "kind": "add",
+   "auction": "u1254284282"
+  },
+  {
+   "atHour": 63.3,
+   "user": "tester-i",
+   "kind": "remove",
+   "auction": "q1254306406"
+  },
+  {
+   "atHour": 63.32,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "q1254170338",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 63.43,
+   "user": "tester-j",
+   "kind": "add",
+   "auction": "b1254122742"
+  },
+  {
+   "atHour": 63.48,
+   "user": "tester-j",
+   "kind": "remove",
+   "auction": "l1254141862"
+  },
+  {
+   "atHour": 63.67,
+   "user": "tester-a",
+   "kind": "remove",
+   "auction": "1253893493"
+  },
+  {
+   "atHour": 63.67,
+   "user": "tester-d",
+   "kind": "toggle",
+   "auction": "b1252443646",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 63.75,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "x1254170689"
+  },
+  {
+   "atHour": 63.77,
+   "user": "tester-g",
+   "kind": "add",
+   "auction": "r1254189423"
+  },
+  {
+   "atHour": 68.45,
+   "user": "tester-h",
+   "kind": "remove",
+   "auction": "m1254219403"
+  },
+  {
+   "atHour": 68.48,
+   "user": "tester-h",
+   "kind": "toggle",
+   "auction": "1254346884",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 70.57,
+   "user": "tester-a",
+   "kind": "toggle",
+   "auction": "j1169080570",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 71.2,
+   "user": "tester-e",
+   "kind": "toggle",
+   "auction": "c1049393006",
+   "field": "alert_5m"
+  },
+  {
+   "atHour": 71.22,
+   "user": "tester-c",
+   "kind": "add",
+   "auction": "g1254346126"
+  },
+  {
+   "atHour": 71.25,
+   "user": "tester-c",
+   "kind": "remove",
+   "auction": "j1010714953"
+  },
+  {
+   "atHour": 71.47,
+   "user": "tester-i",
+   "kind": "toggle",
+   "auction": "j1184998426",
+   "field": "alert_jump"
+  },
+  {
+   "atHour": 71.52,
+   "user": "tester-i",
+   "kind": "remove",
+   "auction": "x1243376991"
+  }
+ ]
+}

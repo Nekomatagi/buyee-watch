@@ -1,0 +1,134 @@
+# Changelog (watch server)
+
+## 0.7.15 (2 Dec 2026): "15 minutes left" email on the Normal level
+- New email 15 minutes before the end, for customers on **Normal** (and All). Low stays one email at 5 minutes.
+- Why: Buyee's own "Ending soon" email comes about 15 minutes before the end, but with a price about 1 hour old. Ours has the live price, and it leaves time to log in and bid.
+- The scheduler books a read exactly at 15 minutes left, like the 1-hour and 5-minute marks.
+- Sent once per auction, and never after the 5-minute email (a late bid that extends the auction does not bring it back).
+- Uses the item's "ending soon" switch, so the app and extension need no change. New database field `notified_15m_for` (migration).
+- Level texts in emails and summaries now list 15 minutes for Normal.
+- Includes 0.7.14 (not installed separately).
+
+## 0.7.14 (2 Dec 2026): Cleaner subjects + release checklist
+- Seller decorations (★☆…☆★) are taken out of titles, so the subject starts with the real words.
+- New: RELEASE.md checklist and `npm run release-check` (versions match, tests pass).
+
+## 0.7.13 (2 Dec 2026): Alert emails from the CEO's mobile redesign, with real metrics
+- Built from the artifact "Buyee Watch – mobile email redesign" (1 hour left, 5 minutes left, Ended screens).
+- **Short subjects with the facts:** "5 min · No bids · ¥3,000 · Kumi-chan doll…", plus a preview line: "฿635 now · ends 14:36 · +181% since you added it".
+- **Layout:** big product photo first (every alert, no-bid ones included), title and one-line summary, price ¥ big + ฿, bids, an "Ends in 59 min · 20:05 Thai time" box (Japan time, "late bids add 5 minutes"), orange "Open on Buyee" and "Pause alerts until it ends" (the signed stop link), 3 more photos + "+N", "About this item" (summary, condition, start price, auto-extend), and the customer's alert level at the bottom.
+- **"Since you added it" metrics, from the price history:** price when added → now in baht (+฿ and +%), a bar chart of the price over time (extensions shaded), "Last hour" change, "Watching for", and "Extended 3× · +15 min" when it happened.
+- **New final price email** (Normal and All levels): final price, bids, "extended 3× · ended 20:20 (planned 20:05)", the same chart, "Last 20 minutes", "Extra time", "Watched for", and a one-line insight ("Half of the whole rise came in the last 20 minutes, during the 3 extensions"). Last email for that auction.
+- Checked against the design's own numbers: +฿1,245 · +67% in the last 20 minutes, 3× · +15 min, watched 3 h 42 min.
+- Not built yet (needs the server online with HTTPS): the "live" box that redraws when the email is opened, the photo viewer page and the Quiet/Live settings page. Pause + levels cover the settings for now.
+- **Fix: some items never saved.** When the English title came back longer than 300 characters, the database refused the whole save, so the item had no photos, price or end time (3 no-bid items today). Long text is now cut to fit, and those stuck items are read again once after the update.
+- Includes 0.7.11 and 0.7.12 (not installed separately).
+
+## 0.7.12 (2 Dec 2026): No-bid items stand out, stop alerts per item
+- **No bids = first thing you see** (CEO, 2 Dec). Alert emails with 0 bids open with an orange "No bids yet · you could win it at ¥3,000 (฿635)" badge, and the subject says "No bids". Summary rows get a "No bids" badge, and the summary's first sentence says how many have no bids yet.
+- **Stop alerts for one item** (CEO, 2 Dec): a link in every alert email and next to every item in the summaries. It turns that item's alerts off (it stays on the Buyee watch list) and opens a "Done" page with **Undo**. Signed links, like the level buttons.
+- **New alert email layout**, like the summaries: price big at the top, then bids and the Thai end time, one big orange "Open on Buyee" button, then title, summary and photos.
+- Subjects put the facts first, so they show in the inbox list: "⏰ 5 min left · No bids · ¥3,000 (฿635) — title".
+- The AI summary no longer shows "Line 1:" / "Line 2:" labels.
+- Includes 0.7.11 (monitor ฿/¥ toggle and themes), which was not installed separately.
+
+## 0.7.11 (2 Dec 2026): Monitor in baht, with the app's themes
+- **฿ THB / ¥ JPY toggle** at the top right of the monitor. Baht by default, using the same daily exchange rate as the emails (shown at the bottom). Every price changes: cards, shared auctions, ending next, activity and a customer's list.
+- **Theme dot** like the app: Dark → Paper white → Red. The dot shows the next theme.
+- Both choices are remembered in this browser.
+
+## 0.7.10 (2 Dec 2026): Refined summary emails
+- Design from the Figma file "Buyee Watch · Emails" (CEO, 2 Dec), built in the email code.
+- **Morning:** results first ("Ended overnight", final prices), then "Ending today" in groups: morning, afternoon, evening.
+- **Evening:** "Ending tonight" first, in groups: before 20:00, 20:00–24:00, after midnight; then "Ended today".
+- Three number tiles at the top (ended / ending / watching) and a one-line lead ("4 ended overnight. 6 end today, the first at 10:15.").
+- Clearer alert box: each level is its own button with one line on what you get (Low: 5 minutes before the end · Normal: + 1 hour before, + when extended · All: + big price jumps).
+- Works on phones (tested at 390 px wide).
+
+## 0.7.9 (2 Dec 2026): Alert levels and summary emails
+- **Alert levels** for each customer: **Low** (one email 5 minutes before the end), **Normal** (+ 1 hour left, + extended), **All** (+ big price jumps). Everyone starts on Low (CEO decision, 2 Dec). An email skipped by the level is not marked as sent, so it still goes out if the customer picks more alerts in time.
+- **Summary emails**, one per customer, at **08:00** and **16:20** Thai time (`SUMMARY_TIMES` in `.env` to change): what ends next (soonest first, with photo, ¥ and ฿, Thai time), what ended since the last summary, and the customer's level with **Low / Normal / All** buttons to change it. No email when a customer watches nothing. A summary missed by more than 2 hours (PC off) is skipped; a failed send is tried again the next minute; a restart never sends it twice.
+- The level buttons are signed links (secret in `data/link-secret.txt`, made on first start), so nobody can change another customer's level by editing a link. They open a small "Done" page on this PC.
+- Monitor: each card shows the alert level; a customer's sheet links to a preview of their morning and evening summary (shown in the browser, not sent); summary emails show in Activity.
+- Database: users get an `alert_level` field (migration `1796200000_users_alert_level.js`).
+
+## 0.7.8 (2 Dec 2026): Monitor fixes, ready for much more data
+- Fixed: long titles and names ran outside the cards and over the times. Every title is now one line with "…" (full title on hover).
+- Fixed: "Emails" per customer showed 0. Emails from before 0.7.7 are now matched to the customer who watches that auction (or by masked address).
+- Fixed: "Reads today" went back to 0 after a restart. Today's counts are saved every minute (`data/day-stats.json`).
+- Items from before sign-in are a small note, not a customer card.
+- Two accounts with the same Google name (two "Krengkrai" accounts) now show the masked address next to the name everywhere.
+- The error count at the bottom says when the last error was (orange only if it was within the last hour).
+- **Click a customer** to open their full list (watching / alerts off / ended in 7 days / all, with search). It loads only then (`/monitor/customer/<id>`).
+- **Ready for many customers:** search and sort customers, 12 cards at a time ("Show more"); shared auctions and activity also show more on demand.
+- **Light on the server:** the overview asks the database only for live items and the last 7 days, only the fields it shows, and keeps the answer 15 s. The log is read only from where it stopped last time.
+
+## 0.7.7 (2 Dec 2026): Customer monitor, ready for 4 testers
+- **Customer monitor**: http://127.0.0.1:1880/monitor (or `Open monitor.url`), this PC only. A card per customer (watching, alerts off, shared, emails in 24 h, next to end), shared auctions with who watches them, ending next, the last 24 hours of activity, disk space and today's reads. Masked emails, read-only, refreshes every 30 s.
+- Alert emails now come from **"Buyee Watch"** (sender name), so testers see who wrote and mail filters can sort them.
+- The log notes which customer each email went to (user ID, no address), so the monitor can count emails per customer.
+- Extension **0.1.4**: the popup shows how many items this account watches (or that sign-in ran out), the version comes from the manifest, orange buttons and badge. The welcome page reminds each Chrome window to sign in with its own Google account.
+- **`install-update.cmd`**: one double-click (and one Yes) installs an update from Claude: snapshot first, copy, restart, check.
+- Server data today: about 14 MB (+ 138 MB programs). Growth is small (change-only history, logs capped at 500 MB), so no extra disk space is needed.
+
+## 0.7.6 (2 Dec 2026): Test set 2, the CEO's own picks
+- `tools/sim/sets/set2-2026-12-02-ceo-picks/`: the 115 auctions the CEO watched on Buyee (read from the server at 12:00), in 6 groups (Game Boy, 3DS, cassette players, cameras, watches, other). The CEO starts with all of them. Now the default set.
+- Result: about 12,000 reads a day, all 86 final prices right (137 auto-extends), 46% fewer reads with shared auctions, about 64 alert emails a day for the CEO. When several auctions end at the same time, a last-5-minute read can wait up to 70 s (idea for story 7: read the soonest ending first).
+
+## 0.7.5 (2 Dec 2026): Restart with admin
+- `restart-server.cmd` asks for admin once (Yes on the Windows prompt). Found on install day: the server started by the always-on task runs "before sign-in", and Windows refuses a normal window that tries to stop it ("Access is denied"), even when found by its ports (0.7.4).
+- After stopping it, the server is started again through the always-on task, so it keeps running before sign-in.
+
+## 0.7.4 (2 Dec 2026): Restart that really restarts
+- `restart-server.cmd` / `stop.ps1` now find the server by its ports (8090, 1880) too. Before, a server started by the always-on task ("before sign-in") was invisible to it, so the old server kept running and the new one could not start.
+- It waits until the ports are free before starting again.
+
+## 0.7.3 (2 Dec 2026): Test sets
+- Set 1 frozen in `tools/sim/sets/set1-2026-12-02-am/`: the 204 real auctions, the CEO's 77 items, every tester action, and the report. It replays the same way every time.
+- New sets go next to it. A set can carry the CEO's own picks (`ceo-picks.json`) instead of 77 at random. `--set <name>` picks a set; the newest is the default.
+
+## 0.7.2 (2 Dec 2026): Tester simulator (Sprint 2)
+- `npm run simulate`: 3 days of the CEO (77 items) + testers A–J doing random but valid things (watch, un-watch, switch alerts), against the real scheduler and a pretend Yahoo made from 204 real auctions (bids rush near the end, auto-extends, a few removed listings).
+- Three runs: today's design, shared auctions (story 4), and a 10-minute CAPTCHA. `--rules` tries other timings safely.
+- Result (seed 20261202): about 12,300 reads a day, at most 49 a minute; 95% find nothing new; every final price right (113 of 113, 109 auto-extends); a CAPTCHA slows reading but never stops it. Shared auctions would save 44% of reads. The CEO would get about 43 alert emails a day.
+- Server code unchanged.
+
+## 0.7.1 (2 Dec 2026): Code review fixes and a good guest at Yahoo
+- Every outside call has a time limit, so one slow site can't freeze the scheduler (and miss an alert).
+- Disk: the database is asked for the list every 30 s, not every second (PocketBase logs each request); a read that finds nothing new writes nothing.
+- An outage is logged at most once a minute.
+- Yahoo pages are downloaded compressed (about 5x less data).
+- Slow-down: on a CAPTCHA or HTTP 403/429, reads continue one at a time every 15, 30, 60 then 120 s (most urgent first), one email, faster again after 30 calm minutes. Never a full stop, no daily limit, honest name.
+- Snapshots no longer leave PocketBase backup files behind.
+
+## 0.7.0 (2 Dec 2026): One scheduler (Sprint 2, part 1)
+- One loop, every second, replaces the 3 timers. Each auction has its own next check time.
+- Lean rules in `check-rules.json`: 30 min to 2 h when far, 5 to 15 min, 1 min in the last hour, 5 s in the last 5 minutes, one read after the end.
+- History only when price, bids or end time change; history rows keep the end time (auto-extends).
+- A failed email is tried again on the next read. A failed read waits at least 1 minute.
+- One `reads.daily` log line: reads, changes, % of reads that found nothing.
+
+## 0.6.2 (2 Dec 2026)
+- `stop-server.cmd`. `always-on.cmd` keeps a copy of its window in `logs\always-on.txt`. This changelog.
+
+## 0.6.1 (2 Dec 2026): License
+- Private: Copyright 2026 Nekomatagi, all rights reserved (server and extension 0.1.3).
+
+## 0.6.0 (2 Dec 2026): Always on
+- `always-on.cmd` / `always-on-undo.cmd`: no sleep, starts before sign-in, watchdog every 5 minutes, Windows Update restarts only 01:00 to 07:00.
+- One email after more than 10 minutes offline.
+- Starts Ollama and Node more reliably.
+
+## 0.5.6 to 0.5.9 (2 Dec 2026): Snapshots
+- `snapshot.cmd` / `rollback.cmd`: code, database and PC settings. Folder picked automatically (another disk), kept 60 days. Tested by the CEO.
+
+## 0.5.5 (1 Dec 2026)
+- "1 hour left" email is sent once per auction, even after extensions.
+
+## 0.5.3 to 0.5.4 (1 Dec 2026)
+- `google-keys.cmd`: check, install and rotate the Google keys (shows only the last 4 characters).
+- Event log on the SSD (`logs\app`, 90 days).
+
+## Up to 0.5.2
+- Watch server (PocketBase, Node-RED, Ollama, DeepL) with Gmail alerts.
+- Chrome extension with Google sign-in: Buyee's "Add to watch list" adds the item here (Sprint 1).

@@ -1,0 +1,61 @@
+# Restarts the watch server (reads .env and the code again). Run: double-click restart-server.cmd
+#
+# The always-on task starts the server "before sign-in", in its own Windows session. A normal
+# window may not stop it ("Access is denied"), so this asks for admin (one Yes on the Windows
+# prompt), stops the server, and starts it again through the same task, so it keeps running
+# before sign-in.
+param([switch]$Elevated)
+$ErrorActionPreference = "Stop"
+. "$PSScriptRoot\common.ps1"
+$TaskServer = "Buyee Watch server"
+$ports = 8090, 1880
+
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin) {
+  try {
+    Start-Process powershell -Verb RunAs -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Elevated"
+    Write-Host "Continuing in the admin window."
+  } catch {
+    Write-Host "Admin was not given, so the server was not restarted." -ForegroundColor Yellow
+  }
+  exit
+}
+
+function Listening { foreach ($port in $ports) { Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue } }
+function Health {
+  foreach ($u in "http://127.0.0.1:8090/api/health", "http://127.0.0.1:1880/") {
+    try { Invoke-WebRequest -Uri $u -UseBasicParsing -TimeoutSec 5 | Out-Null }
+    catch { if (-not $_.Exception.Response) { return $false } }
+  }
+  return $true
+}
+
+try {
+  # 1. Stop: whatever holds the server's ports, plus anything left running from D:\buyee-watch.
+  Write-Host "Stopping the server..."
+  & "$PSScriptRoot\stop.ps1" | Out-Null
+  foreach ($c in @(Listening)) {
+    & taskkill.exe /F /PID $c.OwningProcess | Out-Null
+    Write-Host "  Stopped process $($c.OwningProcess) (port $($c.LocalPort))"
+  }
+  for ($i = 0; $i -lt 15 -and @(Listening).Count; $i++) { Start-Sleep -Seconds 1 }
+  if (@(Listening).Count) { throw "The ports are still in use. Restart Windows instead." }
+
+  # 2. Start: through the always-on task if there is one, so it runs before sign-in again.
+  Write-Host "Starting the server..."
+  if (Get-ScheduledTask -TaskName $TaskServer -ErrorAction SilentlyContinue) {
+    Start-ScheduledTask -TaskName $TaskServer
+  } else {
+    & "$PSScriptRoot\start.ps1" | Out-Null
+  }
+
+  # 3. Check.
+  $up = $false
+  for ($i = 0; $i -lt 12 -and -not $up; $i++) { Start-Sleep -Seconds 5; $up = Health }
+  if ($up) { Write-Host "The server is up again." -ForegroundColor Green }
+  else { Write-Host "Not answering yet. Wait a minute; if it still is not up, send Claude a screenshot." -ForegroundColor Yellow }
+} catch {
+  Write-Host ("Stopped: " + $_.Exception.Message) -ForegroundColor Red
+}
+Write-Host ""
+Read-Host "Press Enter to close" | Out-Null

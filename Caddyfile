@@ -1,0 +1,7 @@
+{$DOMAIN} {
+	# Admin page and admin login stay private (use the SSH tunnel instead).
+	@private path /_/* /_ /api/collections/_superusers/*
+	respond @private 404
+
+	reverse_proxy pocketbase:8090
+}

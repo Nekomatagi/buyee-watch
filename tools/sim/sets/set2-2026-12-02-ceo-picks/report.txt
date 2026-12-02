@@ -1,0 +1,23 @@
+Buyee Watch simulator: test set set2-2026-12-02-ceo-picks, 3 days, seed 20261202
+People: CEO (115 items at the start) + 10 testers. Actions: 365 adds, 90 removes, 121 alert switches.
+
+TODAY'S DESIGN (one read per user per auction)
+  Reads: 36,048 in total, about 12,016 a day. Busiest minute: 45. Busiest hour: 2,078.
+  Reads by phase: >48 h 5,202 · 1–48 h 19,411 · last hour 5,090 · last 5 min 6,259 · after end 86
+  Nothing changed on 94% of reads.
+  New item to first read: 23 s typical, 183 s worst.
+  Last 5 minutes, gap between reads: 6 s typical, 11 s (95%), 70 s worst.
+  Final price right: 86 of 86 watched items that ended (0 missed the end). Auto-extends seen: 137.
+  Database: 2,194 history rows, 15,700 item saves.
+  Emails: 1h 82, jump 37, 5m 76, extended 69. That is 63.7 a day for the CEO, 2.4 for a tester.
+  Download: about 950 MB (27 KB per page, measured).
+
+SHARED AUCTIONS (story 4: one read per auction)
+  Reads: 19,367 (46% fewer). Busiest minute: 45. History rows: 1,146. Item saves: 7,357.
+  Final price right: 50 of 50 auctions that ended. Last 5 min gap: 6 s typical, 44 s worst.
+
+YAHOO PUSHBACK (a 10-minute CAPTCHA after 30 hours)
+  Reads never stopped: 7 tries hit the CAPTCHA, then reading went on slower. 35,759 reads in total (289 fewer than normal).
+  Slow-down steps: 7, faster again: 4, emails to you: 1.
+  Final price right: 86 of 86 (0 missed). Last 5 min worst gap: 70 s.
+

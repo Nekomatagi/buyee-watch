@@ -1,0 +1,30 @@
+{
+  "note": "How often the server reads each auction, in seconds. 'every' is the normal gap; 'upTo' is the longest gap while nothing changes (the gap doubles after each read with no change, and goes back to 'every' on any change). Change a number, then double-click restart-server.cmd. 'slowDown': if Yahoo asks us to slow down (CAPTCHA, HTTP 403/429), reads keep going but one at a time with these gaps (seconds), one step slower each time it happens again, one step faster after each calm period (minutes).",
+  "moreThan48h": {
+    "every": 1800,
+    "upTo": 7200
+  },
+  "from1hTo48h": {
+    "every": 300,
+    "upTo": 900
+  },
+  "lastHour": {
+    "every": 60
+  },
+  "last5Min": {
+    "every": 5
+  },
+  "afterEnd": {
+    "finalReadAfter": 5
+  },
+  "gapBetweenReads": 1,
+  "slowDown": {
+    "gaps": [
+      15,
+      30,
+      60,
+      120
+    ],
+    "calmMinutes": 30
+  }
+}

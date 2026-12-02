@@ -1,0 +1,16 @@
+{
+  "name": "buyee-watch-server",
+  "version": "0.7.15",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Price history and Gmail alerts for the Buyee Search Builder Watch tab",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build-flows": "node tools/build-flows.js",
+    "simulate": "node tools/simulate.js",
+    "release-check": "node tools/release-check.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

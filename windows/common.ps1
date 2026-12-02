@@ -1,0 +1,126 @@
+# Shared settings for the Windows scripts. Do not run this file by itself.
+$Root = Split-Path -Parent $PSScriptRoot
+$PbVersion = "0.43.0"
+$PbDir = Join-Path $Root "bin\pocketbase"
+$PbExe = Join-Path $PbDir "pocketbase.exe"
+$NrApp = Join-Path $Root "bin\node-red"
+$NrJs = Join-Path $NrApp "node_modules\node-red\red.js"
+$NrUserDir = Join-Path $Root "node-red\data"
+$Logs = Join-Path $Root "logs"
+
+function Load-Env {
+  $envFile = Join-Path $Root ".env"
+  if (-not (Test-Path $envFile)) { throw "No .env file in $Root. Copy .env.example to .env and fill it in." }
+  foreach ($line in Get-Content $envFile) {
+    $t = $line.Trim()
+    if ($t -eq "" -or $t.StartsWith("#") -or -not $t.Contains("=")) { continue }
+    $i = $t.IndexOf("=")
+    $k = $t.Substring(0, $i).Trim()
+    $v = $t.Substring($i + 1).Trim()
+    Set-Item -Path "Env:$k" -Value $v
+  }
+  if (-not $env:PB_ADMIN_EMAIL -or -not $env:PB_ADMIN_PASSWORD) { throw "Fill in PB_ADMIN_EMAIL and PB_ADMIN_PASSWORD in .env first." }
+  $data = if ($env:DATA_DIR) { $env:DATA_DIR } else { Join-Path $Root "data" }
+  $script:PbData = Join-Path $data "pocketbase"
+  # Windows mode: everything talks over this PC only.
+  $env:PB_URL = "http://127.0.0.1:8090"
+  $env:OLLAMA_URL = "http://127.0.0.1:11434"
+  $env:NODE_RED_HOST = "127.0.0.1"
+}
+
+# Keeps the console logs of the previous run in logs\old (they used to be overwritten at every start).
+# A log still in use by a running program cannot be moved; it is simply left where it is.
+function Keep-OldLogs {
+  $old = Join-Path $Logs "old"
+  New-Item -ItemType Directory -Force -Path $old | Out-Null
+  $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+  foreach ($f in Get-ChildItem -Path $Logs -Filter "*.log" -File -ErrorAction SilentlyContinue) {
+    if ($f.Length -gt 0) {
+      $dest = Join-Path $old ("{0}-{1}.log" -f $f.BaseName, $stamp)
+      Move-Item -LiteralPath $f.FullName -Destination $dest -Force -ErrorAction SilentlyContinue
+    }
+  }
+  # Keep the newest 60 old files.
+  Get-ChildItem -Path $old -Filter "*.log" -File -ErrorAction SilentlyContinue |
+    Sort-Object LastWriteTime -Descending | Select-Object -Skip 60 |
+    Remove-Item -Force -ErrorAction SilentlyContinue
+}
+
+# The server's own code files (what a snapshot keeps): no programs, logs, data, secrets or snapshots.
+$CodeSkip = '(^|\\)node_modules(\\|$)|(^|\\)\.git(\\|$)|^\.env$|client_secret[^\\]*\.json$|^node-red\\data\\(\.config|\.flows|package)|\.backup$'
+function Get-CodeFiles {
+  foreach ($top in Get-ChildItem -LiteralPath $Root -Force) {
+    if ($top.PSIsContainer -and (@('bin', 'logs', 'data', 'snapshots', '.git', 'update', 'updates-installed') -contains $top.Name)) { continue }
+    $files = if ($top.PSIsContainer) { Get-ChildItem -LiteralPath $top.FullName -Recurse -File -Force } else { @($top) }
+    foreach ($f in $files) {
+      $rel = $f.FullName.Substring($Root.Length + 1)
+      if ($rel -notmatch $CodeSkip) { [pscustomobject]@{ Full = $f.FullName; Rel = $rel } }
+    }
+  }
+}
+
+# Date text that is always the normal calendar (Thai Windows settings could give the year 2569).
+function Stamp([string]$fmt) { (Get-Date).ToString($fmt, [Globalization.CultureInfo]::InvariantCulture) }
+
+# --- Snapshots: the folder is picked automatically and remembered in data\snapshot-settings.json ---
+function Get-SnapSettings {
+  $data = if ($env:DATA_DIR) { $env:DATA_DIR } else { Join-Path $Root "data" }
+  $s = [pscustomobject]@{ folder = ""; why = ""; keepDays = 60; file = (Join-Path $data "snapshot-settings.json") }
+  if (Test-Path -LiteralPath $s.file) {
+    $j = Get-Content -LiteralPath $s.file -Raw | ConvertFrom-Json
+    if ($j.folder) { $s.folder = $j.folder; $s.why = $j.why }
+    if ($j.keepDays -gt 0) { $s.keepDays = [int]$j.keepDays }
+  }
+  $s
+}
+function Save-SnapSettings($s) {
+  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $s.file) | Out-Null
+  [ordered]@{ folder = $s.folder; why = $s.why; keepDays = $s.keepDays } | ConvertTo-Json | Set-Content -LiteralPath $s.file -Encoding UTF8
+}
+# The best place for snapshots: a different internal disk from the server, so one broken disk can't take both.
+# Prefers a disk that is not the Windows disk, then the most free space. Never a USB disk (it can be unplugged).
+# No other disk: <server drive>:\buyee-watch-snapshots (same disk, but outside the server folder).
+function Find-BestSnapFolder {
+  $letter = $Root.Substring(0, 1).ToUpper()
+  try {
+    $serverDisk = (Get-Partition -DriveLetter $letter -ErrorAction Stop).DiskNumber
+    $best = Get-Volume -ErrorAction Stop |
+      Where-Object { $_.DriveLetter -and "$($_.DriveLetter)" -ne $letter -and "$($_.DriveType)" -eq 'Fixed' -and $_.FileSystem -eq 'NTFS' -and $_.SizeRemaining -gt 10GB } |
+      ForEach-Object {
+        $part = Get-Partition -DriveLetter $_.DriveLetter -ErrorAction SilentlyContinue
+        if ($part -and $part.DiskNumber -ne $serverDisk) {
+          $disk = Get-Disk -Number $part.DiskNumber -ErrorAction SilentlyContinue
+          if ($disk -and "$($disk.BusType)" -ne 'USB') {
+            [pscustomobject]@{ Letter = "$($_.DriveLetter)"; Free = $_.SizeRemaining; Windows = [bool]$disk.IsBoot }
+          }
+        }
+      } |
+      Sort-Object -Property @{ Expression = 'Windows'; Ascending = $true }, @{ Expression = 'Free'; Descending = $true } |
+      Select-Object -First 1
+    if ($best) {
+      $what = if ($best.Windows) { "the Windows disk" } else { "a separate disk" }
+      return [pscustomobject]@{ folder = "$($best.Letter):\buyee-watch-snapshots"; why = ("{0}, {1:N0} GB free" -f $what, ($best.Free / 1GB)) }
+    }
+  } catch { }
+  [pscustomobject]@{ folder = (Join-Path (Split-Path -Parent $Root) "buyee-watch-snapshots"); why = "same disk as the server (no other internal disk found), outside the server folder" }
+}
+# Snapshot folders, newest first (their names start with the date).
+function Get-Snapshots([string]$folder) {
+  if (-not $folder) { return @() }
+  @(Get-ChildItem -LiteralPath $folder -Directory -ErrorAction SilentlyContinue |
+    Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName "code.zip") } |
+    Sort-Object Name -Descending)
+}
+function Get-SnapTime($dir) {
+  $t = [datetime]::MinValue
+  $head = $dir.Name.Substring(0, [Math]::Min(17, $dir.Name.Length))
+  if ([datetime]::TryParseExact($head, "yyyy-MM-dd_HHmmss", [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$t)) { return $t }
+  $dir.CreationTime
+}
+# A folder inside the server folder could be wiped by a rollback, so only its own "snapshots" folder is allowed there.
+function Test-SnapFolderOk([string]$path) {
+  try { $full = [IO.Path]::GetFullPath($path).TrimEnd('\') } catch { return $false }
+  $r = $Root.TrimEnd('\')
+  if ($full -eq (Join-Path $r "snapshots")) { return $true }
+  -not ($full -eq $r -or $full.StartsWith($r + '\', [StringComparison]::OrdinalIgnoreCase))
+}

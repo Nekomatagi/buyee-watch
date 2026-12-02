@@ -1,0 +1,54 @@
+# Buyee Search Builder — watch server (v0.5.0)
+# Starts everything with:  docker compose up -d
+# Runs on your Windows PC (Docker Desktop). Data lives on your SSD: set DATA_DIR in .env.
+# Optional public HTTPS (Caddy) only with:  docker compose --profile public up -d
+
+services:
+  pocketbase:            # database + the API the app reads
+    build: ./pocketbase
+    restart: unless-stopped
+    environment:
+      PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL}
+      PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD}
+    volumes:
+      - ${DATA_DIR:-./data}/pocketbase:/pb/pb_data
+      - ./pocketbase/pb_migrations:/pb/pb_migrations:ro
+    ports:
+      - "127.0.0.1:8090:8090"   # the app on this PC reads http://127.0.0.1:8090
+
+  node-red:              # the node flows: collector + alerts
+    image: nodered/node-red:5.0.1-24
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Asia/Bangkok
+    volumes:
+      - ./node-red/data:/data
+    ports:
+      - "127.0.0.1:1880:1880"   # Node-RED editor: http://127.0.0.1:1880
+    depends_on: [pocketbase, ollama]
+
+  ollama:                # small local AI for the 2-line summary
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ${DATA_DIR:-./data}/ollama:/root/.ollama
+
+  caddy:                 # optional: HTTPS for using the app away from this PC
+    image: caddy:2
+    profiles: [public]
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [pocketbase]
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,25 @@
+Buyee Watch simulator: 3 days, seed 20261202
+People: CEO (77 items at the start) + 10 testers. Actions: 300 adds, 86 removes, 104 alert switches.
+
+TODAY'S DESIGN (one read per user per auction)
+  Reads: 36,886 in total, about 12,295 a day. Busiest minute: 49. Busiest hour: 1,525.
+  Reads by phase: >48 h 2,389 · 1–48 h 20,255 · last hour 6,566 · last 5 min 7,563 · after end 113
+  Nothing changed on 95% of reads.
+  New item to first read: 21 s typical, 122 s worst.
+  Last 5 minutes, gap between reads: 4 s typical, 6 s (95%), 15 s worst.
+  Final price right: 113 of 113 watched items that ended (0 missed the end). Auto-extends seen: 109.
+  Database: 1,800 history rows, 13,419 item saves.
+  Emails: 1h 96, 5m 88, jump 17, extended 51. That is 42.7 a day for the CEO, 4.1 for a tester.
+  Download: about 973 MB (27 KB per page, measured).
+
+SHARED AUCTIONS (story 4: one read per auction)
+  Reads: 20,555 (44% fewer). Busiest minute: 41. History rows: 1,073. Item saves: 7,118.
+  Final price right: 65 of 65 auctions that ended. Last 5 min gap: 6 s typical, 11 s worst.
+
+YAHOO PUSHBACK (a 10-minute CAPTCHA after 30 hours)
+  Reads never stopped: 7 tries hit the CAPTCHA, then reading went on slower. 35,480 reads in total (1,406 fewer than normal).
+  Slow-down steps: 7, faster again: 4, emails to you: 1.
+  Final price right: 113 of 113 (0 missed). Last 5 min worst gap: 60 s.
+
+Timing test: 1-48h stretch up to 30 min | reads 28116 | final right 113/113 missed 0 | emails {"1h":96,"5m":88,"jump":14,"extended":51} | last5 worst gap 14
+Timing test: + last 5 min every 10 s | reads 24948 | final right 113/113 missed 0 | emails {"1h":96,"5m":88,"jump":14,"extended":51} | last5 worst gap 17

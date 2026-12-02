@@ -1,0 +1,172 @@
+'use strict';
+// Builds node-red/data/flows.json. Run:  node tools/build-flows.js
+const fs = require('node:fs');
+const path = require('node:path');
+
+const TAB = 'watch_tab';
+const nodes = [{ id: TAB, type: 'tab', label: 'Buyee Watch', disabled: false, info: 'One scheduler for the Watch tab (v0.7.0). Timing rules: check-rules.json. Customer monitor: /monitor (v0.7.7, details v0.7.8).' }];
+
+function fn(job) {
+  return [
+    "const watch = global.get('watch');",
+    'try {',
+    '  const r = await ' + job + ';',
+    "  node.status({ fill: 'green', shape: 'dot', text: new Date().toLocaleTimeString('en-GB') + ' ' + JSON.stringify(r).slice(0, 60) });",
+    '  msg.payload = r;',
+    '  return msg;',
+    '} catch (e) {',
+    "  node.status({ fill: 'red', shape: 'ring', text: e.message.slice(0, 60) });",
+    '  node.error(e.message, msg);',
+    '  return null;',
+    '}',
+  ].join('\n');
+}
+
+let row = 0;
+function lane({ key, name, every, cron, job, note, quiet }) {
+  const y = 80 + row * 100;
+  row++;
+  const ids = { inject: key + '_timer', fn: key + '_job', debug: key + '_out', note: key + '_note' };
+  nodes.push(
+    { id: ids.note, type: 'comment', z: TAB, name: note, info: '', x: 330, y: y - 35, wires: [] },
+    {
+      id: ids.inject,
+      type: 'inject',
+      z: TAB,
+      name,
+      props: [{ p: 'payload' }],
+      repeat: every ? String(every) : '',
+      crontab: cron || '',
+      once: Boolean(every),
+      onceDelay: '20',
+      topic: '',
+      payload: '',
+      payloadType: 'date',
+      x: 150,
+      y,
+      wires: [[ids.fn]],
+    },
+    { id: ids.fn, type: 'function', z: TAB, name: job.split('(')[0].replace('watch.', ''), func: fn(job), outputs: 1, timeout: 0, noerr: 0, initialize: '', finalize: '', libs: [], x: 420, y, wires: [[ids.debug]] },
+    { id: ids.debug, type: 'debug', z: TAB, name: name + ' result', active: !quiet, tosidebar: true, console: false, tostatus: false, complete: 'payload', targetType: 'msg', x: 690, y, wires: [] }
+  );
+}
+
+lane({ key: 'tick', name: 'every second', every: 1, job: 'watch.jobs.tick()', quiet: true, note: 'One scheduler: reads each auction when it is due (new items, prices, alerts, history)' });
+lane({ key: 'testmail', name: 'click: test email', job: 'watch.testEmail()', note: 'Click the button to send a test alert to your Gmail' });
+lane({ key: 'summary', name: 'every minute', every: 60, job: 'watch.summary.tick()', quiet: true, note: 'Morning and evening summary emails (08:00 and 16:20 Thai time), v0.7.9' });
+
+// Customer monitor (v0.7.7): a page on this PC only (Node-RED listens on 127.0.0.1).
+function web({ key, url, note, func }) {
+  const y = 80 + row * 100;
+  row++;
+  const ids = { in: key + '_in', fn: key + '_fn', out: key + '_out', note: key + '_note' };
+  nodes.push(
+    { id: ids.note, type: 'comment', z: TAB, name: note, info: '', x: 330, y: y - 35, wires: [] },
+    { id: ids.in, type: 'http in', z: TAB, name: 'GET ' + url, url, method: 'get', upload: false, swaggerDoc: '', x: 150, y, wires: [[ids.fn]] },
+    { id: ids.fn, type: 'function', z: TAB, name: key, func: func.join('\n'), outputs: 1, timeout: 0, noerr: 0, initialize: '', finalize: '', libs: [], x: 420, y, wires: [[ids.out]] },
+    { id: ids.out, type: 'http response', z: TAB, name: '', statusCode: '', headers: {}, x: 690, y, wires: [] }
+  );
+}
+
+web({
+  key: 'monitor_page',
+  url: '/monitor',
+  note: 'Customer monitor: open http://127.0.0.1:1880/monitor on this PC',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = watch.monitor.page();',
+    "  msg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };",
+    '} catch (e) {',
+    '  msg.statusCode = 500;',
+    "  msg.payload = 'Monitor page missing: ' + e.message;",
+    '}',
+    'return msg;',
+  ],
+});
+web({
+  key: 'monitor_data',
+  url: '/monitor/data',
+  note: 'Data for the monitor page (customers, shared auctions, activity)',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = await watch.monitor.data();',
+    "  msg.headers = { 'Cache-Control': 'no-store' };",
+    '} catch (e) {',
+    '  msg.statusCode = 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'monitor_customer',
+  url: '/monitor/customer/:id',
+  note: "One customer's items, loaded when their card is opened (v0.7.8)",
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = await watch.monitor.customer(msg.req.params.id);',
+    "  msg.headers = { 'Cache-Control': 'no-store' };",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'alerts_level',
+  url: '/alerts',
+  note: 'Alert level buttons in the summary emails (signed links), v0.7.9',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = await watch.summary.setLevel(msg.req.query);',
+    '} catch (e) {',
+    '  msg.statusCode = 500;',
+    "  msg.payload = 'Could not save: ' + e.message;",
+    '}',
+    "msg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };",
+    'return msg;',
+  ],
+});
+web({
+  key: 'alerts_item',
+  url: '/alerts/item',
+  note: '"Stop alerts for this item" links in emails (signed), v0.7.12',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = await watch.summary.setItemAlerts(msg.req.query);',
+    '} catch (e) {',
+    '  msg.statusCode = 500;',
+    "  msg.payload = 'Could not save: ' + e.message;",
+    '}',
+    "msg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };",
+    'return msg;',
+  ],
+});
+web({
+  key: 'summary_preview',
+  url: '/summary/preview/:id',
+  note: "See a customer's summary email in the browser, not sent (?slot=morning)",
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = await watch.summary.preview(msg.req.params.id, msg.req.query.slot);',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = e.message;',
+    '}',
+    "msg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };",
+    'return msg;',
+  ],
+});
+
+const out = path.join(__dirname, '..', 'node-red', 'data', 'flows.json');
+fs.writeFileSync(out, JSON.stringify(nodes, null, 2) + '\n');
+console.log('wrote ' + out + ' (' + nodes.length + ' nodes)');

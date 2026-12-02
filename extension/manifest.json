@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Buyee Watch",
+  "version": "0.1.4",
+  "description": "When you add an item to your Buyee watch list, it also goes to your Buyee Watch server for price history and email alerts.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyr8rVng/iAOzzo+QRlmbl10NF9/GgH/mAujaku9p8Q185jSwF9TXYjeh60a+paMVU8YY8fy4I1jEw0FajblcT2Vhcl/EcRlsgQPLMm6gwCOoVmBpdhBokxlkZuyw8npGoQ8wJr/GnT2JV2i4pVqP0sFzMEuKc4SNhGGACuzvdnTmc5CRV1zhR+wUwo3z454Po+hMZy9r8MDtWfqFKKdC4Lg4b8232TAbzOlvngGKLtWRDeR67puecfCYwZuHdHuV4vASC8o5ZaIridrjFns4LxTuQUY0P8MPjKq8Wbh3FmuG2SBN8Rc5E+vUc5Ntp8rCCqlvkTqJJVDmRDFe9VH4+wIDAQAB",
+  "permissions": [
+    "webRequest",
+    "storage",
+    "identity"
+  ],
+  "host_permissions": [
+    "https://buyee.jp/*",
+    "http://127.0.0.1:8090/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://buyee.jp/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Buyee Watch",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "options_page": "welcome.html"
+}
