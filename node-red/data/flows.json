@@ -565,13 +565,129 @@
     "wires": []
   },
   {
+    "id": "profilePicture_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Extension sends the Google picture link at sign-in; saved to C:\\BuyeeWatchData\\user-profile (v0.7.29)",
+    "info": "",
+    "x": 330,
+    "y": 945,
+    "wires": []
+  },
+  {
+    "id": "profilePicture_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "POST /profile/picture",
+    "url": "/profile/picture",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 980,
+    "wires": [
+      [
+        "profilePicture_fn"
+      ]
+    ]
+  },
+  {
+    "id": "profilePicture_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "profilePicture",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\ntry {\n  msg.payload = await watch.profiles.save({ token: msg.req.get('Authorization') || '', url: (msg.payload && msg.payload.url) || '' });\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 980,
+    "wires": [
+      [
+        "profilePicture_out"
+      ]
+    ]
+  },
+  {
+    "id": "profilePicture_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 980,
+    "wires": []
+  },
+  {
+    "id": "monitorAvatar_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "A customer's saved profile picture (v0.7.29)",
+    "info": "",
+    "x": 330,
+    "y": 1045,
+    "wires": []
+  },
+  {
+    "id": "monitorAvatar_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /monitor/avatar/:id",
+    "url": "/monitor/avatar/:id",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 1080,
+    "wires": [
+      [
+        "monitorAvatar_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitorAvatar_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitorAvatar",
+    "func": "const watch = global.get('watch');\ntry {\n  const img = watch.profiles.image(msg.req.params.id);\n  msg.payload = img.body;\n  msg.headers = { 'Content-Type': img.type, 'Cache-Control': 'max-age=3600' };\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8' };\n  msg.payload = e.message;\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 1080,
+    "wires": [
+      [
+        "monitorAvatar_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitorAvatar_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 1080,
+    "wires": []
+  },
+  {
     "id": "monitorLog_note",
     "type": "comment",
     "z": "watch_tab",
     "name": "The last 300 lines of one log file, as plain text (v0.7.16)",
     "info": "",
     "x": 330,
-    "y": 945,
+    "y": 1145,
     "wires": []
   },
   {
@@ -584,7 +700,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 980,
+    "y": 1180,
     "wires": [
       [
         "monitorLog_fn"
@@ -604,7 +720,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 980,
+    "y": 1180,
     "wires": [
       [
         "monitorLog_out"
@@ -619,7 +735,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 980,
+    "y": 1180,
     "wires": []
   },
   {
@@ -629,7 +745,7 @@
     "name": "One customer's items, loaded when their card is opened (v0.7.8)",
     "info": "",
     "x": 330,
-    "y": 1045,
+    "y": 1245,
     "wires": []
   },
   {
@@ -642,7 +758,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1080,
+    "y": 1280,
     "wires": [
       [
         "monitor_customer_fn"
@@ -662,7 +778,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1080,
+    "y": 1280,
     "wires": [
       [
         "monitor_customer_out"
@@ -677,7 +793,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1080,
+    "y": 1280,
     "wires": []
   },
   {
@@ -687,7 +803,7 @@
     "name": "Alert level buttons in the summary emails (signed links), v0.7.9",
     "info": "",
     "x": 330,
-    "y": 1145,
+    "y": 1345,
     "wires": []
   },
   {
@@ -700,7 +816,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1180,
+    "y": 1380,
     "wires": [
       [
         "alerts_level_fn"
@@ -720,7 +836,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1180,
+    "y": 1380,
     "wires": [
       [
         "alerts_level_out"
@@ -735,7 +851,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1180,
+    "y": 1380,
     "wires": []
   },
   {
@@ -745,7 +861,7 @@
     "name": "\"Stop alerts for this item\" links in emails (signed), v0.7.12",
     "info": "",
     "x": 330,
-    "y": 1245,
+    "y": 1445,
     "wires": []
   },
   {
@@ -758,7 +874,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1280,
+    "y": 1480,
     "wires": [
       [
         "alerts_item_fn"
@@ -778,7 +894,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1280,
+    "y": 1480,
     "wires": [
       [
         "alerts_item_out"
@@ -793,7 +909,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1280,
+    "y": 1480,
     "wires": []
   },
   {
@@ -803,7 +919,7 @@
     "name": "See a customer's summary email in the browser, not sent (?slot=morning)",
     "info": "",
     "x": 330,
-    "y": 1345,
+    "y": 1545,
     "wires": []
   },
   {
@@ -816,7 +932,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1380,
+    "y": 1580,
     "wires": [
       [
         "summary_preview_fn"
@@ -836,7 +952,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1380,
+    "y": 1580,
     "wires": [
       [
         "summary_preview_out"
@@ -851,7 +967,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1380,
+    "y": 1580,
     "wires": []
   },
   {
@@ -861,7 +977,7 @@
     "name": "One email exactly as it was sent to a customer (copies kept 30 days, v0.7.22)",
     "info": "",
     "x": 330,
-    "y": 1445,
+    "y": 1645,
     "wires": []
   },
   {
@@ -874,7 +990,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1480,
+    "y": 1680,
     "wires": [
       [
         "monitorSent_fn"
@@ -894,7 +1010,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1480,
+    "y": 1680,
     "wires": [
       [
         "monitorSent_out"
@@ -909,7 +1025,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1480,
+    "y": 1680,
     "wires": []
   },
   {
@@ -919,7 +1035,7 @@
     "name": "Blue Normal / High buttons in a customer sheet (v0.7.21). POST from the monitor only.",
     "info": "",
     "x": 330,
-    "y": 1545,
+    "y": 1745,
     "wires": []
   },
   {
@@ -932,7 +1048,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1580,
+    "y": 1780,
     "wires": [
       [
         "monitorPriority_fn"
@@ -952,7 +1068,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1580,
+    "y": 1780,
     "wires": [
       [
         "monitorPriority_out"
@@ -967,7 +1083,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1580,
+    "y": 1780,
     "wires": []
   },
   {
@@ -977,7 +1093,7 @@
     "name": "Send a customer's summary now, marked [TEST] (v0.7.18). POST from the monitor only.",
     "info": "",
     "x": 330,
-    "y": 1645,
+    "y": 1845,
     "wires": []
   },
   {
@@ -990,7 +1106,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1680,
+    "y": 1880,
     "wires": [
       [
         "summary_test_fn"
@@ -1010,7 +1126,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1680,
+    "y": 1880,
     "wires": [
       [
         "summary_test_out"
@@ -1025,7 +1141,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1680,
+    "y": 1880,
     "wires": []
   }
 ]

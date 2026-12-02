@@ -1,5 +1,11 @@
 # Changelog (watch server)
 
+## 0.7.29 (2 Dec 2026): Server health like Task Manager; profile pictures
+- **Server health, Task Manager style** (CEO, 2 Dec 23:32). On the left: CPU, Memory, each disk, Network and GPU, each with a small live graph. Click one to see its last 10 minutes as a big graph (one point every 10 s) and its details: CPU use, speed, logical processors, hour average and peak, how long the PC and server have been on; memory in use and free; disk free and used; network receive and send; GPU use, temperature and memory (Ollama uses the GPU). Network comes from Windows' own `netstat -e`, the GPU from `nvidia-smi` (comes with the NVIDIA driver); if one is missing, its line is simply left out. Your choice is remembered. Updates every 10 s.
+- **Auctions closed early look like any other ended auction** (CEO): no "ended early" label; the 2 saved with a future date show the time they were archived.
+- **Profile pictures:** at Google sign-in the extension (0.1.6) sends the Google picture link; the server checks the sign-in is real, downloads the picture (256 px, only from Google's picture servers) to `C:\BuyeeWatchData\user-profile`, and the console shows it on each customer card and sheet. Accounts already signed in get theirs once after reloading the extension. "Profile pictures" is added to the Storage card.
+- Extension 0.1.6 (reload it on each account).
+
 ## 0.7.28 (2 Dec 2026): List / catalog toggle
 - **List or catalog** for "Ended auctions" (CEO, 2 Dec 23:24): a small toggle next to the title, with our own icons (rounded photo + line for list; photo tiles with captions for catalog). Catalog shows big square photos, name, category, price or "Not sold · no bids". Your choice is remembered in this browser. Click a photo for the full size, in both views.
 - **Auctions closed early** (before their planned end) now get the real end time (when we last saw them) instead of a future date, marked "ended early". The 2 already saved (YAMAHA GB-100, Roland GO-KEYS 3) show "ended early (planned …)".

@@ -27,6 +27,7 @@
   <div class="box" id="signedIn" hidden>
     <p class="ok">Signed in as <b id="email"></b></p>
     <p>Now just use Buyee as normal. When you click <b>Watch</b> on an item, it is added to your list here, and you get emails from <b>Buyee Watch</b> 1 hour and 5 minutes before it ends (and when the price jumps).</p>
+    <p id="picRow" hidden>Your profile picture isn't on the server yet. <button id="addPic">Add my profile picture</button></p>
     <p class="muted">Using several Chrome windows? Each one signs in with its own Google account. Check the address above is the right one for this window.</p>
     <button id="signOut">Sign out</button>
   </div>
@@ -39,6 +40,7 @@
       <li>It notices only Buyee's own "add to / remove from watch list" requests on buyee.jp.</li>
       <li>It sends only the auction ID to your watch server on this PC (127.0.0.1).</li>
       <li>Remove on Buyee = alerts stop; the price history is kept.</li>
+      <li>At sign-in it saves your Google profile picture on the server PC, so your account shows with your picture in the server's console.</li>
       <li>It does not read your Buyee password, payments or other pages.</li>
     </ul>
   </div>

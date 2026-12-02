@@ -14,6 +14,7 @@ const { createSentStore } = require('./sent');
 const { createSummary } = require('./summary');
 const { createArchive } = require('./archive');
 const { createStorage } = require('./storage');
+const { createProfiles } = require('./profiles');
 const path = require('node:path');
 
 const env = process.env;
@@ -189,6 +190,9 @@ const monitor = createMonitor({ pb, jobs, fx, sent, logDir: LOG_DIR, dataDir: DA
 // PC section of the monitor (v0.7.16): CPU, memory, disks, parts answering, logs.
 const ROOT = path.join(__dirname, '..', '..', '..');
 const pcDisks = [...new Set([path.parse(ROOT).root, path.parse(LOG_DIR).root, process.platform === 'win32' ? 'C:\\' : '/'])];
+// Customer profile pictures (v0.7.29): saved at Google sign-in, shown on the monitor's customer cards.
+const profiles = createProfiles({ dir: path.join(ARCHIVE_DIR, 'user-profile'), pbUrl: env.PB_URL || 'http://pocketbase:8090', logger });
+
 // Storage budget card (v0.7.27): everything the server keeps, against the CEO's budget (default 100 GB).
 const storage = createStorage({
   budgetGB: Number(env.STORAGE_BUDGET_GB || 100),
@@ -199,6 +203,7 @@ const storage = createStorage({
     { key: 'sent', name: 'Sent email copies', dir: env.SENT_DIR || path.join(path.dirname(LOG_DIR), 'sent') },
     { key: 'prices', name: 'Price archive · records', dir: path.join(ARCHIVE_DIR, 'prices') },
     { key: 'photos', name: 'Price archive · photos', dir: path.join(ARCHIVE_DIR, 'images') },
+    { key: 'profiles', name: 'Profile pictures', dir: path.join(ARCHIVE_DIR, 'user-profile') },
     { key: 'snapshots', name: 'Snapshots', dir: env.SNAPSHOT_DIR || (process.platform === 'win32' ? 'C:\\buyee-watch-snapshots' : path.join(ROOT, 'snapshots')) },
   ],
 });
@@ -231,4 +236,4 @@ const summary = createSummary({
   defaultLevel: env.ALERT_LEVEL_DEFAULT || 'normal',
 });
 
-module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, storage };
+module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, storage, profiles };

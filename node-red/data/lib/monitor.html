@@ -70,6 +70,8 @@
   .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .who > div { min-width: 0; }
+  .av { position: relative; overflow: hidden; }
+  .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
   .av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-bg); color: var(--accent-ink);
     display: grid; place-items: center; font-weight: 600; font-size: 17px; }
   .nm { font-weight: 600; }
@@ -147,6 +149,28 @@
   .meter { height: 6px; border-radius: 999px; background: var(--line); margin-top: 10px; overflow: hidden; }
   .meter i { display: block; height: 100%; background: var(--text); border-radius: 999px; }
   .meter i.hot { background: var(--accent); }
+  .tm { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 12px; }
+  .tmSide { display: flex; flex-direction: column; gap: 6px; }
+  .tmItem { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 16px; border: 1px solid transparent; background: var(--card); color: var(--text); cursor: pointer; font: inherit; }
+  .tmItem:hover { border-color: var(--line); }
+  .tmItem.on { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+  .tmItem:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tmItem svg { flex: none; width: 64px; height: 40px; border: 1px solid var(--c); border-radius: 6px; background: color-mix(in srgb, var(--c) 6%, transparent); }
+  .tmItem b { display: block; font-size: 15px; }
+  .tmItem span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tmMain { background: var(--card); border-radius: 20px; padding: 18px 20px; min-width: 0; }
+  .tmHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .tmHead h3 { margin: 0; font-size: 26px; font-weight: 600; }
+  .tmHead span { color: var(--muted); font-size: 14px; }
+  .tmTop { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  .tmChart { position: relative; height: 220px; border: 1px solid var(--c); border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--c) 4%, transparent); }
+  .tmChart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tmStats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 20px; margin-top: 16px; }
+  .tmStats div { min-width: 0; }
+  .tmStats small { display: block; font-size: 12px; color: var(--muted); }
+  .tmStats b { font-size: 20px; font-weight: 600; white-space: nowrap; }
+  .tmStats b.s { font-size: 14px; font-weight: 500; white-space: normal; }
+  @media (max-width: 760px) { .tm { grid-template-columns: 1fr; } .tmSide { flex-direction: row; overflow-x: auto; } .tmItem { flex: none; width: 200px; } }
   .spark { display: flex; align-items: flex-end; gap: 2px; height: 56px; padding: 14px 18px 0; }
   .spark i { flex: 1; background: var(--text); opacity: .85; border-radius: 2px 2px 0 0; min-height: 2px; }
   .spark i.m { background: var(--muted); opacity: .5; }
@@ -264,11 +288,16 @@
   <div id="feedMore"></div>
 
   <div class="head"><h2>Server health <small id="pcHost"></small></h2><small class="status" id="pcWhen"></small></div>
-  <section class="pcTiles" id="pcTiles"><div class="kpi"><div class="l">Loading…</div></div></section>
-  <div class="list" style="margin-top:12px">
-    <div class="spark" id="pcSpark" title="CPU each minute, last hour (memory in grey)"></div>
-    <div class="legend" id="pcLegend">CPU each minute, last hour</div>
-  </div>
+  <section class="tm" id="tm">
+    <div class="tmSide" id="tmSide" role="tablist" aria-label="PC parts"><div class="empty">Loading…</div></div>
+    <div class="tmMain">
+      <div class="tmHead"><h3 id="tmTitle">CPU</h3><span id="tmSub"></span></div>
+      <div class="tmTop"><span id="tmUnit">% Utilization</span><span id="tmMax">100%</span></div>
+      <div class="tmChart"><svg id="tmSvg" preserveAspectRatio="none"></svg></div>
+      <div class="tmTop"><span>10 minutes</span><span>now</span></div>
+      <div class="tmStats" id="tmStats"></div>
+    </div>
+  </section>
   <div class="head"><h2>Storage <small id="stBudget"></small></h2><small class="status" id="stWhen"></small></div>
   <div class="list" id="storage"><div class="empty">Measuring…</div></div>
   <div class="pcGrid">
@@ -373,12 +402,17 @@ function renderTop(d) {
   ].map(([l, n, c]) => '<div class="kpi ' + c + '"><div class="n">' + Number(n).toLocaleString('en-US') + '</div><div class="l">' + l + '</div></div>').join('');
 }
 
+// Google profile picture when saved (v0.7.29); the orange initial shows until then.
+function avatar(c) {
+  const letter = esc((c.name || '?').trim().charAt(0).toUpperCase());
+  return '<div class="av">' + letter + (c.id ? '<img alt="" src="/monitor/avatar/' + encodeURIComponent(c.id) + '" onerror="this.remove()">' : '') + '</div>';
+}
 function cardHtml(c) {
   const nx = c.next
     ? '<div class="next"><div class="m">Next to end · in ' + left(c.next.end) + '</div><span class="t" title="' + esc(c.next.title) + '">' + esc(c.next.title) + '</span><div class="m">' + yen(c.next.price) + ' · ' + plural(c.next.bids, 'bid') + ' · ' + time(c.next.end) + '</div></div>'
     : '<div class="next m">Nothing ending yet.</div>';
   return '<button class="card" data-customer="' + esc(c.id || 'none') + '">'
-    + '<div class="who"><div class="av">' + esc((c.name || '?').trim().charAt(0).toUpperCase()) + '</div><div><span class="nm">' + esc(c.name) + '</span><span class="em">' + esc(c.email) + '</span></div></div>'
+    + '<div class="who">' + avatar(c) + '<div><span class="nm">' + esc(c.name) + '</span><span class="em">' + esc(c.email) + '</span></div></div>'
     + '<div class="big"><div class="n">' + c.watching + '</div><div class="l">watching</div></div>'
     + '<div class="sub one">' + (c.level ? 'Priority ' + esc(c.level) + ' · ' : '') + 'added ' + ago(c.lastAdded) + '</div>'
     + '<div class="facts">'
@@ -527,7 +561,7 @@ function renderArc() {
     const price = a.sold ? '<div class="price">' + yen(a.final_yen) + '</div><div class="m">' + plural(a.bids, 'bid') + (a.start_yen ? ' · from ' + yen(a.start_yen) : '') + '</div>'
       : '<div class="ns">Not sold · no bids</div><div class="m">asked ' + yen(a.final_yen) + '</div>';
     return '<div class="row">' + ph + '<div class="main">' + title(buyee(a.auction_id), a.product || a.title_en || a.title_ja)
-      + sum + '<div class="m one">' + esc(a.category || 'Other') + (a.ended_early || Date.parse(a.ended_at) > Date.now() ? ' · ended early (planned ' + endedAt(a.ended_at) + ')' : ' · ended ' + endedAt(a.ended_at)) + (a.price_source === 'last seen' ? ' · last price seen' : '') + '</div></div>'
+      + sum + '<div class="m one">' + esc(a.category || 'Other') + ' · ended ' + endedAt(a.ended_at) + (a.price_source === 'last seen' ? ' · last price seen' : '') + '</div></div>'
       + '<div class="r">' + price + '</div></div>';
   }).join('') : '<div class="empty">' + (all.length ? 'Nothing in this filter.' : 'No ended auctions saved yet. They appear here when auctions end.') + '</div>';
   more('arcMore', arc.show, list.length, 'arc', 24);
@@ -562,7 +596,7 @@ function renderDetail() {
   const dt = ui.detail;
   if (!dt) return;
   const c = (ui.data && (ui.data.customers.find((x) => (x.id || 'none') === dt.id) || (dt.id === 'none' && ui.data.orphans))) || { name: 'Customer', email: '' };
-  $('dWho').innerHTML = '<div class="av">' + esc((c.name || '?').charAt(0).toUpperCase()) + '</div><div><span class="nm">' + esc(c.name || 'No owner') + '</span><span class="em">' + esc(c.email || 'items from before sign-in') + (c.level ? ' · priority ' + esc(c.level) : '') + '</span>'
+  $('dWho').innerHTML = avatar(c) + '<div><span class="nm">' + esc(c.name || 'No owner') + '</span><span class="em">' + esc(c.email || 'items from before sign-in') + (c.level ? ' · priority ' + esc(c.level) : '') + '</span>'
     + (dt.id !== 'none' ? '<span class="em">Summary email: <a style="color:var(--accent)" target="_blank" href="/summary/preview/' + encodeURIComponent(dt.id) + '?slot=morning">morning</a> · <a style="color:var(--accent)" target="_blank" href="/summary/preview/' + encodeURIComponent(dt.id) + '?slot=evening">evening</a>'
       + ' · Send test: <button class="send" data-send="morning">morning</button> <button class="send" data-send="evening">evening</button> <span id="sendMsg"></span></span>' : '') + '</div>';
   const items = dt.items || [];
@@ -718,20 +752,92 @@ function pctTile(label, pct, big, sub) {
   return '<div class="kpi"><div class="n">' + esc(big) + '</div><div class="l">' + esc(label) + (sub ? ' · ' + esc(sub) : '') + '</div>'
     + '<div class="meter"><i class="' + (p >= 85 ? 'hot' : '') + '" style="width:' + Math.min(100, p) + '%"></i></div></div>';
 }
+// ---- Task Manager-style health (v0.7.29): pick a part on the left, its last 10 minutes on the right ----
+const TM_COLORS = { cpu: '#f39200', mem: '#b07cf0', net: '#3cc6c0', gpu: '#4f9cf0', disk: '#4cc38a' };
+const tmUi = { sel: store.get('tmSel', 'cpu') };
+const kbps = (k) => k == null ? '–' : k >= 1000 ? (k / 1000).toFixed(1) + ' Mbps' : k + ' Kbps';
+function tmLine(vals, max, w, h, color, fill) {
+  const n = vals.length;
+  if (n < 2) return '';
+  const pts = vals.map((v, i) => [(i / (60 - 1)) * w + (60 - n) / (60 - 1) * w, h - (Math.max(0, Math.min(max, v || 0)) / max) * h]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  return (fill ? '<path d="' + d + ' L' + pts[n - 1][0].toFixed(1) + ' ' + h + ' L' + pts[0][0].toFixed(1) + ' ' + h + ' Z" fill="' + color + '" fill-opacity=".16"/>' : '')
+    + '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + (w > 200 ? 1.6 : 1.2) + '" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
+}
+function tmParts(p) {
+  const live = p.live || [];
+  const col = (k) => live.map((x) => x[k]);
+  const parts = [
+    { id: 'cpu', name: 'CPU', line: (p.cpu.now == null ? '…' : p.cpu.now + '%') + (p.cpu.speedGHz ? ' · ' + p.cpu.speedGHz + ' GHz' : ''), vals: col('cpu'), max: 100,
+      title: 'CPU', sub: p.cpu.model, unit: '% Utilization', maxLabel: '100%',
+      stats: [['Utilization', (p.cpu.now ?? '–') + '%'], ['Speed', p.cpu.speedGHz ? p.cpu.speedGHz + ' GHz' : '–'], ['Hour average', (p.cpu.avgHour ?? '–') + '%'], ['Hour peak', (p.cpu.peakHour ?? '–') + '%'], ['Logical processors', p.cpu.cores], ['PC on for', p.uptime.pc], ['Server on for', p.uptime.server]] },
+    { id: 'mem', name: 'Memory', line: (p.memory.totalGB - p.memory.freeGB).toFixed(1) + '/' + p.memory.totalGB + ' GB (' + p.memory.usedPct + '%)', vals: col('mem'), max: 100,
+      title: 'Memory', sub: p.memory.totalGB + ' GB', unit: 'Memory used', maxLabel: '100%',
+      stats: [['In use', (p.memory.totalGB - p.memory.freeGB).toFixed(1) + ' GB'], ['Available', p.memory.freeGB + ' GB'], ['Used', p.memory.usedPct + '%'], ['This server', p.memory.serverMB + ' MB']] },
+  ];
+  for (const d of p.disks) {
+    const name = 'Disk ' + d.path.replace(/\\$/, '');
+    parts.push({ id: 'disk:' + d.path, color: TM_COLORS.disk, name, line: d.freeGB + ' GB free', vals: [d.usedPct, d.usedPct], max: 100, bar: d.usedPct,
+      title: name, sub: d.totalGB + ' GB', unit: 'Space used', maxLabel: d.totalGB + ' GB',
+      stats: [['Free', d.freeGB + ' GB'], ['Used', (d.totalGB - d.freeGB).toFixed(1) + ' GB'], ['Capacity', d.totalGB + ' GB'], ['Used', d.usedPct + '%']] });
+  }
+  if (p.net) {
+    const rx = col('rx'), tx = col('tx');
+    const top = Math.max(100, ...rx.filter((v) => v != null), ...tx.filter((v) => v != null));
+    const max = Math.pow(10, Math.ceil(Math.log10(top)));
+    parts.push({ id: 'net', name: 'Network', line: 'S: ' + kbps(p.net.txKbps) + ' R: ' + kbps(p.net.rxKbps), vals: rx, vals2: tx, max,
+      title: 'Network', sub: 'all network cards', unit: 'Throughput', maxLabel: kbps(max),
+      stats: [['Receive', kbps(p.net.rxKbps)], ['Send', kbps(p.net.txKbps)], ['10-minute peak in', kbps(Math.max(0, ...rx.filter((v) => v != null)))]] });
+  }
+  if (p.gpu) {
+    parts.push({ id: 'gpu', name: 'GPU', line: p.gpu.util + '% (' + p.gpu.temp + ' °C)', vals: col('gpu'), max: 100,
+      title: 'GPU', sub: p.gpu.name, unit: '% Utilization (Ollama uses it)', maxLabel: '100%',
+      stats: [['Utilization', p.gpu.util + '%'], ['Temperature', p.gpu.temp + ' °C'], ['GPU memory', (p.gpu.memUsedMB / 1024).toFixed(1) + ' / ' + (p.gpu.memTotalMB / 1024).toFixed(1) + ' GB']] });
+  }
+  return parts.map((x) => ({ color: TM_COLORS[x.id] || TM_COLORS.disk, ...x }));
+}
+function renderTm(p) {
+  const parts = tmParts(p);
+  if (!parts.find((x) => x.id === tmUi.sel)) tmUi.sel = 'cpu';
+  $('tmSide').innerHTML = parts.map((x) => '<button class="tmItem' + (x.id === tmUi.sel ? ' on' : '') + '" role="tab" aria-selected="' + (x.id === tmUi.sel) + '" data-tm="' + esc(x.id) + '" style="--c:' + x.color + '">'
+    + '<svg viewBox="0 0 64 40" preserveAspectRatio="none">' + (x.bar != null ? '<rect x="0" y="' + (40 - 40 * x.bar / 100) + '" width="64" height="' + (40 * x.bar / 100) + '" fill="' + x.color + '" fill-opacity=".25"/>' : tmLine(x.vals, x.max, 64, 40, x.color, true)) + '</svg>'
+    + '<div style="min-width:0"><b>' + esc(x.name) + '</b><span>' + esc(x.line) + '</span></div></button>').join('');
+  const x = parts.find((y) => y.id === tmUi.sel);
+  $('tm').style.setProperty('--c', x.color);
+  $('tmTitle').textContent = x.title;
+  $('tmSub').textContent = x.sub || '';
+  $('tmUnit').textContent = x.unit;
+  $('tmMax').textContent = x.maxLabel;
+  const svg = $('tmSvg'), W = svg.clientWidth || 600, H = svg.clientHeight || 220;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  let g = '';
+  for (let i = 1; i < 10; i++) g += '<line x1="' + (W * i / 10) + '" x2="' + (W * i / 10) + '" y1="0" y2="' + H + '" stroke="' + x.color + '" stroke-opacity=".12"/>';
+  for (let i = 1; i < 10; i++) g += '<line x1="0" x2="' + W + '" y1="' + (H * i / 10) + '" y2="' + (H * i / 10) + '" stroke="' + x.color + '" stroke-opacity=".12"/>';
+  if (x.bar != null) g += '<rect x="0" y="' + (H - H * x.bar / 100) + '" width="' + W + '" height="' + (H * x.bar / 100) + '" fill="' + x.color + '" fill-opacity=".18"/><line x1="0" x2="' + W + '" y1="' + (H - H * x.bar / 100) + '" y2="' + (H - H * x.bar / 100) + '" stroke="' + x.color + '" stroke-width="1.6"/>';
+  else {
+    g += tmLine(x.vals, x.max, W, H, x.color, true);
+    if (x.vals2) g += tmLine(x.vals2, x.max, W, H, x.color, false).replace('stroke="' + x.color + '"', 'stroke="' + x.color + '" stroke-dasharray="4 3"');
+  }
+  if ((p.live || []).length < 2 && x.bar == null) g += '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle" fill="currentColor" opacity=".6" font-size="13">Collecting… a point every 10 s</text>';
+  svg.innerHTML = g;
+  $('tmStats').innerHTML = x.stats.map(([l, v]) => '<div><small>' + esc(l) + '</small><b' + (String(v).length > 14 ? ' class="s"' : '') + '>' + esc(v) + '</b></div>').join('')
+    + (x.vals2 ? '<div><small>Lines</small><b class="s">solid = receive · dashed = send</b></div>' : '');
+}
+let lastPc = null;
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tm]');
+  if (!t || !lastPc) return;
+  tmUi.sel = t.dataset.tm;
+  store.set('tmSel', tmUi.sel);
+  renderTm(lastPc);
+});
+window.addEventListener('resize', () => { if (lastPc) renderTm(lastPc); });
+
 function renderPc(p) {
+  lastPc = p;
   $('pcHost').textContent = 'on ' + p.host;
   $('pcWhen').textContent = p.os + ' · PC on for ' + p.uptime.pc + ' · server for ' + p.uptime.server;
-  const tiles = [
-    pctTile('CPU now', p.cpu.now, p.cpu.now == null ? '…' : p.cpu.now + '%', p.cpu.avgHour == null ? p.cpu.cores + ' cores' : 'hour avg ' + p.cpu.avgHour + '%, peak ' + p.cpu.peakHour + '%'),
-    pctTile('Memory used', p.memory.usedPct, p.memory.usedPct + '%', p.memory.freeGB + ' of ' + p.memory.totalGB + ' GB free · server ' + p.memory.serverMB + ' MB'),
-  ];
-  for (const d of p.disks) tiles.push(pctTile('Disk ' + d.path.replace(/\\$/, ''), d.usedPct, d.freeGB + ' GB free', 'of ' + d.totalGB + ' GB'));
-  $('pcTiles').innerHTML = tiles.join('');
-  const h = p.history || [];
-  $('pcSpark').innerHTML = h.length
-    ? h.map((x) => '<i class="' + (x.cpu >= 85 ? 'hot' : '') + '" style="height:' + Math.max(2, x.cpu || 0) + '%" title="' + esc(new Date(x.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' · CPU ' + x.cpu + '% · memory ' + x.mem + '%') + '"></i>').join('')
-    : '<span class="note" style="margin:0">Collecting… one point a minute.</span>';
-  $('pcLegend').textContent = 'CPU each minute, last ' + (h.length > 1 ? h.length + ' minutes' : 'hour') + ' · sampled every ' + p.sampleEverySec + ' s';
+  renderTm(p);
   $('pcParts').innerHTML = p.parts.map((x) => '<div class="row"><span class="dot' + (x.ok ? '' : ' down') + '"></span><div class="main one">' + esc(x.name) + '</div><div class="r">' + (x.ok ? (x.ms ? x.ms + ' ms' : 'running') : '<b style="color:var(--red)">' + (x.service ? esc(x.state === 'unknown' ? 'can’t tell' : x.state) : 'not answering') + '</b>') + '</div></div>').join('')
     + '<div class="row"><span class="dot' + (p.heartbeat && Date.now() - ms(p.heartbeat) < 180000 ? '' : ' down') + '"></span><div class="main one">Heartbeat (watchdog checks it)</div><div class="r">' + ago(p.heartbeat) + '</div></div>';
   const logs = p.logs || [];
@@ -749,11 +855,11 @@ async function loadPc() {
     if (!r.ok) throw new Error(p.error || 'HTTP ' + r.status);
     renderPc(p);
   } catch (e) {
-    $('pcTiles').innerHTML = '<div class="kpi"><div class="l">Can’t read the PC status: ' + esc(e.message) + '</div></div>';
+    $('tmSide').innerHTML = '<div class="empty">Can’t read the PC status: ' + esc(e.message) + '</div>';
   }
 }
 loadPc();
-setInterval(loadPc, 15000);
+setInterval(loadPc, 10000);
 </script>
 </body>
 </html>

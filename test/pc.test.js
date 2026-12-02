@@ -68,3 +68,12 @@ test('pc: Windows service light (RustDesk), read-only', async () => {
   const s = await pc.status();
   assert.deepEqual(s.parts.at(-1), { name: 'RustDesk (remote desktop)', service: true, ok: true, state: 'running' });
 });
+
+test('pc: reads network bytes from netstat -e and the graphics card from nvidia-smi (v0.7.29)', () => {
+  const { parseNetstat, parseGpu } = require('../node-red/data/lib/pc');
+  const net = 'Interface Statistics\r\n\r\n                           Received            Sent\r\n\r\nBytes                    2193049012       184392001\r\nUnicast packets             1700000          900000\r\n';
+  assert.deepEqual(parseNetstat(net), { rx: 2193049012, tx: 184392001 });
+  assert.equal(parseNetstat('nothing'), null);
+  assert.deepEqual(parseGpu('NVIDIA GeForce RTX 3050, 2, 44, 512, 8192\r\n'), { name: 'NVIDIA GeForce RTX 3050', util: 2, temp: 44, memUsedMB: 512, memTotalMB: 8192 });
+  assert.equal(parseGpu(''), null);
+});

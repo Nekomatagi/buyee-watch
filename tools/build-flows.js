@@ -172,6 +172,43 @@ web({
 });
 
 web({
+  key: 'profilePicture',
+  url: '/profile/picture',
+  method: 'post',
+  note: 'Extension sends the Google picture link at sign-in; saved to C:\\BuyeeWatchData\\user-profile (v0.7.29)',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  msg.payload = await watch.profiles.save({ token: msg.req.get('Authorization') || '', url: (msg.payload && msg.payload.url) || '' });",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'monitorAvatar',
+  url: '/monitor/avatar/:id',
+  note: "A customer's saved profile picture (v0.7.29)",
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  const img = watch.profiles.image(msg.req.params.id);',
+    '  msg.payload = img.body;',
+    "  msg.headers = { 'Content-Type': img.type, 'Cache-Control': 'max-age=3600' };",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    "  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8' };",
+    '  msg.payload = e.message;',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
   key: 'monitorLog',
   url: '/monitor/log/:group/:name',
   note: 'The last 300 lines of one log file, as plain text (v0.7.16)',

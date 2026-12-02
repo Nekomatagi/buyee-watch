@@ -179,7 +179,17 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
       for (const line of text.split(/\r?\n/)) {
         if (!line.trim()) continue;
         try {
-          out.push(JSON.parse(line));
+          const r = JSON.parse(line);
+          // Saved before 0.7.28 with a planned end in the future (closed early): show it like any
+          // ended auction, at the time it was archived (its photo's save time). The file is not changed.
+          if (Date.parse(r.ended_at) > d.getTime()) {
+            let at = d.getTime();
+            try {
+              at = fs.statSync(path.join(dir, r.image_file)).mtimeMs;
+            } catch {}
+            r.ended_at = new Date(Math.min(at, d.getTime())).toISOString();
+          }
+          out.push(r);
         } catch {}
       }
     }

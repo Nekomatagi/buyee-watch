@@ -3,7 +3,7 @@
 // and copies the auction ID to your list on the watch server.
 // It never calls Buyee itself and reads nothing else from your browsing.
 
-import { SERVER, ID_RE, getAuth, saveAuth, secondsLeft } from './shared.js';
+import { SERVER, ID_RE, getAuth, saveAuth, secondsLeft, signIn, pictureSaved } from './shared.js';
 
 const BUYEE_API = 'https://buyee.jp/api/v1/watch_list/';
 const FILTER = { urls: [BUYEE_API + 'add*', BUYEE_API + 'remove*'] };
@@ -13,7 +13,19 @@ const seen = new Map(); // auction ID -> time Buyee's request was seen
 // First install: open the sign-in page.
 chrome.runtime.onInstalled.addListener((d) => {
   if (d.reason === 'install') chrome.tabs.create({ url: 'welcome.html' });
+  else backfillPicture();
 });
+chrome.runtime.onStartup.addListener(() => backfillPicture());
+
+// Accounts that signed in before 0.1.6: get the Google profile picture once, quietly.
+// If Google needs a click, the welcome page shows "Add my profile picture" instead.
+async function backfillPicture() {
+  const a = await getAuth();
+  if (!a || (await pictureSaved())) return;
+  try {
+    await signIn({ interactive: false, expectUserId: a.userId });
+  } catch {}
+}
 
 function auctionIdFrom(details) {
   const body = details.requestBody;
