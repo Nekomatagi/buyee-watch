@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.19)
+# Buyee Watch server (v0.7.20)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.20 2 Dec: ☀️ / 🌃 in the summary greeting.
 - v0.7.19 2 Dec: 0-bid endings say 'Not sold' (summary + ended email); summary titles cleaned. Claude can read every sent email in the server Gmail's Sent folder (Gmail connector) to check results.
 - v0.7.18 2 Dec: 'Send test' summary buttons in the monitor sheet (summary.sendTest, POST /summary/test/:id, header X-Buyee-Watch: monitor).
 - v0.7.17 2 Dec: RustDesk light (read-only sc query); install-update shows 'latest version' + version log when nothing waits; installs files without package.json. Always deliver package.json with an update.

@@ -1,5 +1,8 @@
 # Changelog (watch server)
 
+## 0.7.20 (2 Dec 2026): Greeting with a picture
+- Summary emails open with "☀️ Good morning" and "🌃 Good evening" (CEO, 2 Dec).
+
 ## 0.7.19 (2 Dec 2026): "Not sold" instead of a fake final price
 - Found by reading the [TEST] summaries in the sending mailbox (2 Dec, 18:46): auctions that ended with 0 bids showed "Final ¥2,800". Nobody bought them, so they now say **"Not sold · no bids"** (with the last price, grey), and the lead says "6 ended overnight (none sold)".
 - The final price email (Normal level) says the same: subject "Ended · Not sold · ¥1,000 · …".

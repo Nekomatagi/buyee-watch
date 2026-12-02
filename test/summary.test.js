@@ -54,7 +54,7 @@ test('evening summary: what ends tonight (soonest first), what ended today, and 
   assert.ok(m.html.includes('Kimono lot') && m.html.includes('Thu')); // after midnight: the day is shown
   assert.ok(!m.html.includes('Later item') && !m.html.includes('Un-watched') && !m.html.includes('Ended yesterday'));
   assert.match(m.html, /Final ¥8,400 \(฿1,764\)/);
-  assert.match(m.html, /Good evening, Mai\./);
+  assert.match(m.html, /🌃 Good evening, Mai\./);
   assert.match(m.html, /YOUR ALERTS<\/div><div[^>]*>Low</);
   assert.ok(m.html.indexOf('Ending tonight') < m.html.indexOf('Ended today')); // evening: what's next comes first
   assert.ok(m.html.includes('BEFORE 20:00 · 1') && m.html.includes('20:00–24:00 · 1') && m.html.includes('AFTER MIDNIGHT · 1'));
@@ -75,7 +75,7 @@ test('morning summary: results first, then today in time-of-day groups', () => {
   assert.ok(m.html.indexOf('Ended overnight') < m.html.indexOf('Ending today'));
   assert.ok(m.html.includes('MORNING · UNTIL 12:00 · 1') && m.html.includes('EVENING · AFTER 18:00 · 1') && !m.html.includes('AFTERNOON'));
   assert.ok(!m.html.includes('Tomorrow item'));
-  assert.match(m.html, /Good morning, Mai\./);
+  assert.match(m.html, /☀️ Good morning, Mai\./);
   assert.match(m.html, /1 ended overnight\. 2 end today, the first at 10:15\./);
   assert.match(m.html, />Normal ✓</);
 });
