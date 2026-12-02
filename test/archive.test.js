@@ -85,3 +85,13 @@ test('archive: an auction closed early gets its real end time, not the planned o
   assert.equal(r.ended_at, '2026-12-02T15:10:00.000Z');
   assert.equal(r.ended_early, true);
 });
+
+test('archive: rows follow the header already in this month\'s CSV', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arch-'));
+  fs.mkdirSync(path.join(dir, 'prices/2026'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'prices/2026/2026-12.csv'), '\uFEFFended_at,auction_id,final_yen\r\n');
+  const a = createArchive({ dir, fetchImpl: okImage });
+  await a.record(item);
+  const lines = fs.readFileSync(path.join(dir, 'prices/2026/2026-12.csv'), 'utf8').trim().split('\r\n');
+  assert.equal(lines[1], '2026-12-02T12:16:00.000Z,x123,30500');
+});

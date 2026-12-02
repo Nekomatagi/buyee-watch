@@ -138,7 +138,10 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
     fs.appendFileSync(path.join(folder, m + '.jsonl'), JSON.stringify(rec) + '\n');
     const csv = path.join(folder, m + '.csv');
     if (!fs.existsSync(csv)) fs.writeFileSync(csv, '\uFEFF' + COLUMNS.join(',') + '\r\n'); // BOM so Excel shows Japanese
-    fs.appendFileSync(csv, COLUMNS.map((c) => csvCell(rec[c])).join(',') + '\r\n');
+    // Rows follow the header already in the file, so a new column never shifts Excel's columns
+    // mid-month; it appears from the next month's file. The .jsonl always has everything.
+    const head = fs.readFileSync(csv, 'utf8').split(/\r?\n/)[0].replace(/^\uFEFF/, '').split(',');
+    fs.appendFileSync(csv, head.map((c) => csvCell(rec[c])).join(',') + '\r\n');
     fs.appendFileSync(idsFile, auction + '\n');
     done.add(auction);
     logger.info('archive.saved', { auction, final_yen: finalYen, bids: rec.bids, source, image: !!rec.image_file });
