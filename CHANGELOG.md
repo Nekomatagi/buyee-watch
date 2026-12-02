@@ -1,5 +1,8 @@
 # Changelog (watch server)
 
+## 0.7.30 (3 Dec 2026): Photos in the customer sheet
+- Each item in a customer's sheet now has a small photo; click it to see it full size (CEO, 3 Dec 00:21). Live items use Yahoo's photo link.
+
 ## 0.7.29 (2 Dec 2026): Server health like Task Manager; profile pictures
 - **Server health, Task Manager style** (CEO, 2 Dec 23:32). On the left: CPU, Memory, each disk, Network and GPU, each with a small live graph. Click one to see its last 10 minutes as a big graph (one point every 10 s) and its details: CPU use, speed, logical processors, hour average and peak, how long the PC and server have been on; memory in use and free; disk free and used; network receive and send; GPU use, temperature and memory (Ollama uses the GPU). Network comes from Windows' own `netstat -e`, the GPU from `nvidia-smi` (comes with the NVIDIA driver); if one is missing, its line is simply left out. Your choice is remembered. Updates every 10 s.
 - **Auctions closed early look like any other ended auction** (CEO): no "ended early" label; the 2 saved with a future date show the time they were archived.

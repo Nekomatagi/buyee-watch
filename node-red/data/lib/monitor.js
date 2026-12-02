@@ -316,14 +316,14 @@ function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, v
     const items = await pb.list('items', {
       filter: 'owner = "' + owner + '" && (status != "ended" || end_time >= "' + pbDate(t - RECENT_DAYS * DAY) + '")',
       sort: 'end_time',
-      fields: ITEM_FIELDS,
+      fields: ITEM_FIELDS + ',image_url',
     });
     const user = owner ? (await pb.list('users', { filter: 'id = "' + owner + '"', fields: USER_FIELDS }).catch(() => []))[0] : null;
     return {
       id: owner,
       // What we emailed this customer, last 7 days (copies kept since v0.7.22).
       emails: sent ? sent.list({ owner, days: 7 }).map((e) => ({ day: e.day, id: e.id, t: e.t, kind: e.kind, subject: e.subject, auction: e.auction })) : [],
-      items: items.map((i) => ({ id: i.id, auction: i.auction_id, title: titleOf(i), price: i.price || 0, bids: i.bids || 0, end: i.end_time, status: i.status, alerts: alertsOn(i), prio: levelOf(user, 'normal', i), added: i.created })),
+      items: items.map((i) => ({ id: i.id, auction: i.auction_id, title: titleOf(i), price: i.price || 0, bids: i.bids || 0, end: i.end_time, status: i.status, alerts: alertsOn(i), prio: levelOf(user, 'normal', i), added: i.created, img: /^https:\/\//.test(i.image_url || '') ? i.image_url : '' })),
     };
   }
 

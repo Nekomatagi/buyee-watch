@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.29)
+# Buyee Watch server (v0.7.30)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.30 3 Dec: small photo + full-size viewer for each item in the customer sheet (monitor.customer returns img).
 - v0.7.29 2 Dec: Task Manager-style Server health (pc.js live 10-min samples: cpu, mem, net via netstat -e, gpu via nvidia-smi); profile pictures (lib/profiles.js, POST /profile/picture from extension 0.1.6, GET /monitor/avatar/:id, C:\\BuyeeWatchData\\user-profile). Sprint 3 profile-picture item done; privacy page on the website should mention it.
 - v0.7.28 2 Dec: list/catalog toggle in "Ended auctions" (custom SVG icons, remembered per browser); archive ended_at = last seen when an auction closed early (ended_early column).
 - v0.7.27 2 Dec: Storage budget card in Server health (lib/storage.js, GET /monitor/storage; budget STORAGE_BUDGET_GB default 100; growth from data/storage-history.json).
