@@ -1,4 +1,4 @@
-# Versions: why the app says 0.4.7 and the server says 0.7.21
+# Versions: why the app says 0.4.7 and the server says 0.7.22
 
 Short answer: they are **different products, and each one counts its own versions**. The server is not "newer" than the app. It just changed more times, in smaller steps.
 
@@ -7,7 +7,7 @@ Short answer: they are **different products, and each one counts its own version
 | Part | What it does | Where the code lives | Version (2 Dec) |
 |---|---|---|---|
 | **Buyee Search Builder** (app) | Windows app: English → Japanese search, Buyee filters, Watch tab | Public repo `Nekomatagi/buyee-search-builder` | **0.4.7** |
-| **Watch server** | Reads Yahoo auctions, sends alert and summary emails, customer monitor | Private repo `Nekomatagi/buyee-watch` (this one), runs on the CEO's PC in `D:\buyee-watch` | **0.7.21** |
+| **Watch server** | Reads Yahoo auctions, sends alert and summary emails, customer monitor | Private repo `Nekomatagi/buyee-watch` (this one), runs on the CEO's PC in `D:\buyee-watch` | **0.7.22** |
 | **Chrome extension** | Google sign-in; Buyee's "Add to watch list" also adds the item to the server | This repo, `extension/` | **0.1.4** |
 | **Website** | Home and privacy pages | Public repo `Nekomatagi.github.io` | no version |
 
@@ -25,9 +25,9 @@ The numbers do not depend on each other. Nothing in the app needs a certain serv
 |---|---|---|---|
 | 26 Nov | 0.1.0 → 0.4.4: translation, presets, Buyee filters, themes, self-update | – | – |
 | 1 Dec | – | up to 0.5.5: PocketBase + Node-RED + Gmail alerts, Google keys tool, event log | sign-in, "Add to watch list" (Sprint 1) |
-| 2 Dec | 0.4.5 license · 0.4.6 seller filter, Used only · 0.4.7 update prompt in 1 minute | 0.5.6 → 0.7.21 (below) | 0.1.3 license · 0.1.4 popup count, orange |
+| 2 Dec | 0.4.5 license · 0.4.6 seller filter, Used only · 0.4.7 update prompt in 1 minute | 0.5.6 → 0.7.22 (below) | 0.1.3 license · 0.1.4 popup count, orange |
 
-## Server 0.5.6 → 0.7.21, in groups (all on 2 Dec)
+## Server 0.5.6 → 0.7.22, in groups (all on 2 Dec)
 
 | Versions | What changed |
 |---|---|
@@ -49,6 +49,7 @@ The numbers do not depend on each other. Nothing in the app needs a certain serv
 | 0.7.19 | "Not sold" for auctions that ended with no bids |
 | 0.7.20 | ☀️ / 🌃 in the summary greeting |
 | 0.7.21 | Two priorities (Normal / High) with blue buttons on every item; emoji-first subjects; one header with Thai and Japan time |
+| 0.7.22 | Emails tab in the monitor (copies of sent emails); price-jump emails paused |
 
 Full detail: `CHANGELOG.md` (server) and the app repo's `CHANGELOG.md`.
 

@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.21)
+# Buyee Watch server (v0.7.22)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -7,7 +7,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - Reads watched Yahoo Auctions items on a per-auction schedule (`check-rules.json`: 30 min → 2 h far away, 5 → 15 min, 1 min in the last hour, 5 s in the last 5 min). Buyee links accepted, read via the Yahoo page; never read Buyee.
 - Change-only price/bid history. Emails via Gmail API: 1 hour left, 5 min left, auto-extend, price jump.
 - English title (DeepL) + 2-line summary (Ollama) once per item.
-- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (111 tests).
+- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (112 tests).
 - Customer monitor: http://127.0.0.1:1880/monitor (`lib/monitor.js` + `monitor.html`, Node-RED http nodes from `tools/build-flows.js`).
 - Installs: put changed files in `update\` on the PC; CEO double-clicks `install-update.cmd` (snapshot → copy → restart).
 - Simulator: `npm run simulate` (CEO 77 items + testers A–J, real scheduler, frozen test sets in `tools/sim/sets/`).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.22 2 Dec: price-jump emails paused (logged as price.jump, design a batch after 2–3 days of data); copies of sent emails (lib/sent.js, logs/sent, 30 days) + Emails tab in the monitor sheet; preheader padding. Git flow: updates go to branch `test`, merged to `main` after the CEO tests (CEO is told, not asked).
 - v0.7.21 2 Dec: two priorities Normal/High (alerts.js LEVELS, levelOf item > user > legacy alert_level > default); per-item ocean-blue buttons in summaries, alerts and the monitor (lib/look.js, priorityLink, POST /monitor/item/:id); self-closing confirm page; emoji-first subjects; shared header with TH | JP times and CSS flags.
 - v0.7.20 2 Dec: ☀️ / 🌃 in the summary greeting.
 - v0.7.19 2 Dec: 0-bid endings say 'Not sold' (summary + ended email); summary titles cleaned. Claude can read every sent email in the server Gmail's Sent folder (Gmail connector) to check results.

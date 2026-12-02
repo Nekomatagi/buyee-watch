@@ -7,7 +7,7 @@ Run `npm run release-check` first. It checks the items marked ✓auto.
 3. ✓auto Extension: manifest version = top of extension/CHANGELOG.md (only when the extension changed).
 4. Copy changed files to `D:\buyee-watch\update`, always with `package.json` (the new version), and compare fingerprints (md5) with the workspace.
 5. CEO runs `install-update.cmd` (snapshot → copy → restart). Check the monitor shows the new version.
-6. Private repo `Nekomatagi/buyee-watch`: Claude commits and pushes the same files (git). Never `.env`, `data/`, logs, or the business plan.
+6. Private repo `Nekomatagi/buyee-watch`: Claude pushes the update to branch `test`. After the CEO tests it and says it works, Claude merges `test` into `main` and tells the CEO (no need to ask). Never `.env`, `data/`, logs, or the business plan.
 7. App repo `Nekomatagi/buyee-search-builder` (only when the app changes), through Copilot:
    a. Claude writes the spec as a GitHub issue and assigns it to Copilot.
    b. Copilot opens a pull request. Claude reviews it and says what to fix.

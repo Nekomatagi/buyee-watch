@@ -17,8 +17,8 @@ const item = (o) => ({ status: 'running', alert_1h: true, alert_5m: true, alert_
 
 test('priorities (v0.7.21): Normal = 5 min + price jump; High = everything; item beats customer beats old level', () => {
   const K = ['1h', '15m', '5m', 'extended', 'ended', 'jump'];
-  assert.deepEqual(K.filter((k) => alerts.allows('normal', k)), ['5m', 'jump']);
-  assert.deepEqual(K.filter((k) => alerts.allows('high', k)), K);
+  assert.deepEqual(K.filter((k) => alerts.allows('normal', k)), ['5m']);
+  assert.deepEqual(K.filter((k) => alerts.allows('high', k)), ['1h', '15m', '5m', 'extended', 'ended'], 'no price-jump emails for now (v0.7.22)');
   assert.equal(alerts.levelOf({ alert_level: '' }, 'normal'), 'normal'); // not chosen yet: the default
   assert.equal(alerts.levelOf({ alert_level: 'low' }, 'normal'), 'normal'); // old Low
   assert.equal(alerts.levelOf({ alert_level: 'all' }, 'normal'), 'high'); // old All

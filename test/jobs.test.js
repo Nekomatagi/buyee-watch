@@ -170,13 +170,13 @@ test('tick: a failed email is tried again on the next read, not lost', async () 
 test('tick: price jump against the price at the start of the hour', async () => {
   const end = '2026-12-02T20:00:00.000Z';
   let price = 1500;
-  const { jobs, sent, advance } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 1500, bids: 1, end_time: end, alert_jump: true }], { pages: () => ({ price, bids: 2, endTime: end }) });
+  const { jobs, sent, logs, advance } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 1500, bids: 1, end_time: end, alert_jump: true }], { pages: () => ({ price, bids: 2, endTime: end }) });
   await jobs.tick(); // sets the base
   advance(10 * M);
   price = 2600; // +73%, +1,100 yen
   await jobs.tick();
-  assert.equal(sent.length, 1);
-  assert.match(sent[0].subject, /Price jump/);
+  assert.equal(sent.length, 0, 'price-jump emails are paused (v0.7.22)');
+  assert.ok(logs.some((l) => l.ev === 'price.jump' && l.from === 1500 && l.to === 2600 && l.pct === 73), 'but every jump is logged');
 });
 
 test('tick: a failed read waits at least a minute; a bad new link becomes an error', async () => {
@@ -363,22 +363,4 @@ test('long English title: cut to fit, so photos, price and end time still save (
   assert.equal(b.status, 'running', 'the stuck one is read again');
   assert.equal(b.image_url, 'https://img/b1252651334.jpg');
   assert.equal(c.status, 'error', 'a real Yahoo error stays');
-});
-
-test('price jump on Normal: at most one email a day per item; High gets every jump (v0.7.21)', async () => {
-  const end = '2026-12-02T18:00:00.000Z'; // 8 h left: read every 5 to 15 minutes
-  for (const [priority, expected] of [['normal', 1], ['high', 2]]) {
-    let price = 1500;
-    const { jobs, sent, advance } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 1500, bids: 1, end_time: end, alert_jump: true, priority }], { pages: () => ({ price, bids: 2, endTime: end }) });
-    await jobs.tick(); // sets the base
-    advance(31 * M);
-    price = 2600; // first jump
-    await jobs.tick();
-    advance(70 * M); // next hour: new base
-    await jobs.tick();
-    advance(31 * M);
-    price = 4500; // second jump, same day
-    await jobs.tick();
-    assert.equal(sent.filter((m) => /Price jump/.test(m.subject)).length, expected, priority);
-  }
 });

@@ -1,4 +1,4 @@
-# Watch server (v0.7.21)
+# Watch server (v0.7.22)
 
 Collects price history for the app's **Watch** tab and sends Gmail alerts.
 Private: keep this folder in the private repo only.
@@ -112,12 +112,14 @@ Change the limits in `.env`: `LOG_KEEP_DAYS`, `LOG_MAX_MB`.
 - **Downtime email:** after more than 10 minutes offline (sleep, power cut, restart, crash) you get one email with the times.
 - **BIOS (by hand):** `Settings > Platform Power > AC BACK = Always On` and `Tweaker > Advanced CPU Settings > SVM Mode = Enabled`.
 
-## Priorities and summary emails (v0.7.21)
+## Priorities and summary emails (v0.7.22)
 
 | Priority | Emails |
 |---|---|
-| **Normal** (everyone starts here) | 5 minutes before the end, and a big price jump (at most one a day per item) |
-| **High** | 1 hour, 15 and 5 minutes before the end, extended, final price, every big price jump |
+| **Normal** (everyone starts here) | 5 minutes before the end |
+| **High** | 1 hour, 15 and 5 minutes before the end, extended, final price |
+
+Price-jump emails are paused (v0.7.22); jumps are logged as `price.jump` until a batch email is designed.
 
 Each customer has a default priority (the box in their summary), and each item can have its own: the two small blue buttons (light = Normal, dark = High) next to every item in the summaries, the alert emails and the monitor. The buttons in emails work on this PC (they open 127.0.0.1).
 

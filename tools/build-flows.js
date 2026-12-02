@@ -203,6 +203,24 @@ web({
 });
 
 web({
+  key: 'monitorSent',
+  url: '/monitor/sent/:day/:id',
+  note: 'One email exactly as it was sent to a customer (copies kept 30 days, v0.7.22)',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = watch.monitor.sentEmail(msg.req.params.day, msg.req.params.id);',
+    "  msg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    "  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8' };",
+    '  msg.payload = e.message;',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
   key: 'monitorPriority',
   url: '/monitor/item/:id',
   method: 'post',
