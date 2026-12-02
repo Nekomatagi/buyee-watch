@@ -1,5 +1,12 @@
 # Changelog (watch server)
 
+## 0.7.25 (2 Dec 2026): "Ended auctions" in the console
+- **New section "Ended auctions"** in the monitor, just before "Activity" (CEO, 2 Dec 23:02). It shows what is in the price archive: sold / total, median sold price, total sold value, bids per sold item; filters for Sold, Not sold and each category; each row has the saved photo, product name, English and Japanese summaries, final price (or "Not sold · no bids" in red), bids and the end date with the year. Follows the ฿/¥ switch and the 3 themes.
+- **Photos are saved while Yahoo still has them.** One minute after the server starts, every ended auction in the database gets its main photo saved to C:\BuyeeWatchData\images (one time). After that, each auction's photo is saved the moment it ends.
+- Each archive line now has a first-guess **category** (Cameras, Watches, Game consoles, Bags, Music gear, Kimono & books, Pottery & craft, Toys & cards, Fishing, Other), from the English title. Real category/brand data comes with the 0.9.x catalog.
+- Private repo fix: the server code in `node-red/data` was never in GitHub (a `.gitignore` line `data/` also matched it). Now it is; `.env` and the data folder stay out.
+- Includes 0.7.24 (not installed separately).
+
 ## 0.7.24 (2 Dec 2026): Price archive on drive C; ended auctions are never read again
 - **Price archive** (CEO, 2 Dec 22:34: "collect the historical ended prices so I know the product value"). Every ended auction is written once, forever, to `C:\BuyeeWatchData`: `prices\2026\2026-12.jsonl` (master), the same as `.csv` for Excel, and one small main photo in `images\2026-12\`. Product name, titles, start and final price (¥ and ฿ at that day's rate), bids, sold or not, end time, Buyee link. No customer data, so it can be shown to investors later. It lives outside PocketBase: deleting items or users never deletes price history.
 - On the first start, every ended auction already in the database is added (backfill).

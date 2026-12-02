@@ -1,0 +1,973 @@
+[
+  {
+    "id": "watch_tab",
+    "type": "tab",
+    "label": "Buyee Watch",
+    "disabled": false,
+    "info": "One scheduler for the Watch tab (v0.7.0). Timing rules: check-rules.json. Customer monitor: /monitor (v0.7.7, details v0.7.8)."
+  },
+  {
+    "id": "tick_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "One scheduler: reads each auction when it is due (new items, prices, alerts, history)",
+    "info": "",
+    "x": 330,
+    "y": 45,
+    "wires": []
+  },
+  {
+    "id": "tick_timer",
+    "type": "inject",
+    "z": "watch_tab",
+    "name": "every second",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "20",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 150,
+    "y": 80,
+    "wires": [
+      [
+        "tick_job"
+      ]
+    ]
+  },
+  {
+    "id": "tick_job",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "jobs.tick",
+    "func": "const watch = global.get('watch');\ntry {\n  const r = await watch.jobs.tick();\n  node.status({ fill: 'green', shape: 'dot', text: new Date().toLocaleTimeString('en-GB') + ' ' + JSON.stringify(r).slice(0, 60) });\n  msg.payload = r;\n  return msg;\n} catch (e) {\n  node.status({ fill: 'red', shape: 'ring', text: e.message.slice(0, 60) });\n  node.error(e.message, msg);\n  return null;\n}",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 80,
+    "wires": [
+      [
+        "tick_out"
+      ]
+    ]
+  },
+  {
+    "id": "tick_out",
+    "type": "debug",
+    "z": "watch_tab",
+    "name": "every second result",
+    "active": false,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 690,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "testmail_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Click the button to send a test alert to your Gmail",
+    "info": "",
+    "x": 330,
+    "y": 145,
+    "wires": []
+  },
+  {
+    "id": "testmail_timer",
+    "type": "inject",
+    "z": "watch_tab",
+    "name": "click: test email",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "20",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 150,
+    "y": 180,
+    "wires": [
+      [
+        "testmail_job"
+      ]
+    ]
+  },
+  {
+    "id": "testmail_job",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "testEmail",
+    "func": "const watch = global.get('watch');\ntry {\n  const r = await watch.testEmail();\n  node.status({ fill: 'green', shape: 'dot', text: new Date().toLocaleTimeString('en-GB') + ' ' + JSON.stringify(r).slice(0, 60) });\n  msg.payload = r;\n  return msg;\n} catch (e) {\n  node.status({ fill: 'red', shape: 'ring', text: e.message.slice(0, 60) });\n  node.error(e.message, msg);\n  return null;\n}",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 180,
+    "wires": [
+      [
+        "testmail_out"
+      ]
+    ]
+  },
+  {
+    "id": "testmail_out",
+    "type": "debug",
+    "z": "watch_tab",
+    "name": "click: test email result",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 690,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "summary_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Morning and evening summary emails (08:00 and 16:20 Thai time), v0.7.9",
+    "info": "",
+    "x": 330,
+    "y": 245,
+    "wires": []
+  },
+  {
+    "id": "summary_timer",
+    "type": "inject",
+    "z": "watch_tab",
+    "name": "every minute",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "60",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "20",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 150,
+    "y": 280,
+    "wires": [
+      [
+        "summary_job"
+      ]
+    ]
+  },
+  {
+    "id": "summary_job",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "summary.tick",
+    "func": "const watch = global.get('watch');\ntry {\n  const r = await watch.summary.tick();\n  node.status({ fill: 'green', shape: 'dot', text: new Date().toLocaleTimeString('en-GB') + ' ' + JSON.stringify(r).slice(0, 60) });\n  msg.payload = r;\n  return msg;\n} catch (e) {\n  node.status({ fill: 'red', shape: 'ring', text: e.message.slice(0, 60) });\n  node.error(e.message, msg);\n  return null;\n}",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 280,
+    "wires": [
+      [
+        "summary_out"
+      ]
+    ]
+  },
+  {
+    "id": "summary_out",
+    "type": "debug",
+    "z": "watch_tab",
+    "name": "every minute result",
+    "active": false,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 690,
+    "y": 280,
+    "wires": []
+  },
+  {
+    "id": "monitor_page_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Customer monitor: open http://127.0.0.1:1880/monitor on this PC",
+    "info": "",
+    "x": 330,
+    "y": 345,
+    "wires": []
+  },
+  {
+    "id": "monitor_page_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /monitor",
+    "url": "/monitor",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 380,
+    "wires": [
+      [
+        "monitor_page_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitor_page_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitor_page",
+    "func": "const watch = global.get('watch');\ntry {\n  msg.payload = watch.monitor.page();\n  msg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };\n} catch (e) {\n  msg.statusCode = 500;\n  msg.payload = 'Monitor page missing: ' + e.message;\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 380,
+    "wires": [
+      [
+        "monitor_page_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitor_page_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 380,
+    "wires": []
+  },
+  {
+    "id": "monitor_data_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Data for the monitor page (customers, shared auctions, activity)",
+    "info": "",
+    "x": 330,
+    "y": 445,
+    "wires": []
+  },
+  {
+    "id": "monitor_data_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /monitor/data",
+    "url": "/monitor/data",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 480,
+    "wires": [
+      [
+        "monitor_data_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitor_data_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitor_data",
+    "func": "const watch = global.get('watch');\ntry {\n  msg.payload = await watch.monitor.data();\n  msg.headers = { 'Cache-Control': 'no-store' };\n} catch (e) {\n  msg.statusCode = 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 480,
+    "wires": [
+      [
+        "monitor_data_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitor_data_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 480,
+    "wires": []
+  },
+  {
+    "id": "monitorPc_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "PC status for the monitor: CPU, memory, disks, parts, logs (v0.7.16)",
+    "info": "",
+    "x": 330,
+    "y": 545,
+    "wires": []
+  },
+  {
+    "id": "monitorPc_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /monitor/pc",
+    "url": "/monitor/pc",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 580,
+    "wires": [
+      [
+        "monitorPc_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitorPc_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitorPc",
+    "func": "const watch = global.get('watch');\ntry {\n  msg.payload = await watch.pc.status();\n  msg.headers = { 'Cache-Control': 'no-store' };\n} catch (e) {\n  msg.statusCode = 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 580,
+    "wires": [
+      [
+        "monitorPc_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitorPc_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 580,
+    "wires": []
+  },
+  {
+    "id": "monitorArchive_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Ended auctions from the price archive in C:\\BuyeeWatchData (v0.7.25)",
+    "info": "",
+    "x": 330,
+    "y": 645,
+    "wires": []
+  },
+  {
+    "id": "monitorArchive_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /monitor/archive",
+    "url": "/monitor/archive",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 680,
+    "wires": [
+      [
+        "monitorArchive_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitorArchive_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitorArchive",
+    "func": "const watch = global.get('watch');\ntry {\n  msg.payload = watch.archive.list();\n  msg.headers = { 'Cache-Control': 'no-store' };\n} catch (e) {\n  msg.statusCode = 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 680,
+    "wires": [
+      [
+        "monitorArchive_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitorArchive_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 680,
+    "wires": []
+  },
+  {
+    "id": "monitorArchiveImg_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "One saved product photo from the price archive (v0.7.25)",
+    "info": "",
+    "x": 330,
+    "y": 745,
+    "wires": []
+  },
+  {
+    "id": "monitorArchiveImg_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /monitor/archive/img/:month/:file",
+    "url": "/monitor/archive/img/:month/:file",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 780,
+    "wires": [
+      [
+        "monitorArchiveImg_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitorArchiveImg_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitorArchiveImg",
+    "func": "const watch = global.get('watch');\ntry {\n  const img = watch.archive.image(msg.req.params.month, msg.req.params.file);\n  msg.payload = img.body;\n  msg.headers = { 'Content-Type': img.type, 'Cache-Control': 'max-age=86400' };\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8' };\n  msg.payload = e.message;\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 780,
+    "wires": [
+      [
+        "monitorArchiveImg_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitorArchiveImg_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 780,
+    "wires": []
+  },
+  {
+    "id": "monitorLog_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "The last 300 lines of one log file, as plain text (v0.7.16)",
+    "info": "",
+    "x": 330,
+    "y": 845,
+    "wires": []
+  },
+  {
+    "id": "monitorLog_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /monitor/log/:group/:name",
+    "url": "/monitor/log/:group/:name",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 880,
+    "wires": [
+      [
+        "monitorLog_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitorLog_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitorLog",
+    "func": "const watch = global.get('watch');\ntry {\n  msg.payload = watch.pc.log(msg.req.params.group, msg.req.params.name);\n  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' };\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8' };\n  msg.payload = e.message;\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 880,
+    "wires": [
+      [
+        "monitorLog_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitorLog_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 880,
+    "wires": []
+  },
+  {
+    "id": "monitor_customer_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "One customer's items, loaded when their card is opened (v0.7.8)",
+    "info": "",
+    "x": 330,
+    "y": 945,
+    "wires": []
+  },
+  {
+    "id": "monitor_customer_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /monitor/customer/:id",
+    "url": "/monitor/customer/:id",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 980,
+    "wires": [
+      [
+        "monitor_customer_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitor_customer_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitor_customer",
+    "func": "const watch = global.get('watch');\ntry {\n  msg.payload = await watch.monitor.customer(msg.req.params.id);\n  msg.headers = { 'Cache-Control': 'no-store' };\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 980,
+    "wires": [
+      [
+        "monitor_customer_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitor_customer_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 980,
+    "wires": []
+  },
+  {
+    "id": "alerts_level_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Alert level buttons in the summary emails (signed links), v0.7.9",
+    "info": "",
+    "x": 330,
+    "y": 1045,
+    "wires": []
+  },
+  {
+    "id": "alerts_level_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /alerts",
+    "url": "/alerts",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 1080,
+    "wires": [
+      [
+        "alerts_level_fn"
+      ]
+    ]
+  },
+  {
+    "id": "alerts_level_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "alerts_level",
+    "func": "const watch = global.get('watch');\ntry {\n  msg.payload = await watch.summary.setLevel(msg.req.query);\n} catch (e) {\n  msg.statusCode = 500;\n  msg.payload = 'Could not save: ' + e.message;\n}\nmsg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 1080,
+    "wires": [
+      [
+        "alerts_level_out"
+      ]
+    ]
+  },
+  {
+    "id": "alerts_level_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 1080,
+    "wires": []
+  },
+  {
+    "id": "alerts_item_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "\"Stop alerts for this item\" links in emails (signed), v0.7.12",
+    "info": "",
+    "x": 330,
+    "y": 1145,
+    "wires": []
+  },
+  {
+    "id": "alerts_item_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /alerts/item",
+    "url": "/alerts/item",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 1180,
+    "wires": [
+      [
+        "alerts_item_fn"
+      ]
+    ]
+  },
+  {
+    "id": "alerts_item_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "alerts_item",
+    "func": "const watch = global.get('watch');\ntry {\n  msg.payload = await watch.summary.setItemAlerts(msg.req.query);\n} catch (e) {\n  msg.statusCode = 500;\n  msg.payload = 'Could not save: ' + e.message;\n}\nmsg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 1180,
+    "wires": [
+      [
+        "alerts_item_out"
+      ]
+    ]
+  },
+  {
+    "id": "alerts_item_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 1180,
+    "wires": []
+  },
+  {
+    "id": "summary_preview_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "See a customer's summary email in the browser, not sent (?slot=morning)",
+    "info": "",
+    "x": 330,
+    "y": 1245,
+    "wires": []
+  },
+  {
+    "id": "summary_preview_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /summary/preview/:id",
+    "url": "/summary/preview/:id",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 1280,
+    "wires": [
+      [
+        "summary_preview_fn"
+      ]
+    ]
+  },
+  {
+    "id": "summary_preview_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "summary_preview",
+    "func": "const watch = global.get('watch');\ntry {\n  msg.payload = await watch.summary.preview(msg.req.params.id, msg.req.query.slot);\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = e.message;\n}\nmsg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 1280,
+    "wires": [
+      [
+        "summary_preview_out"
+      ]
+    ]
+  },
+  {
+    "id": "summary_preview_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 1280,
+    "wires": []
+  },
+  {
+    "id": "monitorSent_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "One email exactly as it was sent to a customer (copies kept 30 days, v0.7.22)",
+    "info": "",
+    "x": 330,
+    "y": 1345,
+    "wires": []
+  },
+  {
+    "id": "monitorSent_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /monitor/sent/:day/:id",
+    "url": "/monitor/sent/:day/:id",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 1380,
+    "wires": [
+      [
+        "monitorSent_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitorSent_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitorSent",
+    "func": "const watch = global.get('watch');\ntry {\n  msg.payload = watch.monitor.sentEmail(msg.req.params.day, msg.req.params.id);\n  msg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8' };\n  msg.payload = e.message;\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 1380,
+    "wires": [
+      [
+        "monitorSent_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitorSent_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 1380,
+    "wires": []
+  },
+  {
+    "id": "monitorPriority_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Blue Normal / High buttons in a customer sheet (v0.7.21). POST from the monitor only.",
+    "info": "",
+    "x": 330,
+    "y": 1445,
+    "wires": []
+  },
+  {
+    "id": "monitorPriority_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "POST /monitor/item/:id",
+    "url": "/monitor/item/:id",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 1480,
+    "wires": [
+      [
+        "monitorPriority_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitorPriority_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitorPriority",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\nif (msg.req.get('X-Buyee-Watch') !== 'monitor') { msg.statusCode = 403; msg.payload = { error: 'Only from the monitor' }; return msg; }\ntry {\n  msg.payload = await watch.monitor.setPriority(msg.req.params.id, msg.req.query.p);\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 1480,
+    "wires": [
+      [
+        "monitorPriority_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitorPriority_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 1480,
+    "wires": []
+  },
+  {
+    "id": "summary_test_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Send a customer's summary now, marked [TEST] (v0.7.18). POST from the monitor only.",
+    "info": "",
+    "x": 330,
+    "y": 1545,
+    "wires": []
+  },
+  {
+    "id": "summary_test_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "POST /summary/test/:id",
+    "url": "/summary/test/:id",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 1580,
+    "wires": [
+      [
+        "summary_test_fn"
+      ]
+    ]
+  },
+  {
+    "id": "summary_test_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "summary_test",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\n// Only the monitor page can ask: it sends this header, and other web pages cannot (no CORS).\nif (msg.req.get('X-Buyee-Watch') !== 'monitor') { msg.statusCode = 403; msg.payload = { error: 'Only from the monitor' }; return msg; }\ntry {\n  msg.payload = await watch.summary.sendTest(msg.req.params.id, msg.req.query.slot);\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 1580,
+    "wires": [
+      [
+        "summary_test_out"
+      ]
+    ]
+  },
+  {
+    "id": "summary_test_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 1580,
+    "wires": []
+  }
+]

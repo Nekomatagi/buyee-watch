@@ -1,0 +1,447 @@
+'use strict';
+// Morning and evening summaries (v0.7.9): one email per customer, by default at 08:00 and 16:20
+// Thai time. What ends next, what ended since the last summary, and the customer's alert level
+// with buttons to change it. Everyone gets the summaries, whatever their alert level.
+
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { cleanTitle } = require('./mail');
+const { LEVELS, levelOf } = require('./alerts');
+const look = require('./look');
+const { maskEmail } = require('./log');
+
+const TZ = 'Asia/Bangkok';
+const OFFSET = '+07:00'; // Thailand has no daylight saving
+const DAY = 86400000;
+const GRACE_MS = 2 * 3600e3; // a summary missed by more than 2 hours (PC was off) is skipped
+const MAX_ROWS = 30;
+const ID_RE = /^[a-z0-9]{15}$/;
+const ORANGE = '#f39200';
+const ITEM_FIELDS = 'id,owner,auction_id,status,alert_1h,alert_5m,alert_jump,priority,title_en,title_ja,price,final_price,bids,end_time,image_url';
+
+const thaiDay = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: TZ });
+const at = (day, hm) => Date.parse(day + 'T' + hm + ':00' + OFFSET);
+const addDays = (day, n) => thaiDay(at(day, '12:00') + n * DAY);
+const ms = (d) => (d ? new Date(d).getTime() : NaN);
+const pbDate = (t) => new Date(t).toISOString().replace('T', ' ');
+const alertsOn = (i) => Boolean(i.alert_1h || i.alert_5m || i.alert_jump);
+const live = (i) => i.status === 'new' || i.status === 'running';
+const hm = (t) => new Date(t).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+const wday = (t) => new Date(t).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short' });
+const longDay = (t) => new Date(t).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' });
+const yen = (n) => '¥' + Math.round(n || 0).toLocaleString('en-US');
+const baht = (n, rate) => (rate ? ' (฿' + Math.round(n * rate).toLocaleString('en-US') + ')' : '');
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const buyee = (id) => 'https://buyee.jp/item/jdirectitems/auction/' + encodeURIComponent(id);
+
+// "08:00,16:20" -> the morning and the evening summary.
+function parseTimes(text) {
+  const [m, e] = String(text || '').split(',').map((x) => x.trim());
+  const ok = (x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x || '');
+  return { morning: ok(m) ? m : '08:00', evening: ok(e) ? e : '16:20' };
+}
+
+// The time window each summary covers.
+function windowFor(slot, day, times) {
+  if (slot === 'morning') return { since: at(addDays(day, -1), times.evening), until: at(addDays(day, 1), '00:00') };
+  return { since: at(day, times.morning), until: at(addDays(day, 1), times.morning) };
+}
+
+function sign(secret, user, level) {
+  return crypto.createHmac('sha256', secret).update(user + ':' + level).digest('hex').slice(0, 32);
+}
+
+// Signed link that turns one item's alerts off (or back on) (v0.7.12).
+function itemLink(linkBase, secret, id, on = false) {
+  const a = on ? 'on' : 'off';
+  return linkBase + '/alerts/item?i=' + encodeURIComponent(id) + '&a=' + a + '&s=' + sign(secret, 'item:' + id, a);
+}
+
+// Signed link that sets one item's priority, Normal or High (v0.7.21). It also turns its alerts on.
+function priorityLink(linkBase, secret, id, p) {
+  return linkBase + '/alerts/item?i=' + encodeURIComponent(id) + '&a=' + p + '&s=' + sign(secret, 'item:' + id, p);
+}
+
+// ---- Email layout (v0.7.10, from the Figma design "Buyee Watch · Emails") ----
+// Email clients ignore <style>, so everything is inline and laid out with tables.
+const INK = '#1d1d1f';
+const GRAY = '#86868b';
+const SOFT = '#f5f5f7';
+const LINE = '#e8e8ec';
+const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+const hourOf = (t) => Number(new Date(t).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', hour12: false }).slice(0, 2));
+
+function pill(href, label, on) {
+  const style = on
+    ? 'background:' + ORANGE + ';color:#fff;border:1.5px solid ' + ORANGE
+    : 'background:#fff;color:' + ORANGE + ';border:1.5px solid ' + ORANGE;
+  return '<a href="' + esc(href) + '" style="display:inline-block;min-width:72px;text-align:center;padding:8px 14px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;' + style + '">' + esc(label) + '</a>';
+}
+
+function tiles(list) {
+  const cells = list
+    .map(([n, label], k) =>
+      '<td width="33%" style="padding:0 ' + (k < list.length - 1 ? '10px' : '0') + ' 0 0;vertical-align:top">' +
+      '<div style="background:' + SOFT + ';border-radius:14px;padding:14px 16px">' +
+      '<div style="font-size:28px;line-height:34px;font-weight:600;letter-spacing:-0.5px;color:' + INK + '">' + n + '</div>' +
+      '<div style="font-size:13px;line-height:18px;color:' + GRAY + '">' + esc(label) + '</div></div></td>'
+    )
+    .join('');
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:20px 0 4px"><tr>' + cells + '</tr></table>';
+}
+
+const NO_BIDS = '<span style="display:inline-block;background:' + ORANGE + ';color:#fff;border-radius:999px;padding:0 8px;font-size:12px;line-height:18px;font-weight:600;margin-left:6px">No bids</span>';
+
+function row(i, { rate, ended, today, stop, prio, prioOf = () => 'normal' }) {
+  const end = ms(i.end_time);
+  const price = ended ? i.final_price || i.price : i.price;
+  const unsold = ended && !i.bids; // 0 bids: nobody bought it, so there is no final price (v0.7.19)
+  const top = unsold
+    ? '<span style="color:' + GRAY + '">Not sold · no bids</span>'
+    : ended
+    ? '<span style="color:' + INK + '">Final ' + yen(price) + baht(price, rate) + '</span>'
+    : hm(end) + (thaiDay(end) !== today ? ' <span style="color:' + GRAY + ';font-weight:400">' + wday(end) + '</span>' : '') + (!i.bids ? NO_BIDS : '');
+  const meta = unsold
+    ? 'at ' + yen(price) + ' · ended ' + hm(end)
+    : ended
+    ? plural(i.bids || 0, 'bid') + ' · ended ' + hm(end)
+    : yen(price) + baht(price, rate) + ' · ' + plural(i.bids || 0, 'bid');
+  const img = i.image_url
+    ? '<img src="' + esc(i.image_url) + '" width="56" height="56" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px;display:block">'
+    : '<div style="width:56px;height:56px;border-radius:10px;background:' + SOFT + '"></div>';
+  return (
+    '<tr><td style="padding:12px 14px 12px 0;vertical-align:top;width:56px;border-top:1px solid ' + LINE + '">' + img + '</td>' +
+    '<td style="padding:12px 0;vertical-align:top;border-top:1px solid ' + LINE + '">' +
+    '<div style="font-size:14px;line-height:19px;font-weight:600;color:' + ORANGE + '">' + top + '</div>' +
+    '<div style="font-size:15px;line-height:20px;color:' + INK + '">' + esc(cleanTitle(i.title_en || i.title_ja) || i.auction_id) + '</div>' +
+    '<div style="font-size:13px;line-height:18px;color:' + GRAY + '">' + meta + ' · <a href="' + buyee(i.auction_id) + '" style="color:' + ORANGE + ';text-decoration:none">Open on Buyee</a>' +
+    (!ended && stop && i.id ? ' · <a href="' + esc(stop(i.id)) + '" style="color:' + GRAY + ';text-decoration:underline">Stop alerts</a>' : '') +
+    (!ended && prio && i.id ? '<div style="margin-top:5px">' + look.prioButtons(prioOf(i), (p) => prio(i.id, p)) + '</div>' : '') + '</div>' +
+    '</td></tr>'
+  );
+}
+
+function rows(list, opts) {
+  const shown = list.slice(0, MAX_ROWS);
+  const more = list.length > MAX_ROWS ? '<p style="color:' + GRAY + ';font-size:13px;margin:6px 0 0">and ' + (list.length - MAX_ROWS) + ' more.</p>' : '';
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">' + shown.map((i) => row(i, opts)).join('') + '</table>' + more;
+}
+
+function groupLabel(text, n) {
+  return '<div style="font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.7px;color:' + GRAY + ';padding:18px 0 4px">' + esc(text.toUpperCase()) + ' · ' + n + '</div>';
+}
+
+// Upcoming auctions in time-of-day groups (only groups that have items).
+function grouped(list, slot, day, opts) {
+  const groups =
+    slot === 'morning'
+      ? [
+          ['Morning · until 12:00', (i) => hourOf(ms(i.end_time)) < 12],
+          ['Afternoon · 12:00–18:00', (i) => hourOf(ms(i.end_time)) >= 12 && hourOf(ms(i.end_time)) < 18],
+          ['Evening · after 18:00', (i) => hourOf(ms(i.end_time)) >= 18],
+        ]
+      : [
+          ['Before 20:00', (i) => thaiDay(ms(i.end_time)) === day && hourOf(ms(i.end_time)) < 20],
+          ['20:00–24:00', (i) => thaiDay(ms(i.end_time)) === day && hourOf(ms(i.end_time)) >= 20],
+          ['After midnight', (i) => thaiDay(ms(i.end_time)) !== day],
+        ];
+  let html = '';
+  let budget = MAX_ROWS;
+  for (const [label, test] of groups) {
+    const part = list.filter(test);
+    if (!part.length) continue;
+    html += groupLabel(label, part.length) + rows(part.slice(0, Math.max(budget, 0)), opts);
+    budget -= part.length;
+  }
+  if (list.length > MAX_ROWS) html += '<p style="color:' + GRAY + ';font-size:13px;margin:6px 0 0">Showing the first ' + MAX_ROWS + ' of ' + list.length + '.</p>';
+  return html;
+}
+
+function section(title, note, body) {
+  return (
+    '<div style="padding-top:28px">' +
+    '<div style="font-size:20px;line-height:26px;font-weight:600;letter-spacing:-0.3px;color:' + INK + '">' + esc(title) + '</div>' +
+    (note ? '<div style="font-size:14px;line-height:20px;color:' + GRAY + ';margin:2px 0 4px">' + esc(note) + '</div>' : '') +
+    body +
+    '</div>'
+  );
+}
+
+// The customer's default priority for all their items, with two big blue buttons (v0.7.21).
+function bluePill(href, label, p, on) {
+  const c = p === 'high' ? look.OCEAN.dark : look.OCEAN.light;
+  const ink = on ? (p === 'high' ? '#ffffff' : look.OCEAN.lightInk) : p === 'high' ? look.OCEAN.dark : '#0096c7';
+  return '<a href="' + esc(href) + '" style="display:inline-block;min-width:76px;text-align:center;padding:7px 12px;border-radius:6px;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid ' + c + ';background:' + (on ? c : '#ffffff') + ';color:' + ink + '">' + esc(label) + '</a>';
+}
+
+function alertBox(user, level, linkBase, secret) {
+  const L = LEVELS[level];
+  const link = (l) => linkBase + '/alerts?u=' + encodeURIComponent(user.id) + '&l=' + l + '&v=2&s=' + sign(secret, user.id, l);
+  const options = Object.keys(LEVELS)
+    .map((k) =>
+      '<tr><td style="padding:5px 14px 5px 0;width:100px;vertical-align:middle">' + bluePill(link(k), LEVELS[k].name + (k === level ? ' ✓' : ''), k, k === level) + '</td>' +
+      '<td style="padding:5px 0;vertical-align:middle;font-size:14px;line-height:19px;color:' + (k === level ? INK : GRAY) + '">' + esc(LEVELS[k].says) + '</td></tr>'
+    )
+    .join('');
+  return (
+    '<div style="background:' + SOFT + ';border-radius:18px;padding:20px 20px 18px;margin-top:28px">' +
+    '<div style="font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.7px;color:' + GRAY + '">YOUR PRIORITY</div>' +
+    '<div style="font-size:24px;line-height:30px;font-weight:600;letter-spacing:-0.5px;color:' + INK + ';margin:2px 0 4px">' + L.name + '</div>' +
+    '<div style="font-size:15px;line-height:21px;color:' + INK + '">For all your items. Each item can have its own: use the small blue buttons next to it.</div>' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:10px 0 6px">' + options + '</table>' +
+    '<div style="font-size:12px;line-height:17px;color:' + GRAY + '">Change it any time. The buttons work on the Buyee Watch PC.</div>' +
+    '</div>'
+  );
+}
+
+const ends = (n) => (n === 1 ? '1 auction ends' : n + ' auctions end');
+
+// One customer's summary, or null when there is nothing to say.
+// Morning: results first (what ended overnight), then what ends today.
+// Evening: what ends tonight first, then what ended today.
+function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secret, defaultLevel = 'normal' }) {
+  const day = thaiDay(t);
+  const win = windowFor(slot, day, times);
+  const watching = items.filter((i) => live(i) && alertsOn(i));
+  const upcoming = watching.filter((i) => ms(i.end_time) > t && ms(i.end_time) <= win.until).sort((a, b) => ms(a.end_time) - ms(b.end_time));
+  const ended = items.filter((i) => i.status === 'ended' && ms(i.end_time) >= win.since && ms(i.end_time) <= t).sort((a, b) => ms(a.end_time) - ms(b.end_time));
+  if (!watching.length && !ended.length) return null;
+
+  const evening = slot === 'evening';
+  const U = upcoming.length;
+  const E = ended.length;
+  const N = ended.filter((i) => !i.bids).length; // ended with no bids: not sold
+  const notSold = N ? ' (' + (N === E ? (E === 1 ? 'not sold' : 'none sold') : N + ' not sold') + ')' : '';
+  const first = U ? hm(ms(upcoming[0].end_time)) : '';
+  let subject;
+  if (evening) {
+    subject = U ? 'Tonight: ' + plural(U, 'auction') + ' end, first at ' + first : E ? 'Today: ' + E + ' ended · nothing ends tonight' : 'Nothing ends tonight · you watch ' + plural(watching.length, 'item');
+  } else {
+    subject = E ? E + ' ended overnight · ' + (U ? U + ' end today, first at ' + first : 'nothing ends today') : U ? 'Today: ' + plural(U, 'auction') + ' end, first at ' + first : 'Nothing ends today · you watch ' + plural(watching.length, 'item');
+  }
+
+  subject = (evening ? '🌃 ' : '☀️ ') + subject; // emoji first in every time email (CEO, 2 Dec, v0.7.21)
+  const name = String(user.name || '').split(' ')[0];
+  const hello = (evening ? '🌃 Good evening' : '☀️ Good morning') + (name ? ', ' + name : '') + '.'; // CEO, 2 Dec (v0.7.20)
+  const lead = evening
+    ? (U ? ends(U) + ' tonight, the first at ' + first + '.' : 'Nothing ends tonight.') + (E ? ' ' + E + ' ended today' + notSold + '.' : '')
+    : (E ? E + ' ended overnight' + notSold + '. ' : 'Nothing ended overnight. ') + (U ? (U === 1 ? '1 ends today, at ' : U + ' end today, the first at ') + first + '.' : 'Nothing ends today.');
+  const level = levelOf(user, defaultLevel); // the customer's default (v0.7.21)
+  const opts = {
+    rate,
+    today: day,
+    stop: linkBase && secret ? (id) => itemLink(linkBase, secret, id) : null,
+    prio: linkBase && secret ? (id, p) => priorityLink(linkBase, secret, id, p) : null,
+    prioOf: (i) => levelOf(user, defaultLevel, i),
+  };
+  const zero = upcoming.filter((i) => !i.bids).length;
+  const leadAll = lead + (zero ? ' ' + (zero === 1 ? '1 has' : zero + ' have') + ' no bids yet.' : '');
+
+  const endingPart = U ? section(evening ? 'Ending tonight' : 'Ending today', '', grouped(upcoming, slot, day, opts)) : '';
+  const endedPart = E ? section(evening ? 'Ended today' : 'Ended overnight', 'Final prices. Open Buyee to see which ones you won.', rows(ended, { ...opts, ended: true })) : '';
+  const tileList = evening
+    ? [[U, U === 1 ? 'ends tonight' : 'end tonight'], [E, 'ended today'], [watching.length, 'watching']]
+    : [[E, 'ended overnight'], [U, U === 1 ? 'ends today' : 'end today'], [watching.length, 'watching']];
+
+  const html = [
+    '<div style="font-family:' + FONT + ';max-width:600px;margin:0 auto;padding:4px 0;color:' + INK + '">',
+    look.header(t),
+    '<div style="font-size:30px;line-height:36px;font-weight:700;letter-spacing:-0.6px;margin:14px 0 4px">' + esc(hello) + '</div>',
+    '<div style="font-size:17px;line-height:24px;color:' + GRAY + '">' + esc(leadAll) + '</div>',
+    tiles(tileList),
+    evening ? endingPart + endedPart : endedPart + endingPart,
+    alertBox(user, level, linkBase, secret),
+    '<p style="color:' + GRAY + ';font-size:12px;line-height:17px;margin:24px 0 0">Summaries at ' + times.morning + ' and ' + times.evening + ' Thai time, for the items on your Buyee watch list.</p>',
+    '</div>',
+  ].join('\n');
+  return { subject, html, upcoming: U, ended: E };
+}
+
+// The small page that opens when a button in an email is clicked. It says what the server saved.
+// With close = true it closes itself after a moment (CEO, 2 Dec, v0.7.21); if the browser does not
+// allow that, it says the tab can be closed.
+function page(body, { close = false } = {}) {
+  const auto = close
+    ? '<p class="m" id="bye">This tab closes by itself.</p><script>setTimeout(function(){window.close();setTimeout(function(){var b=document.getElementById("bye");if(b)b.textContent="Saved. You can close this tab.";},400);},2500);</script>'
+    : '';
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Buyee Watch</title>' +
+    '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f5f7;color:#1d1d1f;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}' +
+    'main{background:#fff;border-radius:24px;padding:40px 36px;max-width:420px;margin:24px;text-align:center}.big{font-size:44px;color:' + ORANGE + ';line-height:1}' +
+    'h1{font-size:28px;margin:12px 0 8px;letter-spacing:-.02em}.btn{display:inline-block;margin-top:8px;padding:10px 22px;border-radius:999px;border:1.5px solid ' + ORANGE + ';color:' + ORANGE + ';font-weight:600;text-decoration:none}.m{color:#86868b;font-size:13px}.brand{font-size:13px;color:#86868b;font-weight:600;margin-bottom:18px}.brand b{color:' + ORANGE + '}' +
+    '.tag{display:inline-block;padding:2px 10px;border-radius:5px;font-weight:600;font-size:15px}</style></head>' +
+    '<body><main><div class="brand"><b>●</b> Buyee Watch</div>' + body + auto + '</main></body></html>';
+}
+const BAD = '<div class="big" style="color:#86868b">?</div><h1>This link doesn\'t work</h1><p>Open your newest Buyee Watch email and try again.</p>';
+const tag = (p) => '<span class="tag" style="background:' + (p === 'high' ? look.OCEAN.dark + ';color:#fff' : look.OCEAN.light + ';color:' + look.OCEAN.lightInk) + '">' + esc(LEVELS[p].name) + '</span>';
+
+function levelPage(ok, level, who) {
+  if (!ok) return page(BAD);
+  return page('<div class="big">✓</div><h1>Saved: ' + tag(level) + '</h1><p>' + esc(LEVELS[level].says) + '</p><p class="m">For all items of ' + esc(who) + ', except items you set one by one. Your next summary shows it.</p>', { close: true });
+}
+
+function itemPage(a, title, undo) {
+  if (a === 'normal' || a === 'high') {
+    return page('<div class="big">✓</div><h1>' + tag(a) + ' priority</h1><p>' + esc(title) + '</p><p class="m">The server saved it. Your next summary shows it next to this item.</p>', { close: true });
+  }
+  return a === 'on'
+    ? page('<div class="big">✓</div><h1>Alerts are back on</h1><p>' + esc(title) + '</p><p class="m">Emails follow this item\'s priority.</p><p><a class="btn" href="' + esc(undo) + '">Stop them again</a></p>')
+    : page('<div class="big">✓</div><h1>No more alerts for this item</h1><p>' + esc(title) + '</p><p class="m">It stays on your Buyee watch list. Summaries won\'t list it either.</p><p><a class="btn" href="' + esc(undo) + '">Undo</a></p>');
+}
+
+function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Date(), stateFile, times: timesText, linkBase = 'http://127.0.0.1:1880', secret, defaultLevel = 'normal' }) {
+  const times = parseTimes(timesText);
+  const slots = [
+    { key: 'morning', hm: times.morning },
+    { key: 'evening', hm: times.evening },
+  ];
+  let state = { done: {}, sent: {} };
+  try {
+    state = { done: {}, sent: {}, ...JSON.parse(fs.readFileSync(stateFile, 'utf8')) };
+  } catch {}
+  let busy = false;
+
+  function save() {
+    if (!stateFile) return;
+    try {
+      fs.mkdirSync(path.dirname(stateFile), { recursive: true });
+      fs.writeFileSync(stateFile, JSON.stringify(state));
+    } catch {}
+  }
+
+  async function load(t, since) {
+    const [users, items] = await Promise.all([
+      pb.list('users', { sort: 'created' }),
+      pb.list('items', { filter: 'owner != "" && (status = "new" || status = "running" || end_time >= "' + pbDate(since) + '")', sort: 'end_time', fields: ITEM_FIELDS }),
+    ]);
+    return { users, items };
+  }
+
+  async function sendSlot(slot, day, t) {
+    const win = windowFor(slot.key, day, times);
+    const { users, items } = await load(t, win.since);
+    const rate = fx ? await fx().catch(() => null) : null;
+    const key = slot.key + '|' + day;
+    const done = new Set(state.sent[key] || []);
+    let sent = 0;
+    for (const u of users) {
+      if (done.has(u.id)) continue;
+      const mail = buildSummary({ slot: slot.key, user: u, items: items.filter((i) => i.owner === u.id), t, rate, times, linkBase, secret, defaultLevel });
+      if (!mail) {
+        done.add(u.id);
+        continue;
+      }
+      try {
+        await mailer.send({ subject: mail.subject, html: mail.html, to: u.email });
+        if (sent) sent.save({ kind: 'summary-' + slot.key, owner: u.id, subject: mail.subject, html: mail.html });
+        done.add(u.id);
+        sent++;
+        logger.info('email.sent', { kind: 'summary-' + slot.key, owner: u.id, to: u.email, upcoming: mail.upcoming, ended: mail.ended });
+      } catch (e) {
+        logger.error('email.failed', { kind: 'summary-' + slot.key, owner: u.id, to: u.email, error: e });
+      }
+    }
+    state.sent = { [key]: [...done] }; // only today's slot is kept
+    const allDone = users.every((u) => done.has(u.id));
+    return { slot: slot.key, sent, allDone };
+  }
+
+  // Called every minute. Sends a summary when its time has come (at most 2 hours late).
+  async function tick() {
+    if (busy) return { busy: true };
+    busy = true;
+    try {
+      const t = now().getTime();
+      const day = thaiDay(t);
+      for (const slot of slots) {
+        const due = at(day, slot.hm);
+        if (t < due || state.done[slot.key] === day) continue;
+        if (t - due > GRACE_MS) {
+          state.done[slot.key] = day;
+          save();
+          logger.info('summary.skipped', { slot: slot.key, day, why: 'more than 2 hours late' });
+          continue;
+        }
+        const r = await sendSlot(slot, day, t);
+        if (r.allDone) state.done[slot.key] = day;
+        save();
+        return r;
+      }
+      return { idle: true };
+    } catch (e) {
+      logger.error('job.crash', { job: 'summary', error: e });
+      return { error: e.message };
+    } finally {
+      busy = false;
+    }
+  }
+
+  // The email a customer would get now (shown in the browser, not sent).
+  async function preview(userId, slotKey) {
+    const slot = slotKey === 'morning' ? 'morning' : 'evening';
+    if (!ID_RE.test(String(userId || ''))) throw Object.assign(new Error('Unknown customer'), { status: 404 });
+    const t = now().getTime();
+    const { users, items } = await load(t, windowFor(slot, thaiDay(t), times).since);
+    const u = users.find((x) => x.id === userId);
+    if (!u) throw Object.assign(new Error('Unknown customer'), { status: 404 });
+    const rate = fx ? await fx().catch(() => null) : null;
+    const mail = buildSummary({ slot, user: u, items: items.filter((i) => i.owner === u.id), t, rate, times, linkBase, secret, defaultLevel });
+    if (!mail) return '<p style="font-family:system-ui;padding:40px">Nothing to send to this customer: no watched items.</p>';
+    return '<!doctype html><meta charset="utf-8"><title>' + esc(mail.subject) + '</title><div style="padding:24px 16px;background:#fff">' +
+      '<p style="font:13px system-ui;color:#86868b;max-width:600px;margin:0 auto 18px">Preview, not sent · Subject: <b style="color:#1d1d1f">' + esc(mail.subject) + '</b></p>' + mail.html + '</div>';
+  }
+
+  // "Send test" from the monitor (v0.7.18): this customer's summary as it would be now, sent at once,
+  // subject marked [TEST]. Does not change the 08:00 / 16:20 schedule or what was already sent.
+  async function sendTest(userId, slotKey) {
+    const slot = slotKey === 'morning' ? 'morning' : 'evening';
+    if (!ID_RE.test(String(userId || ''))) throw Object.assign(new Error('Unknown customer'), { status: 404 });
+    const t = now().getTime();
+    const { users, items } = await load(t, windowFor(slot, thaiDay(t), times).since);
+    const u = users.find((x) => x.id === userId);
+    if (!u) throw Object.assign(new Error('Unknown customer'), { status: 404 });
+    const rate = fx ? await fx().catch(() => null) : null;
+    const mail = buildSummary({ slot, user: u, items: items.filter((i) => i.owner === u.id), t, rate, times, linkBase, secret, defaultLevel });
+    if (!mail) return { sent: false, why: 'No watched items, so there is nothing to send.' };
+    await mailer.send({ subject: '[TEST] ' + mail.subject, html: mail.html, to: u.email });
+    if (sent) sent.save({ kind: 'summary-' + slot, owner: u.id, subject: '[TEST] ' + mail.subject, html: mail.html });
+    logger.info('email.sent', { kind: 'summary-' + slot, test: true, owner: u.id, to: u.email, upcoming: mail.upcoming, ended: mail.ended });
+    return { sent: true, slot, to: maskEmail(u.email), subject: '[TEST] ' + mail.subject };
+  }
+
+  // A priority button in the summary's box: check the signature, save the customer's default.
+  // Links in older emails (Low / Normal / All, before v0.7.21) still work: Low = Normal, the others = High.
+  async function setLevel(q = {}) {
+    const u = String(q.u || '');
+    const l = String(q.l || '');
+    const s = String(q.s || '');
+    const OLD = { low: 'normal', normal: 'high', all: 'high' };
+    const signed = ID_RE.test(u) && /^[a-f0-9]{32}$/.test(s) && (LEVELS[l] || OLD[l]) && crypto.timingSafeEqual(Buffer.from(s), Buffer.from(sign(secret, u, l)));
+    if (!signed) return levelPage(false);
+    // "normal" means Normal in new links; a link from before v0.7.21 can't say "high", so "normal"
+    // there meant the old middle level. Old links are told apart by having been signed for the old words.
+    const p = LEVELS[l] && !(l === 'normal' && q.v !== '2') ? l : OLD[l] || l;
+    const rec = await pb.update('users', u, { priority: p });
+    logger.info('alerts.priority', { owner: u, priority: p });
+    return levelPage(true, p, maskEmail((rec && rec.email) || ''));
+  }
+
+  // Buttons next to an item: Stop alerts / Undo (v0.7.12), and Normal / High (v0.7.21).
+  async function setItemAlerts(q = {}) {
+    const i = String(q.i || '');
+    const a = String(q.a || '');
+    const s = String(q.s || '');
+    const good = ID_RE.test(i) && ['on', 'off', 'normal', 'high'].includes(a) && /^[a-f0-9]{32}$/.test(s) && crypto.timingSafeEqual(Buffer.from(s), Buffer.from(sign(secret, 'item:' + i, a)));
+    if (!good) return page(BAD);
+    const prio = a === 'normal' || a === 'high';
+    const on = prio || a === 'on';
+    const rec = await pb.update('items', i, prio ? { priority: a, alert_1h: true, alert_5m: true, alert_jump: true } : { alert_1h: on, alert_5m: on, alert_jump: on });
+    logger.info(prio ? 'alerts.item_priority' : 'alerts.item', { record: i, auction: rec && rec.auction_id, ...(prio ? { priority: a } : { on }) });
+    return itemPage(a, (rec && (rec.title_en || rec.title_ja || rec.auction_id)) || 'This item', itemLink(linkBase, secret, i, !on));
+  }
+
+  return { tick, preview, sendTest, setLevel, setItemAlerts, times };
+}
+
+module.exports = { createSummary, buildSummary, parseTimes, windowFor, sign, itemLink, priorityLink, thaiDay, at };

@@ -60,3 +60,19 @@ test('ai: a summary in the wrong language is refused', () => {
   assert.equal(rightLanguage('腕時計です。', 'ja'), true);
   assert.equal(rightLanguage('这是手表', 'ja'), false);
 });
+
+test('archive: list for the console (newest first), photos only by safe names, category guess (v0.7.25)', async () => {
+  const { guessCategory } = require('../node-red/data/lib/archive');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arch-'));
+  const a = createArchive({ dir, fetchImpl: okImage, now: () => new Date('2026-12-02T15:00:00Z') });
+  await a.record(item);
+  await a.record({ ...item, auction_id: 'x124', end_time: '2026-12-02T14:00:00Z', title_en: 'Canon IXY 650 Compact Digital Camera' });
+  const l = a.list();
+  assert.deepEqual(l.items.map((i) => i.auction_id), ['x124', 'x123']);
+  assert.equal(l.items[0].category, 'Cameras');
+  assert.equal(a.image('2026-12', 'x123.jpg').type, 'image/jpeg');
+  assert.throws(() => a.image('2026-12', '../archived.txt'), /Unknown photo/);
+  assert.throws(() => a.image('..', 'x123.jpg'), /Unknown photo/);
+  assert.equal(guessCategory('Daiwa 16 Tri-So 2500LBD reel'), 'Fishing');
+  assert.equal(guessCategory('Something else'), 'Other');
+});

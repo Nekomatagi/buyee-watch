@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.24)
+# Buyee Watch server (v0.7.25)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.25 2 Dec: "Ended auctions" section in the monitor (GET /monitor/archive, /monitor/archive/img/:month/:file; archive.list/image; category guess). .gitignore fixed to `/data/` so node-red/data (all server code) is in the private repo.
 - v0.7.24 2 Dec: price archive in C:\\BuyeeWatchData (lib/archive.js; JSONL + CSV per month + one small photo; no customer data; CEO core value: know product value from ended prices). Ended auctions that Yahoo answers with HTTP 500 are closed with the last price and never read again.
 - v0.7.23 2 Dec: subjects start with the product name (mail.productName: no seller codes/tags/sales words, brand + model first).
 - v0.7.22 2 Dec: price-jump emails paused (logged as price.jump, design a batch after 2–3 days of data); copies of sent emails (lib/sent.js, logs/sent, 30 days) + Emails tab in the monitor sheet; preheader padding. Git flow: updates go to branch `test`, merged to `main` after the CEO tests (CEO is told, not asked).

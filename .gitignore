@@ -1,6 +1,6 @@
 .env
 pocketbase/pb_data/
-data/
+/data/
 node-red/data/.config*
 node-red/data/.flows*
 node-red/data/*.backup

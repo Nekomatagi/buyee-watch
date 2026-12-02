@@ -119,6 +119,42 @@ web({
 });
 
 web({
+  key: 'monitorArchive',
+  url: '/monitor/archive',
+  note: 'Ended auctions from the price archive in C:\\BuyeeWatchData (v0.7.25)',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = watch.archive.list();',
+    "  msg.headers = { 'Cache-Control': 'no-store' };",
+    '} catch (e) {',
+    '  msg.statusCode = 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'monitorArchiveImg',
+  url: '/monitor/archive/img/:month/:file',
+  note: 'One saved product photo from the price archive (v0.7.25)',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  const img = watch.archive.image(msg.req.params.month, msg.req.params.file);',
+    '  msg.payload = img.body;',
+    "  msg.headers = { 'Content-Type': img.type, 'Cache-Control': 'max-age=86400' };",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    "  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8' };",
+    '  msg.payload = e.message;',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
   key: 'monitorLog',
   url: '/monitor/log/:group/:name',
   note: 'The last 300 lines of one log file, as plain text (v0.7.16)',
