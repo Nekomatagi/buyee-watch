@@ -1,5 +1,10 @@
 # Changelog (watch server)
 
+## 0.7.28 (2 Dec 2026): List / catalog toggle
+- **List or catalog** for "Ended auctions" (CEO, 2 Dec 23:24): a small toggle next to the title, with our own icons (rounded photo + line for list; photo tiles with captions for catalog). Catalog shows big square photos, name, category, price or "Not sold · no bids". Your choice is remembered in this browser. Click a photo for the full size, in both views.
+- **Auctions closed early** (before their planned end) now get the real end time (when we last saw them) instead of a future date, marked "ended early". The 2 already saved (YAMAHA GB-100, Roland GO-KEYS 3) show "ended early (planned …)".
+- Includes 0.7.24–0.7.27 where not installed.
+
 ## 0.7.27 (2 Dec 2026): Storage budget card
 - **"Storage" in Server health** (CEO, 2 Dec 23:15): everything the server keeps, added up against a budget (100 GB; change with `STORAGE_BUDGET_GB` in .env). One bar for the total, and one line each for the database, event logs, sent email copies, price archive records, price archive photos and snapshots, biggest first.
 - **Growth per day** for each, and a plain line: "Growing 12 MB a day. At this rate the budget lasts about 9 years." The first day says it is still learning.

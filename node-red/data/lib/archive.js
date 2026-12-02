@@ -32,7 +32,7 @@ const NO_LOG = { info() {}, warn() {}, error() {} };
 // One full photo per ended auction (Yahoo's own 1200 px copy, usually 50–200 KB).
 // Safety limit: anything over 3 MB is not saved (logged instead), so the disk can't fill up by surprise.
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
-const COLUMNS = ['ended_at', 'auction_id', 'product', 'category', 'title_en', 'title_ja', 'summary_en', 'summary_ja', 'condition', 'start_yen', 'final_yen', 'final_thb', 'yen_to_thb', 'bids', 'sold', 'price_source', 'buyee_url', 'image_url', 'image_file'];
+const COLUMNS = ['ended_at', 'auction_id', 'product', 'category', 'title_en', 'title_ja', 'summary_en', 'summary_ja', 'condition', 'start_yen', 'final_yen', 'final_thb', 'yen_to_thb', 'bids', 'sold', 'price_source', 'ended_early', 'buyee_url', 'image_url', 'image_file'];
 
 // A first guess at the category from the English title (v0.7.25). The extension will register
 // real category/brand metadata later (0.9.x catalog); this keeps the archive sortable until then.
@@ -99,7 +99,12 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
     const sum = summaries(item);
     const auction = String(item.auction_id || '').trim();
     if (!auction || loadDone().has(auction)) return null;
-    const endedAt = item.end_time || now().toISOString();
+    // An auction closed early (seller ended it, or it was removed) has a planned end time in the future:
+    // then the real end is when we last saw it (v0.7.28).
+    const planned = item.end_time ? Date.parse(item.end_time) : NaN;
+    const seen = item.last_checked ? Date.parse(item.last_checked) : NaN;
+    const endedEarly = !isNaN(planned) && planned > now().getTime();
+    const endedAt = endedEarly ? (!isNaN(seen) ? new Date(seen).toISOString() : now().toISOString()) : item.end_time || now().toISOString();
     const m = month(endedAt);
     const finalYen = Number(item.final_price || item.price) || 0;
     const rate = fx ? await fx().catch(() => null) : null;
@@ -120,6 +125,7 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
       bids: Number(item.bids) || 0,
       sold: (Number(item.bids) || 0) > 0,
       price_source: source,
+      ended_early: endedEarly,
       buyee_url: 'https://buyee.jp/item/jdirectitems/auction/' + auction,
       image_url: item.image_url || (item.image_urls || [])[0] || '',
       image_file: '',

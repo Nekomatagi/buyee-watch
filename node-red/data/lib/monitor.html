@@ -109,6 +109,21 @@
   .stTop .meter { height: 10px; }
   .stTop .say { margin-top: 8px; font-size: 14px; }
   .warnTxt { color: var(--red); font-weight: 600; }
+  .hl { display: flex; align-items: center; gap: 14px; }
+  .vt { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+  .vt button { width: 34px; height: 28px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; transition: background .15s, color .15s; }
+  .vt button svg { width: 17px; height: 17px; fill: currentColor; }
+  .vt button:hover { color: var(--text); }
+  .vt button.on { background: var(--accent-bg); color: var(--accent-ink); }
+  .vt button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .tile { background: var(--card); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .tile .phb, .tile .ph { width: 100%; height: auto; aspect-ratio: 1; border-radius: 0; }
+  .tile .phb img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
+  .tile .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .tile .t { font-weight: 600; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
+  .tile .foot { margin-top: auto; padding-top: 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  @media (prefers-reduced-motion: reduce) { .vt button { transition: none; } }
   .phb { flex: none; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 12px; }
   .phb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   #lb { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; cursor: zoom-out; }
@@ -230,7 +245,15 @@
     </div>
   </div>
 
-  <div class="head"><h2>Ended auctions <small id="arcCount"></small></h2><small class="status" id="arcWhere"></small></div>
+  <div class="head"><div class="hl"><h2>Ended auctions <small id="arcCount"></small></h2>
+    <div class="vt" role="group" aria-label="View">
+      <button data-view="list" aria-label="List" title="List">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="4" height="4" rx="1.3"/><rect x="8" y="4.25" width="10" height="1.5" rx=".75"/><rect x="2" y="8" width="4" height="4" rx="1.3"/><rect x="8" y="9.25" width="7" height="1.5" rx=".75"/><rect x="2" y="13" width="4" height="4" rx="1.3"/><rect x="8" y="14.25" width="9" height="1.5" rx=".75"/></svg>
+      </button>
+      <button data-view="grid" aria-label="Catalog" title="Catalog">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="6" rx="1.8"/><rect x="2.5" y="9.5" width="5" height="1.4" rx=".7"/><rect x="11" y="2" width="7" height="6" rx="1.8"/><rect x="11.5" y="9.5" width="4" height="1.4" rx=".7"/><rect x="2" y="12" width="7" height="6" rx="1.8" opacity=".55"/><rect x="11" y="12" width="7" height="6" rx="1.8" opacity=".55"/></svg>
+      </button>
+    </div></div><small class="status" id="arcWhere"></small></div>
   <section class="kpis" id="arcTop"></section>
   <div class="seg" id="arcSeg" style="margin:0 0 12px"></div>
   <div class="list" id="arc"></div>
@@ -327,7 +350,7 @@ const KIND = { '1h': '1 hour left', '15m': '15 min left', '5m': '5 min left', en
 const PAGE = { cards: 12, shared: 8, feed: 12, arc: 12 };
 
 // What the person has opened or typed stays put when the data refreshes.
-const arc = { items: [], dir: '', filter: 'all', show: PAGE.arc };
+const arc = { items: [], dir: '', filter: 'all', show: PAGE.arc, view: store.get('arcView', 'list') };
 const ui = { data: null, showCards: PAGE.cards, showShared: PAGE.shared, showFeed: PAGE.feed, detail: null, dFilter: 'live' };
 
 function title(href, text) {
@@ -483,6 +506,20 @@ function renderArc() {
     .map(([k, l]) => '<button data-arc="' + esc(k) + '" class="' + (arc.filter === k ? 'on' : '') + '">' + esc(l) + '</button>').join('') : '';
   const f = arc.filter;
   const list = all.filter((a) => f === 'all' || (f === 'sold' && a.sold) || (f === 'unsold' && !a.sold) || (f.startsWith('c:') && (a.category || 'Other') === f.slice(2)));
+  document.querySelectorAll('[data-view]').forEach((b) => { b.classList.toggle('on', b.dataset.view === arc.view); b.setAttribute('aria-pressed', b.dataset.view === arc.view); });
+  $('arc').className = arc.view === 'grid' && list.length ? 'grid' : 'list';
+  const photo = (a) => {
+    const m = /^images\/(\d{4}-\d{2})\/([\w-]+\.(?:jpg|png))$/.exec(a.image_file || '');
+    return m ? '<button class="phb" data-full="/monitor/archive/img/' + m[1] + '/' + m[2] + '" data-cap="' + esc(a.product || '') + '" aria-label="Show the full photo"><img class="ph" loading="lazy" alt="" src="/monitor/archive/img/' + m[1] + '/' + m[2] + '"></button>' : '<div class="ph">' + esc((a.category || '?').slice(0, 2)) + '</div>';
+  };
+  if (arc.view === 'grid' && list.length) {
+    $('arc').innerHTML = list.slice(0, arc.show).map((a) => '<div class="tile">' + photo(a) + '<div class="body">'
+      + title(buyee(a.auction_id), a.product || a.title_en || a.title_ja)
+      + '<div class="m one">' + esc(a.category || 'Other') + ' · ' + endedAt(a.ended_at) + '</div>'
+      + '<div class="foot">' + (a.sold ? '<span class="price">' + yen(a.final_yen) + '</span><span class="m">' + plural(a.bids, 'bid') + '</span>' : '<span class="ns">Not sold · no bids</span>') + '</div>'
+      + '</div></div>').join('');
+    return more('arcMore', arc.show, list.length, 'arc', 24);
+  }
   $('arc').innerHTML = list.length ? list.slice(0, arc.show).map((a) => {
     const m = /^images\/(\d{4}-\d{2})\/([\w-]+\.(?:jpg|png))$/.exec(a.image_file || '');
     const ph = m ? '<button class="phb" data-full="/monitor/archive/img/' + m[1] + '/' + m[2] + '" data-cap="' + esc(a.product || '') + '" aria-label="Show the full photo"><img class="ph" loading="lazy" alt="" src="/monitor/archive/img/' + m[1] + '/' + m[2] + '"></button>' : '<div class="ph">' + esc((a.category || '?').slice(0, 2)) + '</div>';
@@ -490,7 +527,7 @@ function renderArc() {
     const price = a.sold ? '<div class="price">' + yen(a.final_yen) + '</div><div class="m">' + plural(a.bids, 'bid') + (a.start_yen ? ' · from ' + yen(a.start_yen) : '') + '</div>'
       : '<div class="ns">Not sold · no bids</div><div class="m">asked ' + yen(a.final_yen) + '</div>';
     return '<div class="row">' + ph + '<div class="main">' + title(buyee(a.auction_id), a.product || a.title_en || a.title_ja)
-      + sum + '<div class="m one">' + esc(a.category || 'Other') + ' · ended ' + endedAt(a.ended_at) + (a.price_source === 'last seen' ? ' · last price seen' : '') + '</div></div>'
+      + sum + '<div class="m one">' + esc(a.category || 'Other') + (a.ended_early || Date.parse(a.ended_at) > Date.now() ? ' · ended early (planned ' + endedAt(a.ended_at) + ')' : ' · ended ' + endedAt(a.ended_at)) + (a.price_source === 'last seen' ? ' · last price seen' : '') + '</div></div>'
       + '<div class="r">' + price + '</div></div>';
   }).join('') : '<div class="empty">' + (all.length ? 'Nothing in this filter.' : 'No ended auctions saved yet. They appear here when auctions end.') + '</div>';
   more('arcMore', arc.show, list.length, 'arc', 24);
@@ -597,6 +634,8 @@ document.addEventListener('click', (e) => {
   const full = e.target.closest('[data-full]');
   if (full) { $('lbImg').src = full.dataset.full; $('lbCap').textContent = full.dataset.cap; $('lb').classList.add('on'); return; }
   if (e.target.closest('#lb')) { $('lb').classList.remove('on'); $('lbImg').removeAttribute('src'); return; }
+  const vb = e.target.closest('[data-view]');
+  if (vb) { arc.view = vb.dataset.view; store.set('arcView', arc.view); return renderArc(); }
   const af = e.target.closest('[data-arc]');
   if (af) { arc.filter = af.dataset.arc; arc.show = PAGE.arc; return renderArc(); }
   const f = e.target.closest('[data-filter]');

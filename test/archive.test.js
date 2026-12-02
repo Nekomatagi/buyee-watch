@@ -77,3 +77,11 @@ test('archive: list for the console (newest first), photos only by safe names, c
   assert.equal(guessCategory('Daiwa 16 Tri-So 2500LBD reel'), 'Fishing');
   assert.equal(guessCategory('Something else'), 'Other');
 });
+
+test('archive: an auction closed early gets its real end time, not the planned one (v0.7.28)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arch-'));
+  const a = createArchive({ dir, fetchImpl: okImage, now: () => new Date('2026-12-02T16:00:00Z') });
+  const r = await a.record({ ...item, auction_id: 'e1', bids: 0, end_time: '2026-12-03T12:30:00Z', last_checked: '2026-12-02T15:10:00Z' });
+  assert.equal(r.ended_at, '2026-12-02T15:10:00.000Z');
+  assert.equal(r.ended_early, true);
+});

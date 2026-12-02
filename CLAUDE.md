@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.27)
+# Buyee Watch server (v0.7.28)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.28 2 Dec: list/catalog toggle in "Ended auctions" (custom SVG icons, remembered per browser); archive ended_at = last seen when an auction closed early (ended_early column).
 - v0.7.27 2 Dec: Storage budget card in Server health (lib/storage.js, GET /monitor/storage; budget STORAGE_BUDGET_GB default 100; growth from data/storage-history.json).
 - v0.7.26 2 Dec: full photo viewer in "Ended auctions"; archive keeps 1 full Yahoo photo (1200 px, cap 3 MB); photo collection size in the header.
 - v0.7.25 2 Dec: "Ended auctions" section in the monitor (GET /monitor/archive, /monitor/archive/img/:month/:file; archive.list/image; category guess). .gitignore fixed to `/data/` so node-red/data (all server code) is in the private repo.
