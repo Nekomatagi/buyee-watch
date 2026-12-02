@@ -46,3 +46,17 @@ test('archive: backfill adds every ended item once', async () => {
   assert.equal(await a.backfill(pb), 2);
   assert.equal(await a.backfill(pb), 0);
 });
+
+test('archive: summaries lose "Line 1:" labels; a Japanese "English" summary moves to Japanese; Chinese is dropped', () => {
+  const { summaries } = require('../node-red/data/lib/archive');
+  assert.deepEqual(summaries({ summary_en: 'Line 1: Works.\nLine 2: No returns.' }), { en: 'Works.\nNo returns.', ja: '' });
+  assert.deepEqual(summaries({ summary_en: 'Line 1: 動作未確認です。\nLine 2: 返品不可。' }), { en: '', ja: '動作未確認です。\n返品不可。' });
+  assert.deepEqual(summaries({ summary_en: '这是一枚手表' }), { en: '', ja: '' });
+});
+test('ai: a summary in the wrong language is refused', () => {
+  const { rightLanguage } = require('../node-red/data/lib/ai');
+  assert.equal(rightLanguage('A Seiko watch.', 'en'), true);
+  assert.equal(rightLanguage('腕時計です。', 'en'), false);
+  assert.equal(rightLanguage('腕時計です。', 'ja'), true);
+  assert.equal(rightLanguage('这是手表', 'ja'), false);
+});

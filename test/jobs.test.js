@@ -36,7 +36,7 @@ function setup(items, { pages, now = new Date('2026-12-02T10:00:00Z'), mailFails
       if (p instanceof Error) throw p;
       return { title: 'テスト', price: 1000, bids: 0, status: 'running', imageUrls: [], ...p };
     },
-    ai: { translateTitle: async () => title, summarize: async () => 'Line 1\nLine 2' },
+    ai: { translateTitle: async () => title, summarize: async () => 'Line 1\nLine 2', summarizeJa: async () => '1行\n2行' },
     mailer: { send: async (m) => { if (fails > 0) { fails--; throw new Error('Gmail down'); } sent.push(m); } },
     sleep: async () => {},
     now: () => clock.t,
@@ -396,4 +396,15 @@ test('a normal end goes into the price archive as "final read" (v0.7.24)', async
   const { jobs } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 1000, bids: 2, end_time: '2026-12-02T09:59:00Z', next_check_at: '' }], { pages: { x1: { price: 4200, bids: 5, status: 'ended', endTime: '2026-12-02T09:59:00Z' } }, archive });
   await jobs.tick();
   assert.deepEqual(kept, [{ id: 'x1', price: 4200, source: 'final read' }]);
+});
+
+test('Japanese 2 lines: made for a new item; old items catch up only far from the end (v0.7.24)', async () => {
+  const far = '2026-12-02T20:00:00.000Z', near = '2026-12-02T10:30:00.000Z';
+  const { jobs, db } = setup([
+    { id: 'r1', url: 'https://buyee.jp/item/jdirectitems/auction/x1252813999', auction_id: '', status: 'new' },
+    { id: 'r2', auction_id: 'x2', status: 'running', price: 1000, bids: 0, end_time: near, next_check_at: '', summary_en: 'a\nb' },
+  ], { pages: { x1252813999: { endTime: far }, x2: { endTime: near } } });
+  await jobs.tick();
+  assert.equal(db.items[0].summary_ja, '1行\n2行');
+  assert.ok(!db.items[1].summary_ja, 'last 30 min: no extra AI call');
 });
