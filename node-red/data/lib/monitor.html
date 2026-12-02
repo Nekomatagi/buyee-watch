@@ -80,7 +80,10 @@
   .big .n { font-size: 44px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
   .big .l { color: var(--muted); }
   .sub { font-size: 12px; color: var(--muted); margin-top: -6px; }
-  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .facts > div { grid-column: span 2; } .facts > .pn, .facts > .ph2 { grid-column: span 3; display: flex; align-items: baseline; gap: 8px; }
+  .facts .pn { background: #48cae4; color: #03323d; } .facts .pn span { color: #03323d; opacity: .75; }
+  .facts .ph2 { background: #0077b6; color: #fff; } .facts .ph2 span { color: #fff; opacity: .8; }
   .facts div { background: var(--bg); border-radius: 12px; padding: 8px 10px; min-width: 0; }
   .facts b { display: block; font-size: 17px; font-weight: 600; }
   .facts span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -195,7 +198,7 @@
 
   /* Customer detail: a sheet that slides in. */
   .shade { position: fixed; inset: 0; background: var(--shade); opacity: 0; pointer-events: none; transition: opacity .2s; }
-  .sheet { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--bg); transform: translateX(100%);
+  .sheet { position: fixed; top: 0; right: 0; bottom: 0; width: min(840px, 100%); background: var(--bg); transform: translateX(100%);
     transition: transform .25s ease, visibility .25s; display: flex; flex-direction: column; visibility: hidden; }
   .open .shade { opacity: 1; pointer-events: auto; }
   .open .sheet { transform: none; visibility: visible; box-shadow: -12px 0 40px rgba(0,0,0,.15); }
@@ -415,11 +418,13 @@ function cardHtml(c) {
   return '<button class="card" data-customer="' + esc(c.id || 'none') + '">'
     + '<div class="who">' + avatar(c) + '<div><span class="nm">' + esc(c.name) + '</span><span class="em">' + esc(c.email) + '</span></div></div>'
     + '<div class="big"><div class="n">' + c.watching + '</div><div class="l">watching</div></div>'
-    + '<div class="sub one">' + (c.level ? 'Priority ' + esc(c.level) + ' · ' : '') + 'added ' + ago(c.lastAdded) + '</div>'
+    + '<div class="sub one">Latest added ' + ago(c.lastAdded) + '</div>'
     + '<div class="facts">'
     + '<div><b>' + c.emails24h + '</b><span title="last 24 hours">emails</span></div>'
     + '<div><b>' + c.shared + '</b><span>shared</span></div>'
     + (c.errors ? '<div class="bad"><b>' + c.errors + '</b><span>errors</span></div>' : '<div><b>' + c.alertsOff + '</b><span>alerts off</span></div>')
+    + '<div class="pn"><b>' + (c.normal || 0) + '</b><span>Normal</span></div>'
+    + '<div class="ph2"><b>' + (c.high || 0) + '</b><span>High</span></div>'
     + '</div>' + nx + '</button>';
 }
 

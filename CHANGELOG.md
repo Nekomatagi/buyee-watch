@@ -1,5 +1,10 @@
 # Changelog (watch server)
 
+## 0.7.31 (3 Dec 2026): Customer cards
+- Card line is now just "Latest added 2 h ago" (no priority text).
+- Two new counts under emails / shared / alerts off: how many watched items are **Normal** and **High**, in the same ocean blues as the priority buttons.
+- The customer sheet is 50% wider (840 px), so long titles show more.
+
 ## 0.7.30 (3 Dec 2026): Photos in the customer sheet
 - Each item in a customer's sheet now has a small photo; click it to see it full size (CEO, 3 Dec 00:21). Live items use Yahoo's photo link.
 

@@ -164,6 +164,8 @@ function summarize({ users, items, events, stats, storage, version, uptimeSec, t
       joined: u.created || '',
       watching: watching.length,
       alertsOff: active.length - watching.length,
+      normal: watching.filter((i) => levelOf(u, 'normal', i) === 'normal').length, // v0.7.31
+      high: watching.filter((i) => levelOf(u, 'normal', i) === 'high').length,
       ended7d: mine.filter((i) => i.status === 'ended').length,
       errors: mine.filter((i) => i.status === 'error').length,
       shared: watching.filter((i) => ownersOf.get(i.auction_id).size > 1).length,
