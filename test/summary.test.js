@@ -185,3 +185,20 @@ test('stop link: turns one item\'s alerts off, undo turns them on; a changed lin
   assert.match(await s.setItemAlerts({ i: 'rec000000000001', a: 'on', s: sign(SECRET, 'item:rec000000000001', 'off') }), /doesn't work/);
   assert.equal(updates.length, 2);
 });
+
+test('send test (v0.7.18): sends one customer\'s summary now, marked [TEST], schedule untouched', async () => {
+  const r = rig(bkk('2026-12-02T17:30:00'));
+  const s = r.make();
+  const out = await s.sendTest(mai.id, 'morning');
+  assert.equal(out.sent, true);
+  assert.equal(r.sent.length, 1);
+  assert.equal(r.sent[0].to, mai.email);
+  assert.match(r.sent[0].subject, /^\[TEST\] /);
+  assert.equal(out.to, 'm***@example.com');
+  assert.ok(r.logs.some((l) => l.ev === 'email.sent' && l.test === true && l.kind === 'summary-morning'));
+  assert.deepEqual(await s.sendTest('bbbbbbbbbbbbbbb', 'evening'), { sent: false, why: 'No watched items, so there is nothing to send.' });
+  await assert.rejects(s.sendTest('../x', 'evening'), /Unknown customer/);
+  // The 16:20 evening summary was not marked as sent by the test.
+  const t = await s.tick();
+  assert.equal(t.slot, 'evening', 'the real evening summary still goes out');
+});

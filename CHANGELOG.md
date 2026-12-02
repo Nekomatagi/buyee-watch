@@ -1,5 +1,10 @@
 # Changelog (watch server)
 
+## 0.7.18 (2 Dec 2026): "Send test" for summary emails
+- In the monitor, open a customer: next to the morning and evening previews there are now **Send test** buttons. They email that customer's summary right away, as it would look now, with "[TEST]" in the subject (CEO, 2 Dec: to see the result without waiting for 08:00 / 16:20).
+- The normal schedule is not touched: the real summaries still go out at 08:00 and 16:20.
+- Safe: it only works from the monitor page on this PC (a POST with a header other websites cannot send).
+
 ## 0.7.17 (2 Dec 2026): RustDesk light, and "you have the latest version"
 - **RustDesk light** (CEO, 2 Dec): green when the RustDesk service is running, red when it is stopped. Read-only: it only asks Windows (`sc query`). A switch to turn it on or off from the page is in the backlog on purpose (security risk for little gain).
 - `install-update.cmd` with nothing waiting now says, in green, "You have the latest version: Buyee Watch v0.7.17", when it was installed, and the version log (what changed in this version, and the titles of the 3 before it). Before, it stopped in red with "the update folder is empty".

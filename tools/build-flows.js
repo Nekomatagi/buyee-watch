@@ -56,13 +56,13 @@ lane({ key: 'testmail', name: 'click: test email', job: 'watch.testEmail()', not
 lane({ key: 'summary', name: 'every minute', every: 60, job: 'watch.summary.tick()', quiet: true, note: 'Morning and evening summary emails (08:00 and 16:20 Thai time), v0.7.9' });
 
 // Customer monitor (v0.7.7): a page on this PC only (Node-RED listens on 127.0.0.1).
-function web({ key, url, note, func }) {
+function web({ key, url, note, func, method = 'get' }) {
   const y = 80 + row * 100;
   row++;
   const ids = { in: key + '_in', fn: key + '_fn', out: key + '_out', note: key + '_note' };
   nodes.push(
     { id: ids.note, type: 'comment', z: TAB, name: note, info: '', x: 330, y: y - 35, wires: [] },
-    { id: ids.in, type: 'http in', z: TAB, name: 'GET ' + url, url, method: 'get', upload: false, swaggerDoc: '', x: 150, y, wires: [[ids.fn]] },
+    { id: ids.in, type: 'http in', z: TAB, name: method.toUpperCase() + ' ' + url, url, method, upload: false, swaggerDoc: '', x: 150, y, wires: [[ids.fn]] },
     { id: ids.fn, type: 'function', z: TAB, name: key, func: func.join('\n'), outputs: 1, timeout: 0, noerr: 0, initialize: '', finalize: '', libs: [], x: 420, y, wires: [[ids.out]] },
     { id: ids.out, type: 'http response', z: TAB, name: '', statusCode: '', headers: {}, x: 690, y, wires: [] }
   );
@@ -198,6 +198,26 @@ web({
     '  msg.payload = e.message;',
     '}',
     "msg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };",
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'summary_test',
+  url: '/summary/test/:id',
+  method: 'post',
+  note: "Send a customer's summary now, marked [TEST] (v0.7.18). POST from the monitor only.",
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    "// Only the monitor page can ask: it sends this header, and other web pages cannot (no CORS).",
+    "if (msg.req.get('X-Buyee-Watch') !== 'monitor') { msg.statusCode = 403; msg.payload = { error: 'Only from the monitor' }; return msg; }",
+    'try {',
+    '  msg.payload = await watch.summary.sendTest(msg.req.params.id, msg.req.query.slot);',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
     'return msg;',
   ],
 });
