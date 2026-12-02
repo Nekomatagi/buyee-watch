@@ -20,10 +20,53 @@ if (-not $isAdmin) {
 }
 
 $update = Join-Path $Root "update"
+
+# Nothing waiting: say so in green, with the version and what changed recently (v0.7.17).
+function Show-Version {
+  $cur = (Get-Content -LiteralPath (Join-Path $Root "package.json") -Raw | ConvertFrom-Json).version
+  $last = Get-ChildItem -LiteralPath (Join-Path $Root "updates-installed") -Directory -ErrorAction SilentlyContinue |
+    Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  Write-Host ""
+  Write-Host "  You have the latest version: Buyee Watch v$cur" -ForegroundColor Green
+  if ($last) { Write-Host ("  Installed " + $last.LastWriteTime.ToString("d MMM yyyy, HH:mm")) -ForegroundColor Gray }
+  Write-Host "  No update is waiting."
+  $log = Join-Path $Root "CHANGELOG.md"
+  if (Test-Path -LiteralPath $log) {
+    Write-Host ""
+    Write-Host "  Version log (full list: CHANGELOG.md)" -ForegroundColor Cyan
+    $n = 0
+    foreach ($line in (Get-Content -LiteralPath $log -Encoding UTF8)) {
+      if ($line -match '^## ') {
+        $n++
+        if ($n -gt 4) { break }
+        Write-Host ""
+        Write-Host ("  " + $line.Substring(3)) -ForegroundColor White
+        continue
+      }
+      # Full detail for the version you have; just the title for the 3 before it.
+      if ($n -eq 1 -and $line -match '^- ') {
+        $t = $line -replace '\*\*', '' -replace '`', ''
+        if ($t.Length -gt 112) { $t = $t.Substring(0, 109) + '...' }
+        Write-Host ("    " + $t) -ForegroundColor Gray
+      }
+    }
+  }
+  Write-Host ""
+}
+
 try {
-  if (-not (Test-Path -LiteralPath (Join-Path $update "package.json"))) { throw "No update is waiting (the update folder is empty)." }
+  $files = @(Get-ChildItem -LiteralPath $update -Recurse -File -ErrorAction SilentlyContinue)
+  if ($files.Count -eq 0) {
+    Show-Version
+    Read-Host "Press Enter to close" | Out-Null
+    exit
+  }
   $old = (Get-Content -LiteralPath (Join-Path $Root "package.json") -Raw | ConvertFrom-Json).version
-  $new = (Get-Content -LiteralPath (Join-Path $update "package.json") -Raw | ConvertFrom-Json).version
+  # Files without a new version number still install (as a fix to the version you have).
+  $new = $old
+  if (Test-Path -LiteralPath (Join-Path $update "package.json")) {
+    $new = (Get-Content -LiteralPath (Join-Path $update "package.json") -Raw | ConvertFrom-Json).version
+  }
   Write-Host ""
   Write-Host "Installing Buyee Watch v$new (now v$old)" -ForegroundColor Cyan
   Write-Host ""

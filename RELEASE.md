@@ -5,7 +5,7 @@ Run `npm run release-check` first. It checks the items marked ✓auto.
 1. ✓auto Tests pass (`npm test`).
 2. ✓auto Same version in package.json, CHANGELOG (top entry), README, CLAUDE.md.
 3. ✓auto Extension: manifest version = top of extension/CHANGELOG.md (only when the extension changed).
-4. Copy changed files to `D:\buyee-watch\update` and compare fingerprints (md5) with the workspace.
+4. Copy changed files to `D:\buyee-watch\update`, always with `package.json` (the new version), and compare fingerprints (md5) with the workspace.
 5. CEO runs `install-update.cmd` (snapshot → copy → restart). Check the monitor shows the new version.
 6. Private repo `Nekomatagi/buyee-watch`: Claude commits and pushes the same files (git). Never `.env`, `data/`, logs, or the business plan.
 7. App repo `Nekomatagi/buyee-search-builder` (only when the app changes), through Copilot:

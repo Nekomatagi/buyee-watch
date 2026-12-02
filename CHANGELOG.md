@@ -1,12 +1,16 @@
 # Changelog (watch server)
 
+## 0.7.17 (2 Dec 2026): RustDesk light, and "you have the latest version"
+- **RustDesk light** (CEO, 2 Dec): green when the RustDesk service is running, red when it is stopped. Read-only: it only asks Windows (`sc query`). A switch to turn it on or off from the page is in the backlog on purpose (security risk for little gain).
+- `install-update.cmd` with nothing waiting now says, in green, "You have the latest version: Buyee Watch v0.7.17", when it was installed, and the version log (what changed in this version, and the titles of the 3 before it). Before, it stopped in red with "the update folder is empty".
+- Fixed: an update without a new version number was ignored ("folder is empty"). Now it installs as a fix to the version you have. (That is why the RustDesk light did not go in at 18:31.)
+
 ## 0.7.16 (2 Dec 2026): "Server health" in the monitor
 - New section at the bottom of http://127.0.0.1:1880/monitor (CEO, 2 Dec), titled "Server health on DESKTOP-00996MG" (the PC's name): CPU now (with the hour's average and peak), memory, every disk the server uses (free GB), how long the PC and the server have been on.
 - CPU chart for the last hour, one bar a minute. Over 85% turns orange.
 - Each part, green or red: Node-RED, PocketBase, Ollama, and the heartbeat the watchdog checks.
 - Log files (server logs and the daily event logs), newest first. Click one to read its last 300 lines. Only .txt, .log and .jsonl files in those two folders can be opened.
 - Uses only Node's own system numbers: nothing new installed, one tiny sample every 10 seconds.
-- **RustDesk light** (CEO, 2 Dec): green when the RustDesk service is running, red when it is stopped. Read-only: it only asks Windows (`sc query`). A switch to turn it on or off from the page is in the backlog on purpose (security risk for little gain).
 - Activity list now names the 15-minute and final price emails.
 
 ## 0.7.15 (2 Dec 2026): "15 minutes left" email on the Normal level
