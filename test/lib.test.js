@@ -198,7 +198,7 @@ test('alerts: "1 hour left" still sent once for a new item', () => {
 
 test('buildEmail: seller stars are taken out of the title (v0.7.13)', () => {
   const e = mail.buildEmail('5m', { auction_id: 'x1', title_en: '★☆Tested and Working: Canon IXY3 (PC173) Compact Digital Camera #32985☆★', price: 2400, bids: 3, end_time: new Date(Date.now() + 5 * 60e3).toISOString(), status: 'running' }, { rate: 0.2124 });
-  assert.equal(e.subject, '⏰ 5 min left — ¥2,400 · Tested and Working: Canon IXY3 (PC173) Compact…');
+  assert.equal(e.subject, '⏰ 5 min left — ¥2,400 · Canon IXY3 Compact Digital Camera #32985');
   assert.doesNotMatch(e.html, /[★☆]/);
 });
 
@@ -235,4 +235,19 @@ test('final price email for 0 bids says "Not sold" (v0.7.19)', () => {
 test('titles: "**" decorations go too (v0.7.21)', () => {
   assert.equal(mail.cleanTitle('** Nintendo 3DS LL with AC Adapter **'), 'Nintendo 3DS LL with AC Adapter');
   assert.equal(mail.cleanTitle('Size 2*3 box'), 'Size 2*3 box');
+});
+
+test('product name first in subjects (v0.7.23): no seller codes, tags or "Starting at 1 yen"', () => {
+  const cases = [
+    ['Starting at 1 yen [New Batteries, Calendar Pre-set] SEIKO 8F56-0040 Perpetual Calendar GMT Titanium White Dial', 'SEIKO 8F56-0040 Perpetual Calendar GMT Titanium White Dial'],
+    ['HH11 [Starting at 1 yen! Please read the description carefully. No in-person pickup.] Canon IXY 650 Compact Digital Camera, Silver', 'Canon IXY 650 Compact Digital Camera, Silver'],
+    ['K-11292SS [Starting at 1 yen] Pentax PENTAX Q10 Red Mirrorless Camera with Lens', 'Pentax Q10 Red Mirrorless Camera with Lens'],
+    ['[Power Tested] Canon IXY 200 Red Compact Digital Camera Starting at 1 Yen [YE239-H.YU]', 'Canon IXY 200 Red Compact Digital Camera'],
+    ['SN1107: 60 Game Boy Games - Bundle Sale', '60 Game Boy Games - Bundle Sale'],
+    ['OLYMPUS E-M10 II Olympus Mirrorless Camera', 'OLYMPUS E-M10 II Olympus Mirrorless Camera'],
+    ['Showa Retro Sanrio Kiki & Lala Drawer Storage', 'Showa Retro Sanrio Kiki & Lala Drawer Storage'],
+  ];
+  for (const [title, name] of cases) assert.equal(mail.productName(title), name);
+  const e = mail.buildEmail('5m', { auction_id: 'x1', title_en: cases[0][0], price: 12500, bids: 9, end_time: new Date(Date.now() + 5 * 60e3).toISOString(), status: 'running' }, {});
+  assert.match(e.subject, /^⏰ 5 min left — ¥12,500 · SEIKO 8F56-0040 /);
 });

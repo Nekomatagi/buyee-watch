@@ -1,5 +1,10 @@
 # Changelog (watch server)
 
+## 0.7.23 (2 Dec 2026): The product's name first in every subject
+- Subjects now start with what the item is (CEO, 2 Dec 20:07): "⏰ 5 min left — ¥12,500 · SEIKO 8F56-0040 Perpetual Calendar…" instead of "… · Starting at 1 yen…". The same item always gets the same name, so customers learn to spot it.
+- How: seller codes (HH11, K-11292SS, W261201-47), [tags], "(notes)" and sales words ("Starting at 1 yen", "Rare", "Like-new") are removed; a known brand + its model number goes first. No AI.
+- Includes 0.7.22 (not installed separately).
+
 ## 0.7.22 (2 Dec 2026): Sent emails in the monitor; price-jump emails paused
 - **Price-jump emails are paused** (CEO, 2 Dec 19:42: too many right after 0.7.21). Every jump is still written to the event log (`price.jump`: from, to, %, end time). After 2–3 days of real data we design one batch email from it.
 - **Emails tab** in each customer's sheet on the monitor: everything we sent them in the last 7 days. Click one to see it exactly as they got it. The server keeps a copy of every email it sends, on this PC only (`logs\sent`), for 30 days. Starts with this version.
