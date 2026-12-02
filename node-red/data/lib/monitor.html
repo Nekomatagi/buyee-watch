@@ -104,6 +104,12 @@
   .row .r { flex: none; text-align: right; font-size: 13px; padding-left: 8px; }
   .row .r .when { color: var(--accent); font-weight: 600; white-space: nowrap; }
   .ph { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--soft); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .phb { flex: none; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 12px; }
+  .phb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #lb { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; cursor: zoom-out; }
+  #lb.on { display: flex; }
+  #lb img { max-width: 100%; max-height: calc(100vh - 96px); object-fit: contain; border-radius: 12px; background: #fff; }
+  #lb p { margin: 0; color: #fff; font-size: 14px; text-align: center; max-width: 70ch; }
   .sum { font-size: 12px; line-height: 1.45; color: var(--muted); margin-top: 3px; }
   .ns { color: var(--red); font-weight: 600; white-space: nowrap; }
   .price { font-weight: 600; font-size: 15px; white-space: nowrap; }
@@ -242,6 +248,8 @@
 
   <footer id="foot"></footer>
 </main>
+
+<div id="lb" role="dialog" aria-label="Full photo"><img id="lbImg" alt=""><p id="lbCap"></p></div>
 
 <div id="detail">
   <div class="shade" id="shade"></div>
@@ -420,7 +428,7 @@ const median = (a) => { const s = a.slice().sort((x, y) => x - y), m = s.length 
 function renderArc() {
   const all = arc.items, sold = all.filter((a) => a.sold);
   $('arcCount').textContent = all.length ? all.length : '';
-  $('arcWhere').textContent = arc.dir ? 'Saved in ' + arc.dir : '';
+  $('arcWhere').textContent = arc.dir ? 'Saved in ' + arc.dir + (arc.photoMB != null ? ' · photos ' + arc.photoMB + ' MB' : '') : '';
   $('arcTop').innerHTML = all.length ? [
     [sold.length + ' / ' + all.length, 'sold'],
     [yen(median(sold.map((a) => a.final_yen))), 'median sold price'],
@@ -434,7 +442,7 @@ function renderArc() {
   const list = all.filter((a) => f === 'all' || (f === 'sold' && a.sold) || (f === 'unsold' && !a.sold) || (f.startsWith('c:') && (a.category || 'Other') === f.slice(2)));
   $('arc').innerHTML = list.length ? list.slice(0, arc.show).map((a) => {
     const m = /^images\/(\d{4}-\d{2})\/([\w-]+\.(?:jpg|png))$/.exec(a.image_file || '');
-    const ph = m ? '<img class="ph" loading="lazy" alt="" src="/monitor/archive/img/' + m[1] + '/' + m[2] + '">' : '<div class="ph">' + esc((a.category || '?').slice(0, 2)) + '</div>';
+    const ph = m ? '<button class="phb" data-full="/monitor/archive/img/' + m[1] + '/' + m[2] + '" data-cap="' + esc(a.product || '') + '" aria-label="Show the full photo"><img class="ph" loading="lazy" alt="" src="/monitor/archive/img/' + m[1] + '/' + m[2] + '"></button>' : '<div class="ph">' + esc((a.category || '?').slice(0, 2)) + '</div>';
     const sum = [a.summary_en, a.summary_ja].filter(Boolean).map((t) => '<div class="sum">' + esc(t).replace(/\n/g, '<br>') + '</div>').join('');
     const price = a.sold ? '<div class="price">' + yen(a.final_yen) + '</div><div class="m">' + plural(a.bids, 'bid') + (a.start_yen ? ' · from ' + yen(a.start_yen) : '') + '</div>'
       : '<div class="ns">Not sold · no bids</div><div class="m">asked ' + yen(a.final_yen) + '</div>';
@@ -451,6 +459,7 @@ async function loadArc() {
     const d = await r.json();
     arc.items = d.items || [];
     arc.dir = d.dir || '';
+    arc.photoMB = d.photoMB;
   } catch (e) {
     arc.items = [];
   }
@@ -542,6 +551,9 @@ document.addEventListener('click', (e) => {
   }
   const c = e.target.closest('[data-customer]');
   if (c && !e.target.closest('a')) return openDetail(c.dataset.customer);
+  const full = e.target.closest('[data-full]');
+  if (full) { $('lbImg').src = full.dataset.full; $('lbCap').textContent = full.dataset.cap; $('lb').classList.add('on'); return; }
+  if (e.target.closest('#lb')) { $('lb').classList.remove('on'); $('lbImg').removeAttribute('src'); return; }
   const af = e.target.closest('[data-arc]');
   if (af) { arc.filter = af.dataset.arc; arc.show = PAGE.arc; return renderArc(); }
   const f = e.target.closest('[data-filter]');
@@ -553,7 +565,10 @@ $('themeBtn').addEventListener('click', () => { theme = applyTheme(THEMES[(THEME
 document.querySelectorAll('[data-cur]').forEach((b) => b.addEventListener('click', () => { applyCur(b.dataset.cur); render(); if (ui.detail) renderDetail(); }));
 $('shade').addEventListener('click', closeDetail);
 $('dClose').addEventListener('click', closeDetail);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ui.detail) closeDetail(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('lb').classList.contains('on')) { $('lb').classList.remove('on'); return; }
+  if (e.key === 'Escape' && ui.detail) closeDetail();
+});
 $('q').addEventListener('input', () => { ui.showCards = PAGE.cards; render(); });
 $('sort').addEventListener('change', render);
 $('dq').addEventListener('input', renderDetail);

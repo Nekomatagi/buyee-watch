@@ -70,6 +70,7 @@ test('archive: list for the console (newest first), photos only by safe names, c
   const l = a.list();
   assert.deepEqual(l.items.map((i) => i.auction_id), ['x124', 'x123']);
   assert.equal(l.items[0].category, 'Cameras');
+  assert.equal(typeof l.photoMB, 'number');
   assert.equal(a.image('2026-12', 'x123.jpg').type, 'image/jpeg');
   assert.throws(() => a.image('2026-12', '../archived.txt'), /Unknown photo/);
   assert.throws(() => a.image('..', 'x123.jpg'), /Unknown photo/);

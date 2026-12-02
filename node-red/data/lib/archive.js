@@ -29,7 +29,9 @@ function summaries(item) {
 }
 
 const NO_LOG = { info() {}, warn() {}, error() {} };
-const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
+// One full photo per ended auction (Yahoo's own 1200 px copy, usually 50–200 KB).
+// Safety limit: anything over 3 MB is not saved (logged instead), so the disk can't fill up by surprise.
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const COLUMNS = ['ended_at', 'auction_id', 'product', 'category', 'title_en', 'title_ja', 'summary_en', 'summary_ja', 'condition', 'start_yen', 'final_yen', 'final_thb', 'yen_to_thb', 'bids', 'sold', 'price_source', 'buyee_url', 'image_url', 'image_file'];
 
 // A first guess at the category from the English title (v0.7.25). The extension will register
@@ -173,7 +175,14 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
       }
     }
     out.sort((a, b) => String(b.ended_at).localeCompare(String(a.ended_at)));
-    return { dir, items: out };
+    // Size of all saved photos, so the console shows how big the collection is getting.
+    let photoBytes = 0;
+    try {
+      for (const m of fs.readdirSync(path.join(dir, 'images'))) {
+        for (const f of fs.readdirSync(path.join(dir, 'images', m))) photoBytes += fs.statSync(path.join(dir, 'images', m, f)).size;
+      }
+    } catch {}
+    return { dir, items: out, photoMB: Math.round(photoBytes / 1048576 * 10) / 10 };
   }
 
   // One saved photo, for the console. Only names this archive makes are accepted.

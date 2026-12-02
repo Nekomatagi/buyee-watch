@@ -1,5 +1,11 @@
 # Changelog (watch server)
 
+## 0.7.26 (2 Dec 2026): Full photo on click
+- Click a photo in "Ended auctions" to see it full size (CEO, 2 Dec 23:11). Esc or a click closes it.
+- The archive keeps one full photo per ended auction: Yahoo's own 1200 px copy, usually 50–200 KB. Safety limit raised to 3 MB per photo; a bigger one is skipped and logged, never saved.
+- The section header shows how big the photo collection is ("photos 4.8 MB").
+- Includes 0.7.24 and 0.7.25 (not installed separately).
+
 ## 0.7.25 (2 Dec 2026): "Ended auctions" in the console
 - **New section "Ended auctions"** in the monitor, just before "Activity" (CEO, 2 Dec 23:02). It shows what is in the price archive: sold / total, median sold price, total sold value, bids per sold item; filters for Sold, Not sold and each category; each row has the saved photo, product name, English and Japanese summaries, final price (or "Not sold · no bids" in red), bids and the end date with the year. Follows the ฿/¥ switch and the 3 themes.
 - **Photos are saved while Yahoo still has them.** One minute after the server starts, every ended auction in the database gets its main photo saved to C:\BuyeeWatchData\images (one time). After that, each auction's photo is saved the moment it ends.
