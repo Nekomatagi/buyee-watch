@@ -13,6 +13,7 @@ const { createPc } = require('./pc');
 const { createSentStore } = require('./sent');
 const { createSummary } = require('./summary');
 const { createArchive } = require('./archive');
+const { createStorage } = require('./storage');
 const path = require('node:path');
 
 const env = process.env;
@@ -188,6 +189,20 @@ const monitor = createMonitor({ pb, jobs, fx, sent, logDir: LOG_DIR, dataDir: DA
 // PC section of the monitor (v0.7.16): CPU, memory, disks, parts answering, logs.
 const ROOT = path.join(__dirname, '..', '..', '..');
 const pcDisks = [...new Set([path.parse(ROOT).root, path.parse(LOG_DIR).root, process.platform === 'win32' ? 'C:\\' : '/'])];
+// Storage budget card (v0.7.27): everything the server keeps, against the CEO's budget (default 100 GB).
+const storage = createStorage({
+  budgetGB: Number(env.STORAGE_BUDGET_GB || 100),
+  historyFile: path.join(DATA_DIR, 'storage-history.json'),
+  parts: [
+    { key: 'db', name: 'Database', dir: path.join(ROOT, 'data') },
+    { key: 'logs', name: 'Event logs', dir: path.join(ROOT, 'logs', 'app') },
+    { key: 'sent', name: 'Sent email copies', dir: env.SENT_DIR || path.join(path.dirname(LOG_DIR), 'sent') },
+    { key: 'prices', name: 'Price archive · records', dir: path.join(ARCHIVE_DIR, 'prices') },
+    { key: 'photos', name: 'Price archive · photos', dir: path.join(ARCHIVE_DIR, 'images') },
+    { key: 'snapshots', name: 'Snapshots', dir: env.SNAPSHOT_DIR || (process.platform === 'win32' ? 'C:\\buyee-watch-snapshots' : path.join(ROOT, 'snapshots')) },
+  ],
+});
+
 const pc = createPc({
   disks: pcDisks,
   logDirs: { server: path.join(ROOT, 'logs'), events: LOG_DIR },
@@ -216,4 +231,4 @@ const summary = createSummary({
   defaultLevel: env.ALERT_LEVEL_DEFAULT || 'normal',
 });
 
-module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive };
+module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, storage };

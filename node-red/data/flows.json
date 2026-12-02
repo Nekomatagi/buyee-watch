@@ -507,13 +507,71 @@
     "wires": []
   },
   {
+    "id": "monitorStorage_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Storage budget card: sizes, growth per day, budget (v0.7.27)",
+    "info": "",
+    "x": 330,
+    "y": 845,
+    "wires": []
+  },
+  {
+    "id": "monitorStorage_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /monitor/storage",
+    "url": "/monitor/storage",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 880,
+    "wires": [
+      [
+        "monitorStorage_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitorStorage_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitorStorage",
+    "func": "const watch = global.get('watch');\ntry {\n  msg.payload = await watch.storage.status();\n  msg.headers = { 'Cache-Control': 'no-store' };\n} catch (e) {\n  msg.statusCode = 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 880,
+    "wires": [
+      [
+        "monitorStorage_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitorStorage_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 880,
+    "wires": []
+  },
+  {
     "id": "monitorLog_note",
     "type": "comment",
     "z": "watch_tab",
     "name": "The last 300 lines of one log file, as plain text (v0.7.16)",
     "info": "",
     "x": 330,
-    "y": 845,
+    "y": 945,
     "wires": []
   },
   {
@@ -526,7 +584,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 880,
+    "y": 980,
     "wires": [
       [
         "monitorLog_fn"
@@ -546,7 +604,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 880,
+    "y": 980,
     "wires": [
       [
         "monitorLog_out"
@@ -561,7 +619,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 880,
+    "y": 980,
     "wires": []
   },
   {
@@ -571,7 +629,7 @@
     "name": "One customer's items, loaded when their card is opened (v0.7.8)",
     "info": "",
     "x": 330,
-    "y": 945,
+    "y": 1045,
     "wires": []
   },
   {
@@ -584,7 +642,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 980,
+    "y": 1080,
     "wires": [
       [
         "monitor_customer_fn"
@@ -604,7 +662,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 980,
+    "y": 1080,
     "wires": [
       [
         "monitor_customer_out"
@@ -619,7 +677,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 980,
+    "y": 1080,
     "wires": []
   },
   {
@@ -629,7 +687,7 @@
     "name": "Alert level buttons in the summary emails (signed links), v0.7.9",
     "info": "",
     "x": 330,
-    "y": 1045,
+    "y": 1145,
     "wires": []
   },
   {
@@ -642,7 +700,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1080,
+    "y": 1180,
     "wires": [
       [
         "alerts_level_fn"
@@ -662,7 +720,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1080,
+    "y": 1180,
     "wires": [
       [
         "alerts_level_out"
@@ -677,7 +735,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1080,
+    "y": 1180,
     "wires": []
   },
   {
@@ -687,7 +745,7 @@
     "name": "\"Stop alerts for this item\" links in emails (signed), v0.7.12",
     "info": "",
     "x": 330,
-    "y": 1145,
+    "y": 1245,
     "wires": []
   },
   {
@@ -700,7 +758,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1180,
+    "y": 1280,
     "wires": [
       [
         "alerts_item_fn"
@@ -720,7 +778,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1180,
+    "y": 1280,
     "wires": [
       [
         "alerts_item_out"
@@ -735,7 +793,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1180,
+    "y": 1280,
     "wires": []
   },
   {
@@ -745,7 +803,7 @@
     "name": "See a customer's summary email in the browser, not sent (?slot=morning)",
     "info": "",
     "x": 330,
-    "y": 1245,
+    "y": 1345,
     "wires": []
   },
   {
@@ -758,7 +816,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1280,
+    "y": 1380,
     "wires": [
       [
         "summary_preview_fn"
@@ -778,7 +836,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1280,
+    "y": 1380,
     "wires": [
       [
         "summary_preview_out"
@@ -793,7 +851,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1280,
+    "y": 1380,
     "wires": []
   },
   {
@@ -803,7 +861,7 @@
     "name": "One email exactly as it was sent to a customer (copies kept 30 days, v0.7.22)",
     "info": "",
     "x": 330,
-    "y": 1345,
+    "y": 1445,
     "wires": []
   },
   {
@@ -816,7 +874,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1380,
+    "y": 1480,
     "wires": [
       [
         "monitorSent_fn"
@@ -836,7 +894,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1380,
+    "y": 1480,
     "wires": [
       [
         "monitorSent_out"
@@ -851,7 +909,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1380,
+    "y": 1480,
     "wires": []
   },
   {
@@ -861,7 +919,7 @@
     "name": "Blue Normal / High buttons in a customer sheet (v0.7.21). POST from the monitor only.",
     "info": "",
     "x": 330,
-    "y": 1445,
+    "y": 1545,
     "wires": []
   },
   {
@@ -874,7 +932,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1480,
+    "y": 1580,
     "wires": [
       [
         "monitorPriority_fn"
@@ -894,7 +952,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1480,
+    "y": 1580,
     "wires": [
       [
         "monitorPriority_out"
@@ -909,7 +967,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1480,
+    "y": 1580,
     "wires": []
   },
   {
@@ -919,7 +977,7 @@
     "name": "Send a customer's summary now, marked [TEST] (v0.7.18). POST from the monitor only.",
     "info": "",
     "x": 330,
-    "y": 1545,
+    "y": 1645,
     "wires": []
   },
   {
@@ -932,7 +990,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1580,
+    "y": 1680,
     "wires": [
       [
         "summary_test_fn"
@@ -952,7 +1010,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1580,
+    "y": 1680,
     "wires": [
       [
         "summary_test_out"
@@ -967,7 +1025,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1580,
+    "y": 1680,
     "wires": []
   }
 ]

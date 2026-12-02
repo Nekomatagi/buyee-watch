@@ -1,5 +1,12 @@
 # Changelog (watch server)
 
+## 0.7.27 (2 Dec 2026): Storage budget card
+- **"Storage" in Server health** (CEO, 2 Dec 23:15): everything the server keeps, added up against a budget (100 GB; change with `STORAGE_BUDGET_GB` in .env). One bar for the total, and one line each for the database, event logs, sent email copies, price archive records, price archive photos and snapshots, biggest first.
+- **Growth per day** for each, and a plain line: "Growing 12 MB a day. At this rate the budget lasts about 9 years." The first day says it is still learning.
+- **Warnings:** red when the total passes 80% of the budget, and "growing fast" when one thing grew more than 3x its usual daily amount (and over 50 MB), e.g. logs after a bug.
+- Measured every 10 minutes, in the background, so reading auctions never waits; one sample a day kept in `data/storage-history.json` (90 days).
+- Includes 0.7.24–0.7.26 (not installed separately).
+
 ## 0.7.26 (2 Dec 2026): Full photo on click
 - Click a photo in "Ended auctions" to see it full size (CEO, 2 Dec 23:11). Esc or a click closes it.
 - The archive keeps one full photo per ended auction: Yahoo's own 1200 px copy, usually 50–200 KB. Safety limit raised to 3 MB per photo; a bigger one is skipped and logged, never saved.

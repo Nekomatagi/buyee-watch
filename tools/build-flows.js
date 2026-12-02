@@ -155,6 +155,23 @@ web({
 });
 
 web({
+  key: 'monitorStorage',
+  url: '/monitor/storage',
+  note: 'Storage budget card: sizes, growth per day, budget (v0.7.27)',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = await watch.storage.status();',
+    "  msg.headers = { 'Cache-Control': 'no-store' };",
+    '} catch (e) {',
+    '  msg.statusCode = 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
   key: 'monitorLog',
   url: '/monitor/log/:group/:name',
   note: 'The last 300 lines of one log file, as plain text (v0.7.16)',

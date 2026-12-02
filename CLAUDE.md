@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.26)
+# Buyee Watch server (v0.7.27)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -7,7 +7,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - Reads watched Yahoo Auctions items on a per-auction schedule (`check-rules.json`: 30 min → 2 h far away, 5 → 15 min, 1 min in the last hour, 5 s in the last 5 min). Buyee links accepted, read via the Yahoo page; never read Buyee.
 - Change-only price/bid history. Emails via Gmail API: 1 hour left, 5 min left, auto-extend, price jump.
 - English title (DeepL) + 2-line summary (Ollama) once per item.
-- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (113 tests).
+- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (125 tests).
 - Customer monitor: http://127.0.0.1:1880/monitor (`lib/monitor.js` + `monitor.html`, Node-RED http nodes from `tools/build-flows.js`).
 - Installs: put changed files in `update\` on the PC; CEO double-clicks `install-update.cmd` (snapshot → copy → restart).
 - Simulator: `npm run simulate` (CEO 77 items + testers A–J, real scheduler, frozen test sets in `tools/sim/sets/`).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.27 2 Dec: Storage budget card in Server health (lib/storage.js, GET /monitor/storage; budget STORAGE_BUDGET_GB default 100; growth from data/storage-history.json).
 - v0.7.26 2 Dec: full photo viewer in "Ended auctions"; archive keeps 1 full Yahoo photo (1200 px, cap 3 MB); photo collection size in the header.
 - v0.7.25 2 Dec: "Ended auctions" section in the monitor (GET /monitor/archive, /monitor/archive/img/:month/:file; archive.list/image; category guess). .gitignore fixed to `/data/` so node-red/data (all server code) is in the private repo.
 - v0.7.24 2 Dec: price archive in C:\\BuyeeWatchData (lib/archive.js; JSONL + CSV per month + one small photo; no customer data; CEO core value: know product value from ended prices). Ended auctions that Yahoo answers with HTTP 500 are closed with the last price and never read again.

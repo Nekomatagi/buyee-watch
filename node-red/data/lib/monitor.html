@@ -104,6 +104,11 @@
   .row .r { flex: none; text-align: right; font-size: 13px; padding-left: 8px; }
   .row .r .when { color: var(--accent); font-weight: 600; white-space: nowrap; }
   .ph { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--soft); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .stTop { padding: 16px 18px; }
+  .stTop .big { font-size: 28px; font-weight: 600; letter-spacing: -.01em; }
+  .stTop .meter { height: 10px; }
+  .stTop .say { margin-top: 8px; font-size: 14px; }
+  .warnTxt { color: var(--red); font-weight: 600; }
   .phb { flex: none; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 12px; }
   .phb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   #lb { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; cursor: zoom-out; }
@@ -241,6 +246,8 @@
     <div class="spark" id="pcSpark" title="CPU each minute, last hour (memory in grey)"></div>
     <div class="legend" id="pcLegend">CPU each minute, last hour</div>
   </div>
+  <div class="head"><h2>Storage <small id="stBudget"></small></h2><small class="status" id="stWhen"></small></div>
+  <div class="list" id="storage"><div class="empty">Measuring…</div></div>
   <div class="pcGrid">
     <div><div class="list" id="pcParts"></div></div>
     <div><div class="list" id="pcLogs"></div><div id="pcLogsMore"></div></div>
@@ -425,6 +432,42 @@ function renderFoot(d) {
 // ---- Ended auctions: the price archive in C:\BuyeeWatchData (v0.7.25) ----
 const endedAt = (d) => d ? new Date(d).toLocaleString('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
 const median = (a) => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; };
+// ---- Storage budget (v0.7.27) ----
+const size = (b) => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
+function lasts(days) {
+  if (days == null) return '';
+  if (days > 365 * 50) return 'more than 50 years';
+  if (days >= 365) return 'about ' + Math.round(days / 365) + ' years';
+  if (days >= 60) return 'about ' + Math.round(days / 30) + ' months';
+  return 'about ' + Math.round(days) + ' days';
+}
+function renderStorage(st) {
+  $('stBudget').textContent = 'budget ' + st.budgetGB + ' GB';
+  $('stWhen').textContent = 'measured ' + time(st.at) + ' · every 10 min';
+  const pct = st.usedPct, hot = pct >= 80;
+  const say = st.perDay == null
+    ? 'Learning the growth rate: needs about a day of data (' + st.learningDays + ' d so far).'
+    : 'Growing ' + size(st.perDay) + ' a day. At this rate the budget lasts ' + lasts(st.daysLeft) + '.';
+  const top = '<div class="stTop"><div class="big">' + size(st.total) + ' <small class="m">of ' + st.budgetGB + ' GB · ' + pct + '%</small></div>'
+    + '<div class="meter"><i class="' + (hot ? 'hot' : '') + '" style="width:' + Math.max(1, pct) + '%"></i></div>'
+    + '<div class="say' + (hot ? ' warnTxt' : '') + '">' + esc(say) + (hot ? ' Over 80% of the budget.' : '') + '</div></div>';
+  const rows = st.rows.slice().sort((a, b) => b.bytes - a.bytes).map((r) =>
+    '<div class="row"><div class="main"><span class="t">' + esc(r.name) + '</span><div class="m one" title="' + esc(r.dir) + '">' + esc(r.dir) + '</div></div>'
+    + '<div class="r"><div class="price">' + size(r.bytes) + '</div><div class="m' + (r.unusual ? ' warnTxt' : '') + '">'
+    + (r.perDay == null ? '–' : '+' + size(r.perDay) + ' / day') + (r.unusual ? ' · growing fast' : '') + '</div></div></div>'
+  ).join('');
+  $('storage').innerHTML = top + rows;
+}
+async function loadStorage() {
+  try {
+    const r = await fetch('/monitor/storage', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    renderStorage(await r.json());
+  } catch (e) {
+    $('storage').innerHTML = '<div class="empty">Storage can’t be measured right now.</div>';
+  }
+}
+
 function renderArc() {
   const all = arc.items, sold = all.filter((a) => a.sold);
   $('arcCount').textContent = all.length ? all.length : '';
@@ -590,6 +633,8 @@ load();
 setInterval(load, 30000);
 loadArc();
 setInterval(loadArc, 5 * 60000);
+loadStorage();
+setInterval(loadStorage, 5 * 60000);
 // Blue Normal / High buttons on each item in a customer's sheet (v0.7.21).
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('.prio button');
