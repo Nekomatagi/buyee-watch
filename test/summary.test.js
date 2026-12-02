@@ -202,3 +202,16 @@ test('send test (v0.7.18): sends one customer\'s summary now, marked [TEST], sch
   const t = await s.tick();
   assert.equal(t.slot, 'evening', 'the real evening summary still goes out');
 });
+
+test('summary: an auction that ended with 0 bids says "Not sold", and seller stars are gone (v0.7.19)', () => {
+  const t = bkk('2026-12-03T08:00:00');
+  const m = buildSummary({ slot: 'morning', user: mai, t, times, linkBase: '', secret: SECRET, items: [
+    item({ auction_id: 'a', status: 'ended', bids: 0, price: 2800, end_time: iso(bkk('2026-12-02T22:00:00')), title_en: '★☆Sanrio drawer☆★' }),
+    item({ auction_id: 'b', status: 'ended', bids: 5, price: 9000, final_price: 9000, end_time: iso(bkk('2026-12-02T23:00:00')) }),
+  ] });
+  assert.match(m.html, /Not sold · no bids/);
+  assert.match(m.html, /at ¥2,800 · ended 22:00/);
+  assert.match(m.html, /Final ¥9,000/);
+  assert.match(m.html, /2 ended overnight \(1 not sold\)/);
+  assert.match(m.html, />Sanrio drawer</);
+});

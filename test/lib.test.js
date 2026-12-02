@@ -225,3 +225,10 @@ test('15 minutes email: subject and level line', () => {
   assert.match(e.html, /15 minutes left/);
   assert.match(e.html, /Normal: 1 hour, 15 minutes and 5 minutes before the end/);
 });
+
+test('final price email for 0 bids says "Not sold" (v0.7.19)', () => {
+  const e = mail.buildEmail('ended', { auction_id: 'x1', title_en: 'Tora-san piggy bank', price: 1000, final_price: 1000, bids: 0, end_time: new Date().toISOString(), status: 'ended' }, { rate: 0.2124 });
+  assert.equal(e.subject, 'Ended · Not sold · ¥1,000 · Tora-san piggy bank');
+  assert.equal(e.preheader, 'Not sold: nobody bid · it may be listed again');
+  assert.match(e.html, /Not sold · no bids/);
+});
