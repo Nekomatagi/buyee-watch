@@ -136,6 +136,7 @@
   #lb img { max-width: 100%; max-height: calc(100vh - 96px); object-fit: contain; border-radius: 12px; background: #fff; }
   #lb p { margin: 0; color: #fff; font-size: 14px; text-align: center; max-width: 70ch; }
   .ph.sm { width: 44px; height: 44px; border-radius: 10px; }
+  .ki { width: 12px; height: 12px; fill: currentColor; vertical-align: -1px; margin-right: 6px; }
   .sum { font-size: 12px; line-height: 1.45; color: var(--muted); margin-top: 3px; }
   .ns { color: var(--red); font-weight: 600; white-space: nowrap; }
   .price { font-weight: 600; font-size: 15px; white-space: nowrap; }
@@ -383,7 +384,7 @@ const KIND = { '1h': '1 hour left', '15m': '15 min left', '5m': '5 min left', en
 const PAGE = { cards: 12, shared: 8, feed: 12, arc: 12 };
 
 // What the person has opened or typed stays put when the data refreshes.
-const arc = { items: [], dir: '', filter: 'all', show: PAGE.arc, view: store.get('arcView', 'list') };
+const arc = { items: [], dir: '', filter: 'all', kind: 'all', show: PAGE.arc, view: store.get('arcView', 'list') };
 const ui = { data: null, showCards: PAGE.cards, showShared: PAGE.shared, showFeed: PAGE.feed, detail: null, dFilter: 'live' };
 
 function title(href, text) {
@@ -494,6 +495,14 @@ function renderFoot(d) {
 
 // ---- Ended auctions: the price archive in C:\BuyeeWatchData (v0.7.25) ----
 const endedAt = (d) => d ? new Date(d).toLocaleString('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
+// Bulk lot or single item (v0.7.33), from the title: "bulk", "lot", "set of 11", "8 pieces", まとめ, セット…
+const BULK_RE = /\bbulk\b|\blot\b|\bset of \d+|\d+\s*-?\s*(pieces?|pcs|items)\b|\bbundle|\broundup\b|まとめ|セット|大量|\d+\s*点/i;
+const isBulk = (a) => BULK_RE.test([a.product, a.title_en, a.title_ja].join(' '));
+const KIND_ICON = {
+  all: '',
+  bulk: '<svg class="ki" viewBox="0 0 14 14" aria-label="Bulk lots"><rect x="1" y="1" width="3.5" height="3.5" rx="1"/><rect x="5.25" y="1" width="3.5" height="3.5" rx="1"/><rect x="9.5" y="1" width="3.5" height="3.5" rx="1"/><rect x="1" y="5.25" width="3.5" height="3.5" rx="1"/><rect x="5.25" y="5.25" width="3.5" height="3.5" rx="1"/><rect x="9.5" y="5.25" width="3.5" height="3.5" rx="1"/><rect x="1" y="9.5" width="3.5" height="3.5" rx="1"/><rect x="5.25" y="9.5" width="3.5" height="3.5" rx="1"/></svg>',
+  single: '<svg class="ki" viewBox="0 0 14 14" aria-label="Single items"><rect x="2.5" y="2.5" width="9" height="9" rx="2.4"/></svg>',
+};
 const median = (a) => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; };
 // ---- Storage budget (v0.7.27) ----
 const size = (b) => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
@@ -535,21 +544,22 @@ function renderArc() {
   const all = arc.items;
   const fl = arc.filter;
   // The 4 numbers follow the chosen filter (v0.7.32).
-  const shown = all.filter((a) => fl === 'all' || (fl === 'sold' && a.sold) || (fl === 'unsold' && !a.sold) || (fl.startsWith('c:') && (a.category || 'Other') === fl.slice(2)));
+  const kindOk = (a) => arc.kind === 'all' || (arc.kind === 'bulk') === isBulk(a);
+  const shown = all.filter((a) => (fl === 'all' || (fl === 'sold' && a.sold) || (fl === 'unsold' && !a.sold) || (fl.startsWith('c:') && (a.category || 'Other') === fl.slice(2))) && kindOk(a));
   const sold = shown.filter((a) => a.sold);
   $('arcCount').textContent = all.length ? all.length : '';
   $('arcWhere').textContent = arc.dir ? 'Saved in ' + arc.dir + (arc.photoMB != null ? ' · photos ' + arc.photoMB + ' MB' : '') : '';
   $('arcTop').innerHTML = all.length ? [
-    [sold.length + ' / ' + shown.length, 'sold' + (fl === 'all' ? '' : ' · ' + (fl === 'sold' ? 'Sold' : fl === 'unsold' ? 'Not sold' : fl.slice(2)))],
+    [sold.length + ' / ' + shown.length, 'sold' + (fl === 'all' ? '' : ' · ' + (fl === 'sold' ? 'Sold' : fl === 'unsold' ? 'Not sold' : fl.slice(2))) + (arc.kind === 'all' ? '' : ' · ' + (arc.kind === 'bulk' ? 'bulk lots' : 'single items'))],
     [yen(median(sold.map((a) => a.final_yen))), 'median sold price'],
     [yen(sold.reduce((t, a) => t + a.final_yen, 0)), 'total sold value'],
     [sold.length ? Math.round(sold.reduce((t, a) => t + a.bids, 0) / sold.length) : 0, 'bids per sold item'],
   ].map(([n, l]) => '<div class="kpi"><div class="n">' + esc(n) + '</div><div class="l">' + l + '</div></div>').join('') : '';
   const cats = [...new Set(all.map((a) => a.category || 'Other'))].sort((x, y) => all.filter((a) => a.category === y).length - all.filter((a) => a.category === x).length);
   $('arcSeg').innerHTML = all.length ? [['all', 'All'], ['sold', 'Sold'], ['unsold', 'Not sold'], ...cats.map((c) => ['c:' + c, c + ' · ' + all.filter((a) => (a.category || 'Other') === c).length])]
-    .map(([k, l]) => '<button data-arc="' + esc(k) + '" class="' + (arc.filter === k ? 'on' : '') + '">' + esc(l) + '</button>').join('') : '';
+    .map(([k, l]) => '<button data-arc="' + esc(k) + '" class="' + (arc.filter === k ? 'on' : '') + '"' + (arc.filter === k ? ' title="Click again: bulk lots → single items → all"' : '') + '>' + (arc.filter === k ? KIND_ICON[arc.kind] : '') + esc(l) + '</button>').join('') : '';
   const f = arc.filter;
-  const list = all.filter((a) => f === 'all' || (f === 'sold' && a.sold) || (f === 'unsold' && !a.sold) || (f.startsWith('c:') && (a.category || 'Other') === f.slice(2)));
+  const list = shown;
   document.querySelectorAll('[data-view]').forEach((b) => { b.classList.toggle('on', b.dataset.view === arc.view); b.setAttribute('aria-pressed', b.dataset.view === arc.view); });
   $('arc').className = arc.view === 'grid' && list.length ? 'grid' : 'list';
   const photo = (a) => {
@@ -568,7 +578,7 @@ function renderArc() {
     const m = /^images\/(\d{4}-\d{2})\/([\w-]+\.(?:jpg|png))$/.exec(a.image_file || '');
     const ph = m ? '<button class="phb" data-full="/monitor/archive/img/' + m[1] + '/' + m[2] + '" data-cap="' + esc(a.product || '') + '" aria-label="Show the full photo"><img class="ph" loading="lazy" alt="" src="/monitor/archive/img/' + m[1] + '/' + m[2] + '"></button>' : '<div class="ph">' + esc((a.category || '?').slice(0, 2)) + '</div>';
     const sum = [a.summary_en, a.summary_ja].filter(Boolean).map((t) => '<div class="sum">' + esc(t).replace(/\n/g, '<br>') + '</div>').join('');
-    const price = a.sold ? '<div class="price">' + yen(a.final_yen) + '</div><div class="m">' + plural(a.bids, 'bid') + (a.start_yen ? ' · from ' + yen(a.start_yen) : '') + '</div>'
+    const price = a.sold ? '<div class="price">' + yen(a.final_yen) + '</div><div class="m">' + plural(a.bids, 'bid') + (a.start_yen ? ' · from ' + (yen(a.start_yen).replace(/[^\d]/g, '') === '0' ? '¥' + a.start_yen : yen(a.start_yen)) : '') + '</div>'
       : '<div class="ns">Not sold · no bids</div><div class="m">asked ' + yen(a.final_yen) + '</div>';
     return '<div class="row">' + ph + '<div class="main">' + title(buyee(a.auction_id), a.product || a.title_en || a.title_ja)
       + sum + '<div class="m one">' + esc(a.category || 'Other') + ' · ended ' + endedAt(a.ended_at) + (a.price_source === 'last seen' ? ' · last price seen' : '') + '</div></div>'
@@ -682,7 +692,13 @@ document.addEventListener('click', (e) => {
   const vb = e.target.closest('[data-view]');
   if (vb) { arc.view = vb.dataset.view; store.set('arcView', arc.view); return renderArc(); }
   const af = e.target.closest('[data-arc]');
-  if (af) { arc.filter = af.dataset.arc; arc.show = PAGE.arc; return renderArc(); }
+  if (af) {
+    // Same chip again: bulk → single → all (v0.7.33). A new chip starts at all.
+    if (af.dataset.arc === arc.filter) arc.kind = { all: 'bulk', bulk: 'single', single: 'all' }[arc.kind];
+    else { arc.filter = af.dataset.arc; arc.kind = 'all'; }
+    arc.show = PAGE.arc;
+    return renderArc();
+  }
   const f = e.target.closest('[data-filter]');
   if (f) { ui.dFilter = f.dataset.filter; return renderDetail(); }
 });

@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.32)
+# Buyee Watch server (v0.7.33)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.33 3 Dec: bulk/single/all cycle on the selected ended-auction chip (BULK_RE in monitor.html).
 - v0.7.32 3 Dec: ended-auction KPIs follow the selected filter.
 - v0.7.31 3 Dec: customer cards show Normal/High counts (blue), "Latest added"; sheet 840 px.
 - v0.7.30 3 Dec: small photo + full-size viewer for each item in the customer sheet (monitor.customer returns img).

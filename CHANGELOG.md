@@ -1,5 +1,9 @@
 # Changelog (watch server)
 
+## 0.7.33 (3 Dec 2026): Bulk lots or single items
+- Click the chosen filter chip again to switch: **bulk lots** (tiny squares icon) → **single items** (one square icon) → all (no icon). The list and the 4 numbers follow. A lot is found from the title: "bulk", "lot", "set of 11", "8 pieces", "bundle", "roundup", まとめ, セット, 大量, "20点".
+- "from ฿0" for ¥1 starts now says "from ¥1".
+
 ## 0.7.32 (3 Dec 2026): Ended-auction numbers follow the filter
 - Choosing a filter (Sold, Not sold, a category) now changes the 4 numbers above it too: sold / total, median sold price, total sold value, bids per sold item. The first box says which filter it shows.
 
