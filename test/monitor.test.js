@@ -138,12 +138,13 @@ test('monitor: data() asks the database and adds storage; page() serves the HTML
 
 test('monitor: one customer\'s items load on demand; a bad id is refused', async () => {
   const asked = [];
-  const pb = { list: async (c, o) => (asked.push(o), items.filter((i) => i.owner === 'u1')) };
+  const pb = { list: async (c, o) => (c === 'items' ? (asked.push(o), items.filter((i) => i.owner === 'u1')) : [{ id: 'abcdefghij12345', priority: 'high' }]) };
   const m = createMonitor({ pb, now: () => new Date(T) });
   const r = await m.customer('abcdefghij12345');
   assert.match(asked[0].filter, /^owner = "abcdefghij12345" && \(status != "ended" \|\| end_time >= "2026-11-25/);
   assert.deepEqual(r.items.map((i) => i.auction), ['x1', 's1']);
   assert.equal(r.items[0].alerts, true);
+  assert.equal(r.items[0].prio, 'high', "the customer's default priority (v0.7.21)");
   await m.customer('none');
   assert.match(asked[1].filter, /^owner = "" /);
   await assert.rejects(m.customer('x" || owner != "'), /Unknown customer/);
@@ -157,4 +158,13 @@ test('monitor: two accounts with the same Google name are told apart', () => {
   const s = summarize({ users: twins, items: [], events: [{ t: iso(T - H), lvl: 'error', ev: 'job.crash' }], t: T });
   assert.deepEqual(s.customers.map((c) => c.name), ['Sam S · s***', 'Sam S · k***']);
   assert.equal(s.totals.lastError, iso(T - H));
+});
+
+test('monitor: blue priority buttons save one item (v0.7.21)', async () => {
+  const updates = [];
+  const m = createMonitor({ pb: { list: async () => [], update: async (c, id, d) => updates.push({ c, id, d }) }, now: () => new Date(T) });
+  assert.deepEqual(await m.setPriority('abcdefghij12345', 'high'), { ok: true, id: 'abcdefghij12345', prio: 'high' });
+  assert.deepEqual(updates[0], { c: 'items', id: 'abcdefghij12345', d: { priority: 'high', alert_1h: true, alert_5m: true, alert_jump: true } });
+  await assert.rejects(m.setPriority('abcdefghij12345', 'all'), /Unknown/);
+  await assert.rejects(m.setPriority('x" || 1', 'high'), /Unknown/);
 });

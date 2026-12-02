@@ -1,5 +1,15 @@
 # Changelog (watch server)
 
+## 0.7.21 (2 Dec 2026): Two priorities, Normal and High, on every item
+- **Only two priorities now** (CEO, 2 Dec). **Normal**: 5 minutes before the end, and a big price jump (at most one a day per item). **High**: 1 hour, 15 and 5 minutes before the end, when extended, the final price, and every big price jump. Old levels move over: Low → Normal, Normal and All → High. Everyone starts on Normal.
+- **Each item has its own priority**: two tiny ocean-blue buttons, light = Normal, dark = High, next to every item in the summaries, in every alert email ("Priority for this item"), and in the monitor's customer sheet. The item's current choice is filled and ticked. Choosing one also turns the item's alerts back on.
+- Clicking a button in an email opens a small page that says what the server saved, then closes itself. The next summary shows the new priority.
+- The summary's box is now "YOUR PRIORITY" (the default for all items), with the same blue colours.
+- **Emoji first** in every time email: "⏰ 5 min left — No bids · ¥39,000 · …", "⏰ 1 hour left", "⏰ 15 min left", "⏳ Extended", "🏁 Ended", "📈 Price jump", and "☀️ / 🌃" for the summaries.
+- **One header everywhere** (the summary style the CEO liked): "● Buyee Watch · Wed 2 Dec · 18:46 🇹🇭 | 20:46 🇯🇵". The flags are drawn in the email itself (Windows shows no flag emoji). The alert's end time shows both times the same way.
+- "**" around titles is removed, like the stars.
+- Database: `priority` on users and items, `jump_email_at` on items (migration 1796400000).
+
 ## 0.7.20 (2 Dec 2026): Greeting with a picture
 - Summary emails open with "☀️ Good morning" and "🌃 Good evening" (CEO, 2 Dec).
 

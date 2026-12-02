@@ -116,11 +116,11 @@ test('buildEmail: short subject with the facts, Thai + Japan time, Buyee link, e
     { auction_id: 'x1252813999', title_en: 'Seiko <auto>', price: 3200, bids: 14, end_time: '2026-12-02T13:30:45.000Z' },
     { rate: 0.215, now: Date.parse('2026-12-02T13:25:45.000Z') }
   );
-  assert.equal(e.subject, '5 min · ¥3,200 · Seiko <auto>');
+  assert.equal(e.subject, '⏰ 5 min left — ¥3,200 · Seiko <auto>');
   assert.equal(e.preheader, '฿688 now · ends 20:30');
   assert.match(e.html, /Seiko &lt;auto&gt;/);
-  assert.match(e.html, /22:30 in Japan/);
-  assert.match(e.html, /Ends in 5 min · 20:30 Thai time/);
+  assert.match(e.html, /22:30&nbsp;<span title="Japan time"/); // Thai and Japan time with tiny flags (v0.7.21)
+  assert.match(e.html, /Ends in 5 min · 20:30&nbsp;<span title="Thai time"/);
   assert.match(e.html, /buyee\.jp\/item\/jdirectitems\/auction\/x1252813999/);
   assert.doesNotMatch(e.html, /No bids yet/);
   assert.doesNotMatch(e.html, /Pause alerts/); // no link given
@@ -132,7 +132,7 @@ test('buildEmail: no bids comes first; "Line 1:" labels removed; pause link; lon
     { auction_id: 'x1', title_en: 'Senshin / Credit Union / Kumi-chan / Girl / Tree Stump / Piggy Bank / Soft Vinyl', price: 3000, bids: 0, end_time: '2026-12-02T07:36:00.000Z', summary_en: 'Line 1: A vintage doll.\nLine 2: No returns.' },
     { rate: 0.2116, stopUrl: 'http://127.0.0.1:1880/alerts/item?i=abc&a=off&s=1', now: Date.parse('2026-12-02T07:31:00.000Z') }
   );
-  assert.equal(e.subject, '5 min · No bids · ¥3,000 · Senshin / Credit Union / Kumi-chan / Girl…');
+  assert.equal(e.subject, '⏰ 5 min left — No bids · ¥3,000 · Senshin / Credit Union / Kumi-chan / Girl…');
   assert.ok(e.html.indexOf('No bids yet · you could win it at ¥3,000 (฿635)') < e.html.indexOf('Open on Buyee'));
   assert.match(e.html, />A vintage doll\.</);
   assert.doesNotMatch(e.html, /Line 1/);
@@ -198,7 +198,7 @@ test('alerts: "1 hour left" still sent once for a new item', () => {
 
 test('buildEmail: seller stars are taken out of the title (v0.7.13)', () => {
   const e = mail.buildEmail('5m', { auction_id: 'x1', title_en: '★☆Tested and Working: Canon IXY3 (PC173) Compact Digital Camera #32985☆★', price: 2400, bids: 3, end_time: new Date(Date.now() + 5 * 60e3).toISOString(), status: 'running' }, { rate: 0.2124 });
-  assert.equal(e.subject, '5 min · ¥2,400 · Tested and Working: Canon IXY3 (PC173) Compact…');
+  assert.equal(e.subject, '⏰ 5 min left — ¥2,400 · Tested and Working: Canon IXY3 (PC173) Compact…');
   assert.doesNotMatch(e.html, /[★☆]/);
 });
 
@@ -213,22 +213,26 @@ test('alerts: "15 minutes left" (v0.7.15) is on Normal and All, not Low; once; n
   // Extended back to 8 minutes after the 5-minute email: no late "15 minutes" email.
   const later = '2026-12-02T11:20:00.000Z';
   assert.deepEqual(alerts.decideEmails({ ...item, notified_5m_for: end }, { status: 'running', endTime: later }, at('11:12')), []);
-  assert.equal(alerts.allows('low', '15m'), false);
-  assert.equal(alerts.allows('normal', '15m'), true);
-  assert.equal(alerts.allows('all', '15m'), true);
+  assert.equal(alerts.allows('normal', '15m'), false, 'Normal: 5 minutes only (v0.7.21)');
+  assert.equal(alerts.allows('high', '15m'), true);
   assert.equal(alerts.needsCheck(item, at('11:01')), true);
 });
 
 test('15 minutes email: subject and level line', () => {
-  const e = mail.buildEmail('15m', { auction_id: 'x1', title_en: 'Canon IXY 200 red compact camera', price: 12400, bids: 23, end_time: new Date(Date.now() + 15 * 60e3).toISOString(), status: 'running' }, { rate: 0.2124, level: 'normal' });
-  assert.equal(e.subject, '15 min · ¥12,400 · Canon IXY 200 red compact camera');
-  assert.match(e.html, /15 minutes left/);
-  assert.match(e.html, /Normal: 1 hour, 15 minutes and 5 minutes before the end/);
+  const e = mail.buildEmail('15m', { auction_id: 'x1', title_en: 'Canon IXY 200 red compact camera', price: 12400, bids: 23, end_time: new Date(Date.now() + 15 * 60e3).toISOString(), status: 'running' }, { rate: 0.2124, level: 'high' });
+  assert.equal(e.subject, '⏰ 15 min left — ¥12,400 · Canon IXY 200 red compact camera');
+  assert.match(e.html, /Ends in 15 min/);
+  assert.match(e.html, /High: 1 hour, 15 and 5 minutes before the end/);
 });
 
 test('final price email for 0 bids says "Not sold" (v0.7.19)', () => {
   const e = mail.buildEmail('ended', { auction_id: 'x1', title_en: 'Tora-san piggy bank', price: 1000, final_price: 1000, bids: 0, end_time: new Date().toISOString(), status: 'ended' }, { rate: 0.2124 });
-  assert.equal(e.subject, 'Ended · Not sold · ¥1,000 · Tora-san piggy bank');
+  assert.equal(e.subject, '🏁 Ended — Not sold · ¥1,000 · Tora-san piggy bank');
   assert.equal(e.preheader, 'Not sold: nobody bid · it may be listed again');
   assert.match(e.html, /Not sold · no bids/);
+});
+
+test('titles: "**" decorations go too (v0.7.21)', () => {
+  assert.equal(mail.cleanTitle('** Nintendo 3DS LL with AC Adapter **'), 'Nintendo 3DS LL with AC Adapter');
+  assert.equal(mail.cleanTitle('Size 2*3 box'), 'Size 2*3 box');
 });

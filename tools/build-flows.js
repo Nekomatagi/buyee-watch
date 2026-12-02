@@ -203,6 +203,25 @@ web({
 });
 
 web({
+  key: 'monitorPriority',
+  url: '/monitor/item/:id',
+  method: 'post',
+  note: 'Blue Normal / High buttons in a customer sheet (v0.7.21). POST from the monitor only.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    "if (msg.req.get('X-Buyee-Watch') !== 'monitor') { msg.statusCode = 403; msg.payload = { error: 'Only from the monitor' }; return msg; }",
+    'try {',
+    '  msg.payload = await watch.monitor.setPriority(msg.req.params.id, msg.req.query.p);',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
   key: 'summary_test',
   url: '/summary/test/:id',
   method: 'post',

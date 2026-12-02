@@ -15,13 +15,16 @@ const SECRET = 'x'.repeat(64);
 const mai = { id: 'aaaaaaaaaaaaaaa', email: 'mai.shop@example.com', name: 'Mai Shop', alert_level: '' };
 const item = (o) => ({ status: 'running', alert_1h: true, alert_5m: true, alert_jump: true, price: 3000, bids: 4, owner: mai.id, ...o });
 
-test('alert levels: Low is only "5 min left"; Normal adds 1 hour and extended; All adds price jumps', () => {
-  assert.deepEqual(['1h', '5m', 'extended', 'jump'].filter((k) => alerts.allows('low', k)), ['5m']);
-  assert.deepEqual(['1h', '5m', 'extended', 'jump'].filter((k) => alerts.allows('normal', k)), ['1h', '5m', 'extended']);
-  assert.ok(alerts.allows('all', 'jump'));
-  assert.equal(alerts.levelOf({ alert_level: '' }, 'low'), 'low'); // not chosen yet: the default
-  assert.equal(alerts.levelOf({ alert_level: 'normal' }, 'low'), 'normal');
-  assert.equal(alerts.levelOf(null, 'low'), 'low');
+test('priorities (v0.7.21): Normal = 5 min + price jump; High = everything; item beats customer beats old level', () => {
+  const K = ['1h', '15m', '5m', 'extended', 'ended', 'jump'];
+  assert.deepEqual(K.filter((k) => alerts.allows('normal', k)), ['5m', 'jump']);
+  assert.deepEqual(K.filter((k) => alerts.allows('high', k)), K);
+  assert.equal(alerts.levelOf({ alert_level: '' }, 'normal'), 'normal'); // not chosen yet: the default
+  assert.equal(alerts.levelOf({ alert_level: 'low' }, 'normal'), 'normal'); // old Low
+  assert.equal(alerts.levelOf({ alert_level: 'all' }, 'normal'), 'high'); // old All
+  assert.equal(alerts.levelOf({ priority: 'high', alert_level: 'low' }, 'normal'), 'high');
+  assert.equal(alerts.levelOf({ priority: 'high' }, 'normal', { priority: 'normal' }), 'normal', 'the item wins');
+  assert.equal(alerts.levelOf(null, 'low'), 'normal'); // old server default "low"
 });
 
 test('summary times: 08:00 and 16:20 by default; the evening covers tonight until 08:00', () => {
@@ -47,7 +50,7 @@ test('evening summary: what ends tonight (soonest first), what ended today, and 
     item({ auction_id: 'e0', title_en: 'Ended yesterday', status: 'ended', end_time: iso(bkk('2026-12-01T20:00:00')) }),
   ];
   const m = buildSummary({ slot: 'evening', user: mai, items, t, rate: 0.21, times, linkBase: 'http://127.0.0.1:1880', secret: SECRET });
-  assert.equal(m.subject, 'Tonight: 3 auctions end, first at 17:37');
+  assert.equal(m.subject, '🌃 Tonight: 3 auctions end, first at 17:37');
   assert.equal(m.upcoming, 3);
   assert.equal(m.ended, 1);
   assert.ok(m.html.indexOf('PORTER Tanker') < m.html.indexOf('Old Coach bag'));
@@ -55,10 +58,10 @@ test('evening summary: what ends tonight (soonest first), what ended today, and 
   assert.ok(!m.html.includes('Later item') && !m.html.includes('Un-watched') && !m.html.includes('Ended yesterday'));
   assert.match(m.html, /Final ¥8,400 \(฿1,764\)/);
   assert.match(m.html, /🌃 Good evening, Mai\./);
-  assert.match(m.html, /YOUR ALERTS<\/div><div[^>]*>Low</);
+  assert.match(m.html, /YOUR PRIORITY<\/div><div[^>]*>Normal</);
   assert.ok(m.html.indexOf('Ending tonight') < m.html.indexOf('Ended today')); // evening: what's next comes first
   assert.ok(m.html.includes('BEFORE 20:00 · 1') && m.html.includes('20:00–24:00 · 1') && m.html.includes('AFTER MIDNIGHT · 1'));
-  assert.ok(m.html.includes('/alerts?u=aaaaaaaaaaaaaaa&amp;l=normal&amp;s=' + sign(SECRET, mai.id, 'normal')));
+  assert.ok(m.html.includes('/alerts?u=aaaaaaaaaaaaaaa&amp;l=high&amp;v=2&amp;s=' + sign(SECRET, mai.id, 'high')));
   assert.ok(!m.html.includes('mai.shop@'));
 });
 
@@ -70,21 +73,21 @@ test('morning summary: results first, then today in time-of-day groups', () => {
     item({ auction_id: 'b', title_en: 'Evening item', end_time: iso(bkk('2026-12-03T19:20:00')) }),
     item({ auction_id: 'c', title_en: 'Tomorrow item', end_time: iso(bkk('2026-12-04T09:00:00')) }),
   ];
-  const m = buildSummary({ slot: 'morning', user: { ...mai, alert_level: 'normal' }, items, t, rate: 0.21, times, linkBase: '', secret: SECRET });
-  assert.equal(m.subject, '1 ended overnight · 2 end today, first at 10:15');
+  const m = buildSummary({ slot: 'morning', user: { ...mai, priority: 'high' }, items, t, rate: 0.21, times, linkBase: '', secret: SECRET });
+  assert.equal(m.subject, '☀️ 1 ended overnight · 2 end today, first at 10:15');
   assert.ok(m.html.indexOf('Ended overnight') < m.html.indexOf('Ending today'));
   assert.ok(m.html.includes('MORNING · UNTIL 12:00 · 1') && m.html.includes('EVENING · AFTER 18:00 · 1') && !m.html.includes('AFTERNOON'));
   assert.ok(!m.html.includes('Tomorrow item'));
   assert.match(m.html, /☀️ Good morning, Mai\./);
   assert.match(m.html, /1 ended overnight\. 2 end today, the first at 10:15\./);
-  assert.match(m.html, />Normal ✓</);
+  assert.match(m.html, />High ✓</);
 });
 
 test('summary: nothing watched and nothing ended = no email; nothing ending tonight still says so', () => {
   const t = bkk('2026-12-02T16:20:00');
   assert.equal(buildSummary({ slot: 'evening', user: mai, items: [], t, times, linkBase: '', secret: SECRET }), null);
   const m = buildSummary({ slot: 'morning', user: mai, items: [item({ auction_id: 'x', end_time: iso(bkk('2026-12-06T12:00:00')) })], t: bkk('2026-12-03T08:00:00'), times, linkBase: '', secret: SECRET });
-  assert.equal(m.subject, 'Nothing ends today · you watch 1 item');
+  assert.equal(m.subject, '☀️ Nothing ends today · you watch 1 item');
 });
 
 function rig(start, { failFirst = false } = {}) {
@@ -118,7 +121,7 @@ test('schedule: sends at 16:20 once (not again after a restart), skips the morni
   const out = await s.tick();
   assert.equal(out.sent, 1); // Mai only; the user with no items gets nothing
   assert.equal(r.sent[0].to, mai.email);
-  assert.match(r.sent[0].subject, /^Tonight: 1 auction end/);
+  assert.match(r.sent[0].subject, /^🌃 Tonight: 1 auction end/);
   assert.ok(r.logs.some((l) => l.ev === 'email.sent' && l.kind === 'summary-evening' && l.owner === mai.id));
   s = r.make(); // restart
   r.clock.t = bkk('2026-12-02T16:40:00');
@@ -141,12 +144,19 @@ test('schedule: a failed send is tried again the next minute', async () => {
 test('level buttons: a signed link saves the level; a changed link is refused', async () => {
   const r = rig(bkk('2026-12-02T16:30:00'));
   const s = r.make();
-  const ok = await s.setLevel({ u: mai.id, l: 'normal', s: sign(SECRET, mai.id, 'normal') });
-  assert.match(ok, /Alerts: Normal/);
-  assert.deepEqual(r.updates, [{ c: 'users', id: mai.id, d: { alert_level: 'normal' } }]);
-  const bad = await s.setLevel({ u: mai.id, l: 'all', s: sign(SECRET, mai.id, 'normal') });
+  const ok = await s.setLevel({ u: mai.id, l: 'high', v: '2', s: sign(SECRET, mai.id, 'high') });
+  assert.match(ok, /Saved: .*High/);
+  assert.match(ok, /window\.close\(\)/, 'the tab closes by itself');
+  assert.deepEqual(r.updates, [{ c: 'users', id: mai.id, d: { priority: 'high' } }]);
+  await s.setLevel({ u: mai.id, l: 'normal', v: '2', s: sign(SECRET, mai.id, 'normal') });
+  assert.deepEqual(r.updates[1].d, { priority: 'normal' });
+  // Links in summaries from before v0.7.21: Low = Normal, Normal and All = High.
+  await s.setLevel({ u: mai.id, l: 'low', s: sign(SECRET, mai.id, 'low') });
+  await s.setLevel({ u: mai.id, l: 'normal', s: sign(SECRET, mai.id, 'normal') });
+  assert.deepEqual(r.updates.slice(2).map((x) => x.d.priority), ['normal', 'high']);
+  const bad = await s.setLevel({ u: mai.id, l: 'high', v: '2', s: sign(SECRET, mai.id, 'normal') });
   assert.match(bad, /doesn't work/);
-  assert.equal(r.updates.length, 1);
+  assert.equal(r.updates.length, 4);
   assert.match(await s.setLevel({ u: 'x" || 1', l: 'all', s: 'zz' }), /doesn't work/);
 });
 
@@ -169,6 +179,11 @@ test('summary rows: "No bids" badge, the lead counts them, and a signed "Stop al
   assert.equal((m.html.match(/>No bids</g) || []).length, 1);
   assert.match(m.html, /2 auctions end tonight, the first at 18:00\. 1 has no bids yet\./);
   assert.ok(m.html.includes('/alerts/item?i=rec000000000001&amp;a=off&amp;s=' + sign(SECRET, 'item:rec000000000001', 'off')));
+  // Every running item has the two blue priority buttons; the item's own choice is ticked (v0.7.21).
+  assert.equal((m.html.match(/>✓ Normal</g) || []).length, 2);
+  assert.ok(m.html.includes('/alerts/item?i=rec000000000002&amp;a=high&amp;s=' + sign(SECRET, 'item:rec000000000002', 'high')));
+  const m2 = buildSummary({ slot: 'evening', user: mai, items: [{ ...items[1], priority: 'high' }], t, times, linkBase: 'http://127.0.0.1:1880', secret: SECRET });
+  assert.match(m2.html, />✓ High</);
 });
 
 test('stop link: turns one item\'s alerts off, undo turns them on; a changed link is refused', async () => {
@@ -214,4 +229,17 @@ test('summary: an auction that ended with 0 bids says "Not sold", and seller sta
   assert.match(m.html, /Final ¥9,000/);
   assert.match(m.html, /2 ended overnight \(1 not sold\)/);
   assert.match(m.html, />Sanrio drawer</);
+});
+
+test('item priority buttons (v0.7.21): signed, save the priority, turn alerts on, page closes itself', async () => {
+  const updates = [];
+  const pb = { update: async (c, id, d) => (updates.push({ c, id, d }), { id, title_en: 'Busy item' }) };
+  const s = createSummary({ pb, mailer: { send: async () => {} }, logger: { info() {}, warn() {}, error() {} }, secret: SECRET, now: () => new Date() });
+  const html = await s.setItemAlerts({ i: 'rec000000000002', a: 'high', s: sign(SECRET, 'item:rec000000000002', 'high') });
+  assert.match(html, /High<\/span> priority/);
+  assert.match(html, /Busy item/);
+  assert.match(html, /window\.close\(\)/);
+  assert.deepEqual(updates[0].d, { priority: 'high', alert_1h: true, alert_5m: true, alert_jump: true });
+  assert.match(await s.setItemAlerts({ i: 'rec000000000002', a: 'high', s: sign(SECRET, 'item:rec000000000002', 'normal') }), /doesn't work/);
+  assert.equal(updates.length, 1);
 });

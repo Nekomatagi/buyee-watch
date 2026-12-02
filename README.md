@@ -1,4 +1,4 @@
-# Watch server (v0.7.20)
+# Watch server (v0.7.21)
 
 Collects price history for the app's **Watch** tab and sends Gmail alerts.
 Private: keep this folder in the private repo only.
@@ -112,15 +112,16 @@ Change the limits in `.env`: `LOG_KEEP_DAYS`, `LOG_MAX_MB`.
 - **Downtime email:** after more than 10 minutes offline (sleep, power cut, restart, crash) you get one email with the times.
 - **BIOS (by hand):** `Settings > Platform Power > AC BACK = Always On` and `Tweaker > Advanced CPU Settings > SVM Mode = Enabled`.
 
-## Alerts and summary emails (v0.7.9)
+## Priorities and summary emails (v0.7.21)
 
-| Level | Emails |
+| Priority | Emails |
 |---|---|
-| **Low** (everyone starts here) | 5 minutes before the end |
-| **Normal** | 1 hour left, 5 minutes left, extended |
-| **All** | Normal + big price jumps |
+| **Normal** (everyone starts here) | 5 minutes before the end, and a big price jump (at most one a day per item) |
+| **High** | 1 hour, 15 and 5 minutes before the end, extended, final price, every big price jump |
 
-Every customer also gets a **summary** at **08:00** and **16:20** Thai time: what ends next, what ended, and buttons to change their level. Change the times with `SUMMARY_TIMES=08:00,16:20` in `.env`. See a customer's summary without sending it: open their card in the monitor → "Summary email: morning · evening".
+Each customer has a default priority (the box in their summary), and each item can have its own: the two small blue buttons (light = Normal, dark = High) next to every item in the summaries, the alert emails and the monitor. The buttons in emails work on this PC (they open 127.0.0.1).
+
+Every customer also gets a **summary** at **08:00** and **16:20** Thai time: what ends next and what ended. Change the times with `SUMMARY_TIMES=08:00,16:20` in `.env`. See a customer's summary without sending it: open their card in the monitor → "Summary email: morning · evening", or send it now with "Send test".
 
 ## Customer monitor (v0.7.7)
 

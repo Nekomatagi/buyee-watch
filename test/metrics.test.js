@@ -52,10 +52,10 @@ test('metrics: nothing known yet = no block; old rows without an end time are fi
 
 test('final price email: the design\'s ended screen, in numbers', () => {
   const e = mail.buildEmail('ended', { ...item, status: 'running', price: 14614, final_price: 14614, bids: 35, end_time: iso(bkk('2026-12-01T20:20:00')) }, { rate: 0.2124, history, now: bkk('2026-12-01T20:21:00') });
-  assert.equal(e.subject, 'Ended · ¥14,614 · Nintendo New 3DS LL, Metallic Black (system…');
+  assert.equal(e.subject, '🏁 Ended — ¥14,614 · Nintendo New 3DS LL, Metallic Black (system…');
   assert.equal(e.preheader, '฿3,104 final · +370% since you added it · extended 3×');
   assert.match(e.html, /Final price/);
-  assert.match(e.html, /35 bids · extended 3× · ended 20:20 Thai time/);
+  assert.match(e.html, /35 bids · extended 3× · ended 20:20&nbsp;<span title="Thai time"/);
   assert.match(e.html, /\(planned 20:05\)/);
   assert.match(e.html, /฿661 → ฿3,104/);
   assert.match(e.html, /Half of the whole rise came in the last 20 minutes, during the 3 extensions\./);
@@ -64,8 +64,8 @@ test('final price email: the design\'s ended screen, in numbers', () => {
 });
 
 test('5 min email: since-added block and the preview line', () => {
-  const e = mail.buildEmail('5m', { ...item, status: 'running', price: 8751, bids: 27, end_time: iso(bkk('2026-12-01T20:05:00')), image_urls: ['https://img/1.jpg', 'https://img/2.jpg', 'https://img/3.jpg', 'https://img/4.jpg', 'https://img/5.jpg', 'https://img/6.jpg'] }, { rate: 0.2124, history: history.slice(0, 3), now: bkk('2026-12-01T20:01:00'), level: 'low', stopUrl: 'http://x/stop' });
-  assert.equal(e.subject, '5 min · ¥8,751 · Nintendo New 3DS LL, Metallic Black (system…');
+  const e = mail.buildEmail('5m', { ...item, status: 'running', price: 8751, bids: 27, end_time: iso(bkk('2026-12-01T20:05:00')), image_urls: ['https://img/1.jpg', 'https://img/2.jpg', 'https://img/3.jpg', 'https://img/4.jpg', 'https://img/5.jpg', 'https://img/6.jpg'] }, { rate: 0.2124, history: history.slice(0, 3), now: bkk('2026-12-01T20:01:00'), level: 'normal', stopUrl: 'http://x/stop', priorityUrl: (p) => 'http://x/prio/' + p });
+  assert.equal(e.subject, '⏰ 5 min left — ¥8,751 · Nintendo New 3DS LL, Metallic Black (system…');
   assert.equal(e.preheader, '฿1,859 now · ends 20:05 · +181% since you added it');
   assert.match(e.html, /Since you added it · Tue 1 Dec, 16:38/);
   assert.match(e.html, /Last hour<\/div><div[^>]*>No change/);
@@ -73,5 +73,8 @@ test('5 min email: since-added block and the preview line', () => {
   assert.match(e.html, /<img src="https:\/\/img\/1\.jpg" width="600"/); // the big photo first
   assert.match(e.html, />\+2<\/a>/); // 6 photos: big one, 3 small, "+2"
   assert.match(e.html, /late bids add 5 minutes/);
-  assert.match(e.html, /Your alerts: Low/);
+  assert.match(e.html, /Priority Normal: 5 minutes before the end/);
+  assert.match(e.html, /href="http:\/\/x\/prio\/normal"[^>]*background:#48cae4[^>]*>✓ Normal</, 'Normal is ticked, light blue');
+  assert.match(e.html, /href="http:\/\/x\/prio\/high"[^>]*background:#ffffff[^>]*>High</);
+  assert.match(e.html, /● <\/span>|●<\/span>&nbsp; Buyee Watch · Tue 1 Dec · 20:01/, 'the same header as the summaries');
 });
