@@ -8,6 +8,7 @@
 - **Emoji first** in every time email: "⏰ 5 min left — No bids · ¥39,000 · …", "⏰ 1 hour left", "⏰ 15 min left", "⏳ Extended", "🏁 Ended", "📈 Price jump", and "☀️ / 🌃" for the summaries.
 - **One header everywhere** (the summary style the CEO liked): "● Buyee Watch · Wed 2 Dec · 18:46 🇹🇭 | 20:46 🇯🇵". The flags are drawn in the email itself (Windows shows no flag emoji). The alert's end time shows both times the same way.
 - "**" around titles is removed, like the stars.
+- The "No bids yet · you could win it at …" line in alert emails is now plain orange text, centred and italic (no orange pill).
 - Database: `priority` on users and items, `jump_email_at` on items (migration 1796400000).
 
 ## 0.7.20 (2 Dec 2026): Greeting with a picture
