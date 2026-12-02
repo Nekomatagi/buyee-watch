@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Buyee Watch",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "When you add an item to your Buyee watch list, it also goes to your Buyee Watch server for price history and email alerts.",
   "icons": {
     "16": "icons/icon-16.png",

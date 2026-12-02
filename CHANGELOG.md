@@ -5,6 +5,7 @@
 - **Emails tab** in each customer's sheet on the monitor: everything we sent them in the last 7 days. Click one to see it exactly as they got it. The server keeps a copy of every email it sends, on this PC only (`logs\sent`), for 30 days. Starts with this version.
 - The inbox preview line no longer runs on into "● Buyee Watch · …" text.
 - Monitor titles without seller stars.
+- **Extension 0.1.5:** the icon's handle is now orange (was green), so the extension, the emails and the app colours match. Reload the extension on each account (chrome://extensions → reload).
 
 ## 0.7.21 (2 Dec 2026): Two priorities, Normal and High, on every item
 - **Only two priorities now** (CEO, 2 Dec). **Normal**: 5 minutes before the end, and a big price jump (at most one a day per item). **High**: 1 hour, 15 and 5 minutes before the end, when extended, the final price, and every big price jump. Old levels move over: Low → Normal, Normal and All → High. Everyone starts on Normal.
