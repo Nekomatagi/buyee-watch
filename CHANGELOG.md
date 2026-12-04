@@ -1,5 +1,10 @@
 # Changelog (watch server)
 
+## 0.7.37 (4 Dec 2026): Console on the iPhone
+- **console-access.cmd**: puts the console on the CEO's private Tailscale address, port 8443 (`https://<pc>.<tailnet>.ts.net:8443/monitor`). Only devices signed in to the CEO's Tailscale can open it; only /monitor and /summary are served (no Node-RED editor, no PocketBase). The public Funnel (port 443) still serves only /alerts. The script checks that 8443 is not public.
+- **iPhone layout**: the page no longer scrolls sideways (the Shared auctions / Ending next lists pushed it to 558 px); catalog tiles 2 per row; ended-auction prices and the customer sheet's buttons move under the name; full-screen customer sheet; smaller Server health part buttons and graph.
+- **Add to Home Screen**: our orange-handle icon and the name "Buyee Watch".
+
 ## 0.7.36 (4 Dec 2026): Dismiss button; search unsold items again
 - **Dismiss** next to Undo on every page opened from an email button (CEO, 3 Dec 01:11). On a PC it closes the tab; on an iPhone it switches back to the Gmail app. Pages that close by themselves have it too.
 - **Unsold library:** every ended auction now has search words (brand + model, like "YAMAHA GB-100"). On "Not sold · no bids" items the console shows them in a small chip with the Buyee Search Builder icon; click it to search Buyee again for that product. Older archive lines get their search words when the console reads them. Use the "Not sold" filter to see the whole library.
