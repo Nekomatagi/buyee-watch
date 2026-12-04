@@ -1,5 +1,8 @@
 # Changelog (watch server)
 
+## 0.7.38 (4 Dec 2026): console-access.cmd safety check fixed
+- The 0.7.37 check read all of Tailscale's status text, saw "Funnel on" for the public email pages (:443) and wrongly said :8443 was public, then offered to delete the console. Now it reads only :8443's own Funnel switch, says "Checked: port 8443 is private", and never deletes anything by itself.
+
 ## 0.7.37 (4 Dec 2026): Console on the iPhone
 - **console-access.cmd**: puts the console on the CEO's private Tailscale address, port 8443 (`https://<pc>.<tailnet>.ts.net:8443/monitor`). Only devices signed in to the CEO's Tailscale can open it; only /monitor and /summary are served (no Node-RED editor, no PocketBase). The public Funnel (port 443) still serves only /alerts. The script checks that 8443 is not public.
 - **iPhone layout**: the page no longer scrolls sideways (the Shared auctions / Ending next lists pushed it to 558 px); catalog tiles 2 per row; ended-auction prices and the customer sheet's buttons move under the name; full-screen customer sheet; smaller Server health part buttons and graph.

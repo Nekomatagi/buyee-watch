@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.37)
+# Buyee Watch server (v0.7.38)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.38 4 Dec: console-access safety check reads serve status --json AllowFunnel for :8443 only; never runs "funnel off" (it deletes serve handlers).
 - v0.7.37 4 Dec: console-access.cmd (tailscale serve, private, :8443, /monitor + /summary only); iPhone layout fixes; apple-touch-icon. Long-term multi-user access = Cloudflare Access + Google login (0.8.x, needs a domain); roles: CEO main email super user, Deaca user, Krengkrai + Nicotine brand managers (design later).
 - v0.7.36 4 Dec: Dismiss on confirm pages (googlegmail:// on iOS); mail.searchKeyword (brand+model) stored as archive.keyword; search-again chip with app icon on unsold items. 0.7.35 tested by CEO (Tailscale Funnel, PUBLIC_URL set) and merged to main.
 - v0.7.35 3 Dec: public-links.cmd (windows/public-links.ps1): Tailscale Funnel exposes only /alerts → 127.0.0.1:1880/alerts; CEO sets PUBLIC_URL in .env.

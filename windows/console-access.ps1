@@ -19,11 +19,15 @@ if ($LASTEXITCODE -ne 0) { Say "Could not start. Send Claude a photo of this win
 & $exe serve --bg --https=8443 --set-path=/summary http://127.0.0.1:1880/summary
 if ($LASTEXITCODE -ne 0) { Say "Could not start the summary part. Send Claude a photo of this window." Red; exit 1 }
 
-# Safety check: port 8443 must not be public.
-$funnel = (& $exe funnel status 2>$null) -join "`n"
-if ($funnel -match ':8443' -and $funnel -match 'Funnel on') {
-  Say "WARNING: port 8443 is public. Turning that off now." Yellow
-  & $exe funnel --https=8443 off
+# Safety check: port 8443 must not be public. Read the exact Funnel switch for this PC's :8443 only
+# (v0.7.38: the 0.7.37 check read all the text, saw the public :443 email pages and warned by mistake).
+$cfg = & $exe serve status --json 2>$null | ConvertFrom-Json
+$public = $false
+if ($cfg -and $cfg.AllowFunnel) { foreach ($p in $cfg.AllowFunnel.PSObject.Properties) { if ($p.Name -like '*:8443' -and $p.Value) { $public = $true } } }
+if ($public) {
+  Say "WARNING: port 8443 looks public. Nothing was changed. Send Claude a photo of this window." Yellow
+} else {
+  Say "Checked: port 8443 is private (your devices only)." DarkGray
 }
 
 $url = "https://${name}:8443/monitor"
