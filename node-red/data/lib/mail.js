@@ -104,7 +104,28 @@ function productName(t) {
     }
     break;
   }
-  return s || cleanTitle(t);
+  // Too little left (e.g. a title that is one big [tag]): keep the cleaned title (v0.7.36).
+  return (s.replace(/[^\p{L}\p{N}]/gu, '').length >= 3 ? s : '') || cleanTitle(t).replace(/^[\s\[\]【】()]+/, '');
+}
+
+// Search words to find the same product again: brand + model ("YAMAHA GB-100"), else the first
+// 3 words of the product name (v0.7.36, CEO: a library of unsold items to search again).
+function searchKeyword(t) {
+  const NOISE = /^(used|new|junk|shipping|information|immediate|sale|starting|tested|working|rare|vintage|retro|showa|set|bulk|lot)$/i;
+  const tok = productName(t).split(/[\s/|]+/).map((w) => w.replace(/^[\[\]【】()"'!*#:;,.]+|[\[\]【】()"'!*#:;,.]+$/g, '')).filter((w) => /[\p{L}\p{N}]/u.test(w));
+  const isBrand = (w, nx) => BRANDS.includes(w.toLowerCase()) || BRANDS.includes((w + ' ' + (nx || '')).toLowerCase()) || /^[A-Z][A-Z&-]{2,}$/.test(w);
+  const isModel = (w, k) => /\d/.test(w) && !/^\d+-?[a-z]+$/i.test(w) && (/[A-Za-z]/.test(w) || k > 1); // "GB-100", "Q10"; not "61-Key"
+  for (let i = 0; i < Math.min(tok.length, 8); i++) {
+    if (NOISE.test(tok[i]) || !isBrand(tok[i], tok[i + 1])) continue;
+    for (let j = i + 1; j <= i + 3 && j < tok.length; j++) {
+      if (/^(with|and|for|of|the|in|from)$/i.test(tok[j])) break; // "CMX II with YMC2": stop at "with"
+      if (isModel(tok[j], j - i)) return tok.slice(i, j + 1).filter((w, k, all) => k === 0 || w.toLowerCase() !== all[0].toLowerCase()).join(' ');
+    }
+  }
+  // No model number: the first brand and the 2 words after it, else the first 3 real words.
+  const i = tok.findIndex((w, k) => !NOISE.test(w) && BRANDS.includes(w.toLowerCase()));
+  const from = i >= 0 ? i : Math.max(0, tok.findIndex((w) => !NOISE.test(w)));
+  return tok.slice(from, from + 3).join(' ');
 }
 function shortTitle(t, max = 48) {
   const s = productName(t);
@@ -338,4 +359,4 @@ function createMailer({ clientId, clientSecret, refreshToken, address, fetchImpl
   return { send };
 }
 
-module.exports = { buildEmail, buildRaw, createMailer, fmtTime, cleanTitle, productName };
+module.exports = { searchKeyword, buildEmail, buildRaw, createMailer, fmtTime, cleanTitle, productName };

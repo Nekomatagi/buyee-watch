@@ -13,7 +13,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { productName } = require('./mail');
+const { productName, searchKeyword } = require('./mail');
 const { cleanSummary, CJK, KANA } = require('./ai');
 
 // Old summaries can carry 'Line 1:' labels or be in the wrong language: tidy them for the archive.
@@ -113,6 +113,7 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
       auction_id: auction,
       product: productName(item.title_en || item.title_ja || ''),
       category: guessCategory(item.title_en || item.title_ja || ''),
+      keyword: searchKeyword(item.title_en || item.title_ja || ''), // brand + model, to search it again (v0.7.36)
       title_en: item.title_en || '',
       title_ja: item.title_ja || '',
       summary_en: sum.en,
@@ -189,6 +190,9 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
             } catch {}
             r.ended_at = new Date(Math.min(at, d.getTime())).toISOString();
           }
+          // Older lines: add the search words, and fix a product name that came out as junk (e.g. "]").
+          if (!r.keyword) r.keyword = searchKeyword(r.title_en || r.product || r.title_ja || '');
+          if (String(r.product || '').replace(/[^\p{L}\p{N}]/gu, '').length < 3) r.product = productName(r.title_en || r.title_ja || '') || r.title_en || r.title_ja || '';
           out.push(r);
         } catch {}
       }

@@ -264,6 +264,13 @@ function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secr
 // The small page that opens when a button in an email is clicked. It says what the server saved.
 // With close = true it closes itself after a moment (CEO, 2 Dec, v0.7.21); if the browser does not
 // allow that, it says the tab can be closed.
+// "Dismiss" on every page opened from an email (v0.7.36, CEO 3 Dec 01:11): on a PC it closes the tab;
+// on an iPhone it switches back to the Gmail app (googlegmail://), since a page can't close itself there.
+const DISMISS = '<button type="button" class="btn ghost" data-dismiss onclick="bwDismiss()">Dismiss</button>';
+const DISMISS_JS = '<script>function bwDismiss(){var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);' +
+  'if(ios){location.href="googlegmail://";}else{window.close();}' +
+  'setTimeout(function(){var b=document.getElementById("bye")||document.createElement("p");b.id="bye";b.className="m";b.textContent=ios?"Open Gmail again to go back.":"You can close this tab now.";document.querySelector("main").appendChild(b);},500);}</script>';
+
 function page(body, { close = false } = {}) {
   const auto = close
     ? '<p class="m" id="bye">This tab closes by itself.</p><script>setTimeout(function(){window.close();setTimeout(function(){var b=document.getElementById("bye");if(b)b.textContent="Saved. You can close this tab.";},400);},2500);</script>'
@@ -271,9 +278,9 @@ function page(body, { close = false } = {}) {
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Buyee Watch</title>' + FAVICON +
     '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f5f7;color:#1d1d1f;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}' +
     'main{background:#fff;border-radius:24px;padding:40px 36px;max-width:420px;margin:24px;text-align:center}.big{font-size:44px;color:' + ORANGE + ';line-height:1}' +
-    'h1{font-size:28px;margin:12px 0 8px;letter-spacing:-.02em}.btn{display:inline-block;margin-top:8px;padding:10px 22px;border-radius:999px;border:1.5px solid ' + ORANGE + ';color:' + ORANGE + ';font-weight:600;text-decoration:none}.m{color:#86868b;font-size:13px}.brand{font-size:13px;color:#86868b;font-weight:600;margin-bottom:18px}.brand b{color:' + ORANGE + '}' +
+    'h1{font-size:28px;margin:12px 0 8px;letter-spacing:-.02em}.btn{display:inline-block;margin-top:8px;padding:10px 22px;border-radius:999px;border:1.5px solid ' + ORANGE + ';background:#fff;color:' + ORANGE + ';font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer}.btn.ghost{border-color:#d2d2d7;color:#1d1d1f}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.m{color:#86868b;font-size:13px}.brand{font-size:13px;color:#86868b;font-weight:600;margin-bottom:18px}.brand b{color:' + ORANGE + '}' +
     '.tag{display:inline-block;padding:2px 10px;border-radius:5px;font-weight:600;font-size:15px}</style></head>' +
-    '<body><main><div class="brand"><b>●</b> Buyee Watch</div>' + body + auto + '</main></body></html>';
+    '<body><main><div class="brand"><b>●</b> Buyee Watch</div>' + body + (body.includes('data-dismiss') ? '' : '<p class="row">' + DISMISS + '</p>') + auto + '</main>' + DISMISS_JS + '</body></html>';
 }
 const BAD = '<div class="big" style="color:#86868b">?</div><h1>This link doesn\'t work</h1><p>Open your newest Buyee Watch email and try again.</p>';
 const tag = (p) => '<span class="tag" style="background:' + (p === 'high' ? look.OCEAN.dark + ';color:#fff' : look.OCEAN.light + ';color:' + look.OCEAN.lightInk) + '">' + esc(LEVELS[p].name) + '</span>';
@@ -288,8 +295,8 @@ function itemPage(a, title, undo) {
     return page('<div class="big">✓</div><h1>' + tag(a) + ' priority</h1><p>' + esc(title) + '</p><p class="m">The server saved it. Your next summary shows it next to this item.</p>', { close: true });
   }
   return a === 'on'
-    ? page('<div class="big">✓</div><h1>Alerts are back on</h1><p>' + esc(title) + '</p><p class="m">Emails follow this item\'s priority.</p><p><a class="btn" href="' + esc(undo) + '">Stop them again</a></p>')
-    : page('<div class="big">✓</div><h1>No more alerts for this item</h1><p>' + esc(title) + '</p><p class="m">It stays on your Buyee watch list. Summaries won\'t list it either.</p><p><a class="btn" href="' + esc(undo) + '">Undo</a></p>');
+    ? page('<div class="big">✓</div><h1>Alerts are back on</h1><p>' + esc(title) + '</p><p class="m">Emails follow this item\'s priority.</p><p class="row"><a class="btn" href="' + esc(undo) + '">Stop them again</a>' + DISMISS + '</p>')
+    : page('<div class="big">✓</div><h1>No more alerts for this item</h1><p>' + esc(title) + '</p><p class="m">It stays on your Buyee watch list. Summaries won\'t list it either.</p><p class="row"><a class="btn" href="' + esc(undo) + '">Undo</a>' + DISMISS + '</p>');
 }
 
 function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Date(), stateFile, times: timesText, linkBase = 'http://127.0.0.1:1880', secret, defaultLevel = 'normal' }) {
@@ -446,4 +453,4 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
   return { tick, preview, sendTest, setLevel, setItemAlerts, times };
 }
 
-module.exports = { FAVICON, createSummary, buildSummary, parseTimes, windowFor, sign, itemLink, priorityLink, thaiDay, at };
+module.exports = { FAVICON, createSummary, buildSummary, parseTimes, windowFor, sign, itemLink, priorityLink, thaiDay, at, itemPage };

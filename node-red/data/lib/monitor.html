@@ -137,6 +137,10 @@
   #lb img { max-width: 100%; max-height: calc(100vh - 96px); object-fit: contain; border-radius: 12px; background: #fff; }
   #lb p { margin: 0; color: #fff; font-size: 14px; text-align: center; max-width: 70ch; }
   .ph.sm { width: 44px; height: 44px; border-radius: 10px; }
+  .again { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 6px 0 2px; padding: 3px 10px 3px 3px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 12px; font-weight: 600; text-decoration: none; }
+  .again img { width: 20px; height: 20px; border-radius: 6px; flex: none; }
+  .again span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .again:hover { border-color: var(--accent); }
   .ki { width: 12px; height: 12px; fill: currentColor; vertical-align: -1px; margin-right: 6px; }
   .sum { font-size: 12px; line-height: 1.45; color: var(--muted); margin-top: 3px; }
   .ns { color: var(--red); font-weight: 600; white-space: nowrap; }
@@ -504,6 +508,9 @@ const KIND_ICON = {
   bulk: '<svg class="ki" viewBox="0 0 14 14" aria-label="Bulk lots"><rect x="1" y="1" width="3.5" height="3.5" rx="1"/><rect x="5.25" y="1" width="3.5" height="3.5" rx="1"/><rect x="9.5" y="1" width="3.5" height="3.5" rx="1"/><rect x="1" y="5.25" width="3.5" height="3.5" rx="1"/><rect x="5.25" y="5.25" width="3.5" height="3.5" rx="1"/><rect x="9.5" y="5.25" width="3.5" height="3.5" rx="1"/><rect x="1" y="9.5" width="3.5" height="3.5" rx="1"/><rect x="5.25" y="9.5" width="3.5" height="3.5" rx="1"/></svg>',
   single: '<svg class="ki" viewBox="0 0 14 14" aria-label="Single items"><rect x="2.5" y="2.5" width="9" height="9" rx="2.4"/></svg>',
 };
+// Not sold · no bids → search words + the Buyee Search Builder icon to search it again on Buyee (v0.7.36).
+const APP_ICON = 'data:image/png;base64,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';
+const again = (a) => a.sold || !a.keyword ? '' : '<a class="again" href="https://buyee.jp/item/search/query/' + encodeURIComponent(a.keyword) + '" target="_blank" rel="noopener" title="Search Buyee again for these words"><img alt="" src="' + APP_ICON + '"><span>' + esc(a.keyword) + '</span></a>';
 const median = (a) => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; };
 // ---- Storage budget (v0.7.27) ----
 const size = (b) => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
@@ -571,6 +578,7 @@ function renderArc() {
     $('arc').innerHTML = list.slice(0, arc.show).map((a) => '<div class="tile">' + photo(a) + '<div class="body">'
       + title(buyee(a.auction_id), a.product || a.title_en || a.title_ja)
       + '<div class="m one">' + esc(a.category || 'Other') + ' · ' + endedAt(a.ended_at) + '</div>'
+      + again(a)
       + '<div class="foot">' + (a.sold ? '<span class="price">' + yen(a.final_yen) + '</span><span class="m">' + plural(a.bids, 'bid') + '</span>' : '<span class="ns">Not sold · no bids</span>') + '</div>'
       + '</div></div>').join('');
     return more('arcMore', arc.show, list.length, 'arc', 24);
@@ -582,7 +590,7 @@ function renderArc() {
     const price = a.sold ? '<div class="price">' + yen(a.final_yen) + '</div><div class="m">' + plural(a.bids, 'bid') + (a.start_yen ? ' · from ' + (yen(a.start_yen).replace(/[^\d]/g, '') === '0' ? '¥' + a.start_yen : yen(a.start_yen)) : '') + '</div>'
       : '<div class="ns">Not sold · no bids</div><div class="m">asked ' + yen(a.final_yen) + '</div>';
     return '<div class="row">' + ph + '<div class="main">' + title(buyee(a.auction_id), a.product || a.title_en || a.title_ja)
-      + sum + '<div class="m one">' + esc(a.category || 'Other') + ' · ended ' + endedAt(a.ended_at) + (a.price_source === 'last seen' ? ' · last price seen' : '') + '</div></div>'
+      + sum + again(a) + '<div class="m one">' + esc(a.category || 'Other') + ' · ended ' + endedAt(a.ended_at) + (a.price_source === 'last seen' ? ' · last price seen' : '') + '</div></div>'
       + '<div class="r">' + price + '</div></div>';
   }).join('') : '<div class="empty">' + (all.length ? 'Nothing in this filter.' : 'No ended auctions saved yet. They appear here when auctions end.') + '</div>';
   more('arcMore', arc.show, list.length, 'arc', 24);

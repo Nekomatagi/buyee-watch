@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.35)
+# Buyee Watch server (v0.7.36)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.36 4 Dec: Dismiss on confirm pages (googlegmail:// on iOS); mail.searchKeyword (brand+model) stored as archive.keyword; search-again chip with app icon on unsold items. 0.7.35 tested by CEO (Tailscale Funnel, PUBLIC_URL set) and merged to main.
 - v0.7.35 3 Dec: public-links.cmd (windows/public-links.ps1): Tailscale Funnel exposes only /alerts → 127.0.0.1:1880/alerts; CEO sets PUBLIC_URL in .env.
 - v0.7.34 3 Dec: tab title "Buyee Watch · Console" + orange-handle favicon (summary.FAVICON, data URI) on all server pages.
 - v0.7.33 3 Dec: bulk/single/all cycle on the selected ended-auction chip (BULK_RE in monitor.html).
