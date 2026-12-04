@@ -1,5 +1,10 @@
 # Changelog (watch server)
 
+## 0.7.42 (4 Dec 2026): Sprint 2A part 2 · read by priority, polite in the evening rush
+- **Read Yahoo by priority** (story 4). High reads as before. Normal: every 15–30 min from 1 to 48 h left, 5 min in the last hour, 1 min in the last 5 min. Low: every 1–2 h from 1 to 48 h left (2–4 h further out), 15 min in the last hour, 2 min in the last 5 min. Every priority keeps the reads at the 1 h / 15 min / 5 min marks and the final read after the end, so every final price is still caught. With most items on Low, daily reads should fall from about 32,000 to well under 10,000.
+- **Polite in Yahoo's evening rush** (story 5). 20 HTTP 500 answers within 5 minutes now count as "Yahoo is busy": the reader slows down (as for a CAPTCHA), then speeds up again after a calm half hour.
+- **Final prices kept exact**: after a 500 just after the end, the auction is tried up to 4 more times within 10 minutes before the last seen price is saved.
+
 ## 0.7.41 (4 Dec 2026): Live numbers in the console
 - **Numbers update at once after a click** in the console (priority buttons): the customer's card moves its Low / Normal / High count straight away, then reads the real numbers. Changes made elsewhere (an email button on a phone) show within about 10 seconds, and at once when you come back to the tab. The open customer sheet refreshes too.
 - **Fix:** the customer sheet's "Emails · 7 d" tab was always empty (the list was loaded but not kept).

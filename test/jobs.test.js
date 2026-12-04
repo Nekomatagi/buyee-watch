@@ -387,7 +387,7 @@ test('Yahoo closed the page (HTTP 500) after the end: item ends with the last pr
   const kept = [];
   const archive = { record: async (item, o) => kept.push({ id: item.auction_id, price: item.final_price, source: o.source }) };
   const e500 = Object.assign(new Error('Yahoo returned HTTP 500 for x1'), { status: 500 });
-  const { jobs, db, reads, logs, advance } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 9100, bids: 83, end_time: '2026-12-02T09:59:00Z', next_check_at: '' }], { pages: { x1: e500 }, archive });
+  const { jobs, db, reads, logs, advance } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 9100, bids: 83, end_time: '2026-12-02T09:45:00Z', next_check_at: '' }], { pages: { x1: e500 }, archive }); // ended 15 min ago: no more tries
   await jobs.tick();
   assert.equal(db.items[0].status, 'ended');
   assert.equal(db.items[0].final_price, 9100);
@@ -424,4 +424,27 @@ test('Japanese 2 lines: made for a new item; old items catch up only far from th
   await jobs.tick();
   assert.equal(db.items[0].summary_ja, '1行\n2行');
   assert.ok(!db.items[1].summary_ja, 'last 30 min: no extra AI call');
+});
+
+test('final price (v0.7.42): after a 500 just after the end, it tries again before saving "last seen"', async () => {
+  let fail = true;
+  const e500 = () => Object.assign(new Error('Yahoo returned HTTP 500 for x1'), { status: 500 });
+  const { jobs, db, advance } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 9100, bids: 83, end_time: '2026-12-02T09:59:00Z', next_check_at: '' }], {
+    pages: () => (fail ? e500() : { price: 9800, bids: 85, status: 'ended', endTime: '2026-12-02T09:59:00Z' }),
+  });
+  await jobs.tick();
+  assert.equal(db.items[0].status, 'running', 'not closed yet: try again');
+  fail = false;
+  advance(2 * M);
+  await jobs.tick();
+  assert.equal(db.items[0].status, 'ended');
+  assert.equal(db.items[0].final_price, 9800, 'the real final price, not the last one seen');
+});
+
+test('evening rush (v0.7.42): 20 HTTP 500s in 5 minutes slow the reader down', async () => {
+  const e500 = () => Object.assign(new Error('Yahoo returned HTTP 500'), { status: 500 });
+  const rows = Array.from({ length: 22 }, (_, k) => ({ id: 'r' + k, auction_id: 'x' + k, status: 'running', price: 1000, bids: 1, end_time: '2026-12-02T20:00:00Z', next_check_at: '' }));
+  const { jobs, logs } = setup(rows, { pages: () => e500() });
+  await jobs.tick();
+  assert.ok(logs.some((l) => l.ev === 'yahoo.slow_down' && /busy/.test(String(l.why))), 'slowed down');
 });

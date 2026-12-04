@@ -36,6 +36,9 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
   let lastCrashLog = 0;
   let busy = false;
   const moveAt = new Map(); // item id -> last "new bid" email (High), kept in memory
+  const finalTries = new Map(); // item id -> tries to read the final price after Yahoo said 500
+  const fiveHundreds = []; // times of recent HTTP 5xx answers (evening-rush detector)
+  let rushSlowAt = 0;
   const jaTries = new Map();
   let jaLastAt = 0;
 
@@ -131,6 +134,14 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
   async function closeUnreadable(item, e) {
     const end = item.end_time ? new Date(item.end_time).getTime() : 0;
     if (e.slowDown || item.status !== 'running' || !end || nowMs() < end) return false;
+    // A few more tries first (v0.7.42): in the evening rush Yahoo's 500s pass, and a real final price
+    // beats "last seen". Up to 4 tries within 10 minutes of the end, then close with the last price.
+    const n = finalTries.get(item.id) || 0;
+    if (n < 4 && nowMs() - end < 10 * 60e3) {
+      finalTries.set(item.id, n + 1);
+      return false;
+    }
+    finalTries.delete(item.id);
     const rec = { status: 'ended', final_price: item.price || 0, next_check_at: '', check_every: 0, error: '', last_checked: now().toISOString() };
     await pb.update('items', item.id, rec);
     Object.assign(item, rec);
@@ -138,6 +149,18 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
     logger.info('item.ended', { auction: item.auction_id, final_price: rec.final_price, bids: item.bids, reason: 'Yahoo closed the page (HTTP ' + (e.status || '?') + ')' });
     await keep(item, 'last seen');
     return true;
+  }
+
+  // Yahoo's evening rush (v0.7.42): many HTTP 500s in a few minutes means Yahoo is overloaded.
+  // Be a good guest: treat it like "please slow down" (at most once every 10 minutes).
+  async function rushCheck(e) {
+    const t = nowMs();
+    fiveHundreds.push(t);
+    while (fiveHundreds.length && t - fiveHundreds[0] > 5 * 60e3) fiveHundreds.shift();
+    if (fiveHundreds.length >= 20 && t - rushSlowAt > 10 * 60e3) {
+      rushSlowAt = t;
+      await onSlowDown(Object.assign(new Error('Yahoo is busy: ' + fiveHundreds.length + ' HTTP ' + e.status + ' answers in 5 minutes'), { slowDown: true }));
+    }
   }
 
   // ---- Slowing down when Yahoo asks (never stopping) ----
@@ -270,7 +293,9 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
     }
 
     const last = due.get(item.id);
-    const next = schedule.nextCheck({ endTime: rec.end_time, now: t, changed, lastEvery: (last && last.every) || item.check_every || 0, ended: rec.status === 'ended', rules });
+    // Read by priority (v0.7.42): High as before, Normal and Low less often.
+    const readLevel = alerts.levelOf(merged.expand && merged.expand.owner, config.defaultLevel, merged);
+    const next = schedule.nextCheck({ endTime: rec.end_time, now: t, changed, lastEvery: (last && last.every) || item.check_every || 0, ended: rec.status === 'ended', rules, level: readLevel });
     rec.next_check_at = next ? next.at.toISOString() : '';
     rec.check_every = next ? next.every : 0;
     due.set(item.id, { at: next ? next.at.getTime() : Infinity, every: next ? next.every : 0 });
@@ -350,6 +375,7 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
           if (await closeUnreadable(item, e).catch(() => false)) continue;
           problem(item, e);
           if (e.slowDown) await onSlowDown(e);
+          else if (e.status >= 500) await rushCheck(e);
           if (item.status === 'new') {
             const rec = { status: 'error', error: e.message.slice(0, 300), next_check_at: '' };
             await pb.update('items', item.id, rec).catch(() => {});

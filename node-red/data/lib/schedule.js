@@ -17,6 +17,21 @@ const DEFAULT_RULES = {
   slowDown: { gaps: [15, 30, 60, 120], calmMinutes: 30 },
 };
 
+// Reading by priority (v0.7.42, Sprint 2A story 4): High reads as above; Normal and Low read less,
+// because they get fewer emails. Every priority keeps the reads at the 1 h / 15 min / 5 min marks and
+// the final read after the end, so every final price is still caught (the price archive).
+const LEVEL_RULES = {
+  high: {},
+  normal: { from1hTo48h: { every: 900, upTo: 1800 }, lastHour: { every: 300 }, last5Min: { every: 60 } },
+  low: { moreThan48h: { every: 7200, upTo: 14400 }, from1hTo48h: { every: 3600, upTo: 7200 }, lastHour: { every: 900 }, last5Min: { every: 120 } },
+};
+function rulesForLevel(rules, level) {
+  const o = LEVEL_RULES[level] || {};
+  const r = { ...rules };
+  for (const k of Object.keys(o)) r[k] = { ...(rules[k] || {}), ...o[k] };
+  return r;
+}
+
 const H = 3600 * 1000;
 const M = 60 * 1000;
 
@@ -39,8 +54,9 @@ function gapFor(rule, lastEvery, changed) {
 }
 
 // Returns { at: Date, every: seconds }, or null when the auction needs no more reads.
-function nextCheck({ endTime, now, changed = true, lastEvery = 0, ended = false, rules = DEFAULT_RULES }) {
+function nextCheck({ endTime, now, changed = true, lastEvery = 0, ended = false, rules: baseRules = DEFAULT_RULES, level = 'high' }) {
   if (ended) return null;
+  const rules = rulesForLevel(baseRules, level);
   const end = new Date(endTime).getTime();
   const t = now.getTime();
   if (!Number.isFinite(end)) return { at: new Date(t + rules.from1hTo48h.every * 1000), every: rules.from1hTo48h.every };
@@ -67,4 +83,4 @@ function nextCheck({ endTime, now, changed = true, lastEvery = 0, ended = false,
   return { at: new Date(at), every };
 }
 
-module.exports = { nextCheck, gapFor, mergeRules, DEFAULT_RULES };
+module.exports = { nextCheck, gapFor, mergeRules, DEFAULT_RULES, LEVEL_RULES, rulesForLevel };
