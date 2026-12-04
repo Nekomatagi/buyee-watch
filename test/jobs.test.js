@@ -176,8 +176,9 @@ test('tick: price jump against the price at the start of the hour', async () => 
   advance(10 * M);
   price = 2600; // +73%, +1,100 yen
   await jobs.tick();
-  assert.equal(sent.length, 0, 'price-jump emails are paused (v0.7.22)');
-  assert.ok(logs.some((l) => l.ev === 'price.jump' && l.from === 1500 && l.to === 2600 && l.pct === 73), 'but every jump is logged');
+  // v0.7.40: a jump is logged for the digests, and High / no-owner items also get it right away.
+  assert.ok(logs.some((l) => l.ev === 'price.jump' && l.from === 1500 && l.to === 2600 && l.pct === 73), 'every jump is logged');
+  assert.ok(sent.some((m) => m.subject.startsWith('📈 Price jump')), 'price-jump email');
 });
 
 test('tick: a failed read waits at least a minute; a bad new link becomes an error', async () => {
@@ -309,19 +310,35 @@ test('stats: today\'s counts survive a restart (same Thai day only)', () => {
   assert.equal(old.stats().reads, 0);
 });
 
-test('alert level: a Low customer gets "5 min left" but not "1 hour left"; Normal gets both', async () => {
+test('priorities (v0.7.40): Low gets no alert emails, Normal gets "1 hour left", High gets it too', async () => {
   const end = '2026-12-02T10:30:00.000Z'; // 30 minutes after the test clock
-  const owner = (level) => ({ expand: { owner: { email: level + '@example.com', alert_level: level } } });
+  const owner = (p) => ({ expand: { owner: { email: p + '@example.com', priority: p } } });
   const s = setup(
-    [
-      { id: 'r1', auction_id: 'x1', status: 'running', end_time: end, alert_1h: true, alert_5m: true, notified_1h_for: '', ...owner('low') },
-      { id: 'r2', auction_id: 'x2', status: 'running', end_time: end, alert_1h: true, alert_5m: true, notified_1h_for: '', ...owner('normal') },
-    ],
+    ['low', 'normal', 'high'].map((p, k) => ({ id: 'r' + k, auction_id: 'x' + k, status: 'running', end_time: end, alert_1h: true, alert_5m: true, notified_1h_for: '', ...owner(p) })),
     { pages: () => ({ endTime: end }) }
   );
   await s.jobs.tick();
-  assert.deepEqual(s.sent.map((m) => m.to), ['normal@example.com']);
+  assert.deepEqual(s.sent.map((m) => m.to).sort(), ['high@example.com', 'normal@example.com']);
   assert.equal(s.db.items[0].notified_1h_for || '', ''); // not marked: if Low changes to Normal in time, it still goes out
+});
+
+test('High: a new bid sends "New bid" (at most every 30 minutes); Normal does not', async () => {
+  const end = '2026-12-02T14:00:00.000Z';
+  let bids = 1;
+  const owner = (p) => ({ expand: { owner: { email: p + '@example.com', priority: p } } });
+  const s = setup(
+    ['normal', 'high'].map((p, k) => ({ id: 'r' + k, auction_id: 'x' + k, status: 'running', price: 1000, bids: 1, end_time: end, alert_1h: true, alert_5m: true, ...owner(p) })),
+    { pages: () => ({ price: 900 + bids * 100, bids, endTime: end }) }
+  );
+  await s.jobs.tick();
+  bids = 2;
+  s.advance(10 * M);
+  await s.jobs.tick();
+  bids = 3;
+  s.advance(10 * M);
+  await s.jobs.tick();
+  const moves = s.sent.filter((m) => m.subject.startsWith('🔨 New bid'));
+  assert.deepEqual(moves.map((m) => m.to), ['high@example.com'], 'one, not two: 30-minute limit');
 });
 
 test('ended: one "final price" email when a watched auction ends (Normal and All only)', async () => {

@@ -1,5 +1,11 @@
 # Changelog (watch server)
 
+## 0.7.40 (4 Dec 2026): Sprint 2A part 1 · three priorities and 4 digests a day
+- **Three priorities** (CEO, 4 Dec): **Low** = only the 4 daily digests; **Normal** = digests + 1 hour + 5 minutes before the end + real-time price jumps (at most 1 per item every 6 h); **High** = every movement: new bids (at most 1 per item every 30 min), 1 hour, 15 and 5 minutes, extensions, jumps and the final price. New customers and items start on **Low**. Three ocean blues (pale / light / dark) in every email, the console sheet and the customer cards (Low / Normal / High counts). Migration 1796600000 lets "low" be saved.
+- **4 digests a day for everyone** instead of morning/evening: **08:00, 11:45, 17:30, 22:30** Thai time (from the data: jumps peak 19:00–20:59, most auctions end in the evening, so 17:30 comes just before the rush and 22:30 brings tonight's results). Each one: **ending first** with encouraging, urgent words ("Still time to bid"), then **📈 Price jumps** since the last digest (+30% and +¥1,000), then results with **sold first** and **"Not sold · no bids" in dark red**. If nothing ends before the next digest, it shows **"Coming up next"**. Console: preview and Send test for all 4.
+- **The year in every email's date**: "Fri 4 Dec 2026".
+- Price-jump emails are back for Normal and High; every jump is still logged.
+
 ## 0.7.39 (4 Dec 2026): Fix: summary emails sent 2–4 times
 - Found in the data review: since 0.7.22, in each morning/evening summary run, the 2nd customer got the email twice, the 3rd three times, the 4th four times (18 "email.failed: sent.save is not a function" on 3–4 Dec). A counter named `sent` hid the sent-email store, so saving the copy crashed **after** the email went out, and the server sent it again a minute later.
 - Fixed: the counter has its own name; a customer is marked "sent" right after the send, and a failed copy can never cause a second email (summaries and alert emails). New test with 3 customers.

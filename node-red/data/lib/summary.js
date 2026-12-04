@@ -8,7 +8,7 @@ const FAVICON = '<link rel="icon" type="image/png" href="data:image/png;base64,i
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { cleanTitle } = require('./mail');
+const { cleanTitle, productName } = require('./mail');
 const { LEVELS, levelOf } = require('./alerts');
 const look = require('./look');
 const { maskEmail } = require('./log');
@@ -38,17 +38,52 @@ const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const buyee = (id) => 'https://buyee.jp/item/jdirectitems/auction/' + encodeURIComponent(id);
 
-// "08:00,16:20" -> the morning and the evening summary.
+// 4 digests a day (v0.7.40, Sprint 2A): "08:00,11:45,17:30,22:30" -> morning, noon, evening, night.
+// Times chosen from 1–4 Dec data: price jumps peak 19:00–20:59 and most auctions end in the evening,
+// so 17:30 comes just before the rush and 22:30 brings tonight's results.
+const SLOT_KEYS = ['morning', 'noon', 'evening', 'night'];
+const DEFAULT_TIMES = { morning: '08:00', noon: '11:45', evening: '17:30', night: '22:30' };
 function parseTimes(text) {
-  const [m, e] = String(text || '').split(',').map((x) => x.trim());
+  const parts = String(text || '').split(',').map((x) => x.trim());
   const ok = (x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x || '');
-  return { morning: ok(m) ? m : '08:00', evening: ok(e) ? e : '16:20' };
+  // An old 2-time setting ("08:00,16:20") is ignored: the 4 new times are used.
+  if (parts.length !== 4 || !parts.every(ok)) return { ...DEFAULT_TIMES };
+  return { morning: parts[0], noon: parts[1], evening: parts[2], night: parts[3] };
+}
+const SLOT = {
+  morning: { emoji: '☀️', hello: 'Good morning', when: 'today', ended: 'Ended overnight' },
+  noon: { emoji: '🌤️', hello: 'Midday update', when: 'this afternoon', ended: 'Ended this morning' },
+  evening: { emoji: '🌃', hello: 'Good evening', when: 'tonight', ended: 'Ended today' },
+  night: { emoji: '🌙', hello: "Tonight's results", when: 'overnight', ended: 'Ended this evening' },
+};
+
+// The time window each digest covers: results since the last digest, auctions ending before the next one
+// (the morning one covers the whole day).
+function windowFor(slot, day, times) {
+  if (slot === 'morning') return { since: at(addDays(day, -1), times.night), until: at(addDays(day, 1), '00:00') };
+  if (slot === 'noon') return { since: at(day, times.morning), until: at(day, times.evening) };
+  if (slot === 'evening') return { since: at(day, times.noon), until: at(addDays(day, 1), times.morning) };
+  return { since: at(day, times.evening), until: at(addDays(day, 1), times.noon) };
 }
 
-// The time window each summary covers.
-function windowFor(slot, day, times) {
-  if (slot === 'morning') return { since: at(addDays(day, -1), times.evening), until: at(addDays(day, 1), '00:00') };
-  return { since: at(day, times.morning), until: at(addDays(day, 1), times.morning) };
+// Big price moves since the last digest (the price-jump summary, 4 times a day). history = change-only rows.
+function moversFor(items, history, since, { pct = 30, minYen = 1000 } = {}) {
+  const byItem = new Map();
+  for (const h of history) {
+    if (!h || !h.item || !h.checked_at) continue;
+    if (!byItem.has(h.item)) byItem.set(h.item, []);
+    byItem.get(h.item).push(h);
+  }
+  const out = [];
+  for (const i of items) {
+    const rows = (byItem.get(i.id) || []).sort((a, b) => ms(a.checked_at) - ms(b.checked_at));
+    if (!rows.length) continue;
+    const before = rows.filter((r) => ms(r.checked_at) < since);
+    const base = (before.length ? before[before.length - 1] : rows[0]).price || 0;
+    const now = Number(i.price) || 0;
+    if (base > 0 && now - base >= minYen && now >= base * (1 + pct / 100)) out.push({ item: i, from: base, to: now, pct: Math.round((100 * (now - base)) / base) });
+  }
+  return out.sort((a, b) => b.pct - a.pct);
 }
 
 function sign(secret, user, level) {
@@ -101,7 +136,7 @@ function row(i, { rate, ended, today, stop, prio, prioOf = () => 'normal' }) {
   const price = ended ? i.final_price || i.price : i.price;
   const unsold = ended && !i.bids; // 0 bids: nobody bought it, so there is no final price (v0.7.19)
   const top = unsold
-    ? '<span style="color:' + GRAY + '">Not sold · no bids</span>'
+    ? '<span style="color:#9b1c1c;font-weight:600">Not sold · no bids</span>'
     : ended
     ? '<span style="color:' + INK + '">Final ' + yen(price) + baht(price, rate) + '</span>'
     : hm(end) + (thaiDay(end) !== today ? ' <span style="color:' + GRAY + ';font-weight:400">' + wday(end) + '</span>' : '') + (!i.bids ? NO_BIDS : '');
@@ -137,16 +172,22 @@ function groupLabel(text, n) {
 
 // Upcoming auctions in time-of-day groups (only groups that have items).
 function grouped(list, slot, day, opts) {
+  const h = (i) => hourOf(ms(i.end_time));
   const groups =
     slot === 'morning'
       ? [
-          ['Morning · until 12:00', (i) => hourOf(ms(i.end_time)) < 12],
-          ['Afternoon · 12:00–18:00', (i) => hourOf(ms(i.end_time)) >= 12 && hourOf(ms(i.end_time)) < 18],
-          ['Evening · after 18:00', (i) => hourOf(ms(i.end_time)) >= 18],
+          ['Morning · until 12:00', (i) => h(i) < 12],
+          ['Afternoon · 12:00–18:00', (i) => h(i) >= 12 && h(i) < 18],
+          ['Evening · after 18:00', (i) => h(i) >= 18],
+        ]
+      : slot === 'noon'
+      ? [
+          ['Until 15:00', (i) => h(i) < 15],
+          ['15:00 onwards', (i) => h(i) >= 15],
         ]
       : [
-          ['Before 20:00', (i) => thaiDay(ms(i.end_time)) === day && hourOf(ms(i.end_time)) < 20],
-          ['20:00–24:00', (i) => thaiDay(ms(i.end_time)) === day && hourOf(ms(i.end_time)) >= 20],
+          ['Before 20:00', (i) => thaiDay(ms(i.end_time)) === day && h(i) < 20],
+          ['20:00–24:00', (i) => thaiDay(ms(i.end_time)) === day && h(i) >= 20],
           ['After midnight', (i) => thaiDay(ms(i.end_time)) !== day],
         ];
   let html = '';
@@ -173,9 +214,8 @@ function section(title, note, body) {
 
 // The customer's default priority for all their items, with two big blue buttons (v0.7.21).
 function bluePill(href, label, p, on) {
-  const c = p === 'high' ? look.OCEAN.dark : look.OCEAN.light;
-  const ink = on ? (p === 'high' ? '#ffffff' : look.OCEAN.lightInk) : p === 'high' ? look.OCEAN.dark : '#0096c7';
-  return '<a href="' + esc(href) + '" style="display:inline-block;min-width:76px;text-align:center;padding:7px 12px;border-radius:6px;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid ' + c + ';background:' + (on ? c : '#ffffff') + ';color:' + ink + '">' + esc(label) + '</a>';
+  const c = look.PRIO[p] || look.PRIO.low;
+  return '<a href="' + esc(href) + '" style="display:inline-block;min-width:76px;text-align:center;padding:7px 12px;border-radius:6px;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid ' + c.line + ';background:' + (on ? c.fill : '#ffffff') + ';color:' + (on ? c.ink : c.off) + '">' + esc(label) + '</a>';
 }
 
 function alertBox(user, level, linkBase, secret) {
@@ -193,7 +233,7 @@ function alertBox(user, level, linkBase, secret) {
     '<div style="font-size:24px;line-height:30px;font-weight:600;letter-spacing:-0.5px;color:' + INK + ';margin:2px 0 4px">' + L.name + '</div>' +
     '<div style="font-size:15px;line-height:21px;color:' + INK + '">For all your items. Each item can have its own: use the small blue buttons next to it.</div>' +
     '<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:10px 0 6px">' + options + '</table>' +
-    '<div style="font-size:12px;line-height:17px;color:' + GRAY + '">Change it any time. The buttons work on the Buyee Watch PC.</div>' +
+    '<div style="font-size:12px;line-height:17px;color:' + GRAY + '">Change it any time, from any phone or computer.</div>' +
     '</div>'
   );
 }
@@ -203,33 +243,39 @@ const ends = (n) => (n === 1 ? '1 auction ends' : n + ' auctions end');
 // One customer's summary, or null when there is nothing to say.
 // Morning: results first (what ended overnight), then what ends today.
 // Evening: what ends tonight first, then what ended today.
-function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secret, defaultLevel = 'normal' }) {
+function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secret, defaultLevel = 'low', history = [] }) {
   const day = thaiDay(t);
   const win = windowFor(slot, day, times);
+  const S = SLOT[slot] || SLOT.morning;
   const watching = items.filter((i) => live(i) && alertsOn(i));
   const upcoming = watching.filter((i) => ms(i.end_time) > t && ms(i.end_time) <= win.until).sort((a, b) => ms(a.end_time) - ms(b.end_time));
-  const ended = items.filter((i) => i.status === 'ended' && ms(i.end_time) >= win.since && ms(i.end_time) <= t).sort((a, b) => ms(a.end_time) - ms(b.end_time));
+  // Results: sold ones first (highest price first), then the ones nobody bid on (CEO, 2 Dec).
+  const ended = items
+    .filter((i) => i.status === 'ended' && ms(i.end_time) >= win.since && ms(i.end_time) <= t)
+    .sort((a, b) => (b.bids > 0) - (a.bids > 0) || (b.final_price || b.price || 0) - (a.final_price || a.price || 0));
+  const movers = moversFor(watching, history, win.since);
   if (!watching.length && !ended.length) return null;
+  // Nothing ends before the next digest: show what comes next instead (CEO, 2 Dec).
+  const later = upcoming.length ? [] : watching.filter((i) => ms(i.end_time) > t).sort((a, b) => ms(a.end_time) - ms(b.end_time)).slice(0, 5);
 
-  const evening = slot === 'evening';
   const U = upcoming.length;
   const E = ended.length;
+  const J = movers.length;
   const N = ended.filter((i) => !i.bids).length; // ended with no bids: not sold
   const notSold = N ? ' (' + (N === E ? (E === 1 ? 'not sold' : 'none sold') : N + ' not sold') + ')' : '';
   const first = U ? hm(ms(upcoming[0].end_time)) : '';
-  let subject;
-  if (evening) {
-    subject = U ? 'Tonight: ' + plural(U, 'auction') + ' end, first at ' + first : E ? 'Today: ' + E + ' ended · nothing ends tonight' : 'Nothing ends tonight · you watch ' + plural(watching.length, 'item');
-  } else {
-    subject = E ? E + ' ended overnight · ' + (U ? U + ' end today, first at ' + first : 'nothing ends today') : U ? 'Today: ' + plural(U, 'auction') + ' end, first at ' + first : 'Nothing ends today · you watch ' + plural(watching.length, 'item');
-  }
-
-  subject = (evening ? '🌃 ' : '☀️ ') + subject; // emoji first in every time email (CEO, 2 Dec, v0.7.21)
+  // Encouraging, a little urgent: what can you still do before the next digest? (CEO, 2 Dec)
+  const subject = S.emoji + ' ' + [
+    U ? (U === 1 ? '1 auction ends ' : U + ' auctions end ') + S.when + ', first at ' + first : 'Nothing ends ' + S.when,
+    J ? (J === 1 ? '1 price jump' : J + ' price jumps') : '',
+    E ? E + ' ended' : '',
+  ].filter(Boolean).join(' · ');
   const name = String(user.name || '').split(' ')[0];
-  const hello = (evening ? '🌃 Good evening' : '☀️ Good morning') + (name ? ', ' + name : '') + '.'; // CEO, 2 Dec (v0.7.20)
-  const lead = evening
-    ? (U ? ends(U) + ' tonight, the first at ' + first + '.' : 'Nothing ends tonight.') + (E ? ' ' + E + ' ended today' + notSold + '.' : '')
-    : (E ? E + ' ended overnight' + notSold + '. ' : 'Nothing ended overnight. ') + (U ? (U === 1 ? '1 ends today, at ' : U + ' end today, the first at ') + first + '.' : 'Nothing ends today.');
+  const hello = S.emoji + ' ' + S.hello + (name ? ', ' + name : '') + '.';
+  const lead =
+    (U ? (U === 1 ? '1 ends ' + S.when + ', at ' : U + ' end ' + S.when + ', the first at ') + first + '. Still time to bid.' : 'Nothing ends ' + S.when + '.') +
+    (J ? ' ' + (J === 1 ? '1 item jumped' : J + ' items jumped') + ' in price.' : '') +
+    (E ? ' ' + E + ' ended' + notSold + '.' : '');
   const level = levelOf(user, defaultLevel); // the customer's default (v0.7.21)
   const opts = {
     rate,
@@ -241,11 +287,19 @@ function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secr
   const zero = upcoming.filter((i) => !i.bids).length;
   const leadAll = lead + (zero ? ' ' + (zero === 1 ? '1 has' : zero + ' have') + ' no bids yet.' : '');
 
-  const endingPart = U ? section(evening ? 'Ending tonight' : 'Ending today', '', grouped(upcoming, slot, day, opts)) : '';
-  const endedPart = E ? section(evening ? 'Ended today' : 'Ended overnight', 'Final prices. Open Buyee to see which ones you won.', rows(ended, { ...opts, ended: true })) : '';
-  const tileList = evening
-    ? [[U, U === 1 ? 'ends tonight' : 'end tonight'], [E, 'ended today'], [watching.length, 'watching']]
-    : [[E, 'ended overnight'], [U, U === 1 ? 'ends today' : 'end today'], [watching.length, 'watching']];
+  const endingPart = U
+    ? section('⏰ Ending ' + S.when, '', grouped(upcoming, slot, day, opts))
+    : later.length
+    ? section('Coming up next', 'Nothing ends before the next digest. These end first:', rows(later, opts))
+    : '';
+  const moversPart = J
+    ? section('📈 Price jumps', 'Since the last digest, ' + hm(win.since) + '.', '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">' +
+        movers.slice(0, 8).map((x) => '<tr><td style="padding:8px 0;border-top:1px solid #ececec;font-size:15px;line-height:21px"><a href="https://buyee.jp/item/jdirectitems/auction/' + esc(x.item.auction_id) + '" style="color:' + INK + ';text-decoration:none;font-weight:600">' + esc(productName(x.item.title_en || x.item.title_ja || x.item.auction_id)) + '</a>' +
+          '<div style="color:' + GRAY + ';font-size:13px">' + yen(x.from) + ' → <b style="color:' + INK + '">' + yen(x.to) + '</b> · <span style="color:#0077b6;font-weight:600">+' + x.pct + '%</span> · ends ' + hm(ms(x.item.end_time)) + '</div></td></tr>').join('') +
+        '</table>' + (J > 8 ? '<p style="color:' + GRAY + ';font-size:13px;margin:6px 0 0">and ' + (J - 8) + ' more.</p>' : ''))
+    : '';
+  const endedPart = E ? section('🏁 ' + S.ended, 'Final prices, sold first. Open Buyee to see which ones you won.', rows(ended, { ...opts, ended: true })) : '';
+  const tileList = [[U, 'ending ' + S.when], [J, J === 1 ? 'price jump' : 'price jumps'], [E, 'ended']];
 
   const html = [
     '<div style="font-family:' + FONT + ';max-width:600px;margin:0 auto;padding:4px 0;color:' + INK + '">',
@@ -253,12 +307,12 @@ function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secr
     '<div style="font-size:30px;line-height:36px;font-weight:700;letter-spacing:-0.6px;margin:14px 0 4px">' + esc(hello) + '</div>',
     '<div style="font-size:17px;line-height:24px;color:' + GRAY + '">' + esc(leadAll) + '</div>',
     tiles(tileList),
-    evening ? endingPart + endedPart : endedPart + endingPart,
+    endingPart + moversPart + endedPart, // what you can still do comes first (CEO, 2 Dec)
     alertBox(user, level, linkBase, secret),
-    '<p style="color:' + GRAY + ';font-size:12px;line-height:17px;margin:24px 0 0">Summaries at ' + times.morning + ' and ' + times.evening + ' Thai time, for the items on your Buyee watch list.</p>',
+    '<p style="color:' + GRAY + ';font-size:12px;line-height:17px;margin:24px 0 0">Digests at ' + SLOT_KEYS.map((k) => times[k]).join(', ') + ' Thai time, for the items on your Buyee watch list.</p>',
     '</div>',
   ].join('\n');
-  return { subject, html, upcoming: U, ended: E };
+  return { subject, html, upcoming: U, ended: E, jumps: J };
 }
 
 // The small page that opens when a button in an email is clicked. It says what the server saved.
@@ -283,7 +337,7 @@ function page(body, { close = false } = {}) {
     '<body><main><div class="brand"><b>●</b> Buyee Watch</div>' + body + (body.includes('data-dismiss') ? '' : '<p class="row">' + DISMISS + '</p>') + auto + '</main>' + DISMISS_JS + '</body></html>';
 }
 const BAD = '<div class="big" style="color:#86868b">?</div><h1>This link doesn\'t work</h1><p>Open your newest Buyee Watch email and try again.</p>';
-const tag = (p) => '<span class="tag" style="background:' + (p === 'high' ? look.OCEAN.dark + ';color:#fff' : look.OCEAN.light + ';color:' + look.OCEAN.lightInk) + '">' + esc(LEVELS[p].name) + '</span>';
+const tag = (p) => '<span class="tag" style="background:' + (look.PRIO[p] || look.PRIO.low).fill + ';color:' + (look.PRIO[p] || look.PRIO.low).ink + '">' + esc(LEVELS[p].name) + '</span>';
 
 function levelPage(ok, level, who) {
   if (!ok) return page(BAD);
@@ -291,7 +345,7 @@ function levelPage(ok, level, who) {
 }
 
 function itemPage(a, title, undo) {
-  if (a === 'normal' || a === 'high') {
+  if (a === 'low' || a === 'normal' || a === 'high') {
     return page('<div class="big">✓</div><h1>' + tag(a) + ' priority</h1><p>' + esc(title) + '</p><p class="m">The server saved it. Your next summary shows it next to this item.</p>', { close: true });
   }
   return a === 'on'
@@ -299,12 +353,9 @@ function itemPage(a, title, undo) {
     : page('<div class="big">✓</div><h1>No more alerts for this item</h1><p>' + esc(title) + '</p><p class="m">It stays on your Buyee watch list. Summaries won\'t list it either.</p><p class="row"><a class="btn" href="' + esc(undo) + '">Undo</a>' + DISMISS + '</p>');
 }
 
-function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Date(), stateFile, times: timesText, linkBase = 'http://127.0.0.1:1880', secret, defaultLevel = 'normal' }) {
+function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Date(), stateFile, times: timesText, linkBase = 'http://127.0.0.1:1880', secret, defaultLevel = 'low' }) {
   const times = parseTimes(timesText);
-  const slots = [
-    { key: 'morning', hm: times.morning },
-    { key: 'evening', hm: times.evening },
-  ];
+  const slots = SLOT_KEYS.map((key) => ({ key, hm: times[key] }));
   let state = { done: {}, sent: {} };
   try {
     state = { done: {}, sent: {}, ...JSON.parse(fs.readFileSync(stateFile, 'utf8')) };
@@ -320,23 +371,27 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
   }
 
   async function load(t, since) {
-    const [users, items] = await Promise.all([
+    const [users, items, history] = await Promise.all([
       pb.list('users', { sort: 'created' }),
       pb.list('items', { filter: 'owner != "" && (status = "new" || status = "running" || end_time >= "' + pbDate(since) + '")', sort: 'end_time', fields: ITEM_FIELDS }),
+      // Price changes from a day before the window: the "price jumps" summary (v0.7.40). Never blocks a digest.
+      pb.list('history', { filter: 'checked_at >= "' + pbDate(since - 24 * 3600e3) + '"', sort: 'checked_at', fields: 'item,checked_at,price' }).catch(() => []),
     ]);
-    return { users, items };
+    return { users, items, history };
   }
 
   async function sendSlot(slot, day, t) {
     const win = windowFor(slot.key, day, times);
-    const { users, items } = await load(t, win.since);
+    const { users, items, history } = await load(t, win.since);
     const rate = fx ? await fx().catch(() => null) : null;
     const key = slot.key + '|' + day;
     const done = new Set(state.sent[key] || []);
     let count = 0; // not "sent": that name is the sent-email store (bug until v0.7.39: duplicate summaries)
     for (const u of users) {
       if (done.has(u.id)) continue;
-      const mail = buildSummary({ slot: slot.key, user: u, items: items.filter((i) => i.owner === u.id), t, rate, times, linkBase, secret, defaultLevel });
+      const mine = items.filter((i) => i.owner === u.id);
+      const ids = new Set(mine.map((i) => i.id));
+      const mail = buildSummary({ slot: slot.key, user: u, items: mine, t, rate, times, linkBase, secret, defaultLevel, history: history.filter((h) => h && ids.has(h.item)) });
       if (!mail) {
         done.add(u.id);
         continue;
@@ -351,7 +406,7 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
         } catch (e) {
           logger.warn('sent.copy_failed', { kind: 'summary-' + slot.key, owner: u.id, error: e });
         }
-        logger.info('email.sent', { kind: 'summary-' + slot.key, owner: u.id, to: u.email, upcoming: mail.upcoming, ended: mail.ended });
+        logger.info('email.sent', { kind: 'summary-' + slot.key, owner: u.id, to: u.email, upcoming: mail.upcoming, ended: mail.ended, jumps: mail.jumps });
       } catch (e) {
         logger.error('email.failed', { kind: 'summary-' + slot.key, owner: u.id, to: u.email, error: e });
       }
@@ -393,14 +448,16 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
 
   // The email a customer would get now (shown in the browser, not sent).
   async function preview(userId, slotKey) {
-    const slot = slotKey === 'morning' ? 'morning' : 'evening';
+    const slot = SLOT_KEYS.includes(slotKey) ? slotKey : 'morning';
     if (!ID_RE.test(String(userId || ''))) throw Object.assign(new Error('Unknown customer'), { status: 404 });
     const t = now().getTime();
-    const { users, items } = await load(t, windowFor(slot, thaiDay(t), times).since);
+    const { users, items, history } = await load(t, windowFor(slot, thaiDay(t), times).since);
     const u = users.find((x) => x.id === userId);
     if (!u) throw Object.assign(new Error('Unknown customer'), { status: 404 });
     const rate = fx ? await fx().catch(() => null) : null;
-    const mail = buildSummary({ slot, user: u, items: items.filter((i) => i.owner === u.id), t, rate, times, linkBase, secret, defaultLevel });
+    const mine = items.filter((i) => i.owner === u.id);
+    const ids = new Set(mine.map((i) => i.id));
+    const mail = buildSummary({ slot, user: u, items: mine, t, rate, times, linkBase, secret, defaultLevel, history: history.filter((h) => h && ids.has(h.item)) });
     if (!mail) return '<p style="font-family:system-ui;padding:40px">Nothing to send to this customer: no watched items.</p>';
     return '<!doctype html><meta charset="utf-8">' + FAVICON + '<title>' + esc(mail.subject) + '</title><div style="padding:24px 16px;background:#fff">' +
       '<p style="font:13px system-ui;color:#86868b;max-width:600px;margin:0 auto 18px">Preview, not sent · Subject: <b style="color:#1d1d1f">' + esc(mail.subject) + '</b></p>' + mail.html + '</div>';
@@ -409,14 +466,16 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
   // "Send test" from the monitor (v0.7.18): this customer's summary as it would be now, sent at once,
   // subject marked [TEST]. Does not change the 08:00 / 16:20 schedule or what was already sent.
   async function sendTest(userId, slotKey) {
-    const slot = slotKey === 'morning' ? 'morning' : 'evening';
+    const slot = SLOT_KEYS.includes(slotKey) ? slotKey : 'morning';
     if (!ID_RE.test(String(userId || ''))) throw Object.assign(new Error('Unknown customer'), { status: 404 });
     const t = now().getTime();
-    const { users, items } = await load(t, windowFor(slot, thaiDay(t), times).since);
+    const { users, items, history } = await load(t, windowFor(slot, thaiDay(t), times).since);
     const u = users.find((x) => x.id === userId);
     if (!u) throw Object.assign(new Error('Unknown customer'), { status: 404 });
     const rate = fx ? await fx().catch(() => null) : null;
-    const mail = buildSummary({ slot, user: u, items: items.filter((i) => i.owner === u.id), t, rate, times, linkBase, secret, defaultLevel });
+    const mine = items.filter((i) => i.owner === u.id);
+    const ids = new Set(mine.map((i) => i.id));
+    const mail = buildSummary({ slot, user: u, items: mine, t, rate, times, linkBase, secret, defaultLevel, history: history.filter((h) => h && ids.has(h.item)) });
     if (!mail) return { sent: false, why: 'No watched items, so there is nothing to send.' };
     await mailer.send({ subject: '[TEST] ' + mail.subject, html: mail.html, to: u.email });
     if (sent) sent.save({ kind: 'summary-' + slot, owner: u.id, subject: '[TEST] ' + mail.subject, html: mail.html });
@@ -435,7 +494,8 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
     if (!signed) return levelPage(false);
     // "normal" means Normal in new links; a link from before v0.7.21 can't say "high", so "normal"
     // there meant the old middle level. Old links are told apart by having been signed for the old words.
-    const p = LEVELS[l] && !(l === 'normal' && q.v !== '2') ? l : OLD[l] || l;
+    // v0.7.40: "low" is a real level again; links without v= are from before v0.7.21 and use the old words.
+    const p = q.v && LEVELS[l] ? l : OLD[l] || l;
     const rec = await pb.update('users', u, { priority: p });
     logger.info('alerts.priority', { owner: u, priority: p });
     return levelPage(true, p, maskEmail((rec && rec.email) || ''));
@@ -446,9 +506,9 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
     const i = String(q.i || '');
     const a = String(q.a || '');
     const s = String(q.s || '');
-    const good = ID_RE.test(i) && ['on', 'off', 'normal', 'high'].includes(a) && /^[a-f0-9]{32}$/.test(s) && crypto.timingSafeEqual(Buffer.from(s), Buffer.from(sign(secret, 'item:' + i, a)));
+    const good = ID_RE.test(i) && ['on', 'off', 'low', 'normal', 'high'].includes(a) && /^[a-f0-9]{32}$/.test(s) && crypto.timingSafeEqual(Buffer.from(s), Buffer.from(sign(secret, 'item:' + i, a)));
     if (!good) return page(BAD);
-    const prio = a === 'normal' || a === 'high';
+    const prio = a === 'low' || a === 'normal' || a === 'high';
     const on = prio || a === 'on';
     const rec = await pb.update('items', i, prio ? { priority: a, alert_1h: true, alert_5m: true, alert_jump: true } : { alert_1h: on, alert_5m: on, alert_jump: on });
     logger.info(prio ? 'alerts.item_priority' : 'alerts.item', { record: i, auction: rec && rec.auction_id, ...(prio ? { priority: a } : { on }) });
@@ -458,4 +518,4 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
   return { tick, preview, sendTest, setLevel, setItemAlerts, times };
 }
 
-module.exports = { FAVICON, createSummary, buildSummary, parseTimes, windowFor, sign, itemLink, priorityLink, thaiDay, at, itemPage };
+module.exports = { FAVICON, createSummary, buildSummary, parseTimes, windowFor, moversFor, SLOT_KEYS, sign, itemLink, priorityLink, thaiDay, at, itemPage };

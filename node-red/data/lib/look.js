@@ -9,7 +9,13 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 
 const ORANGE = '#f39200';
 const GRAY = '#86868b';
-const OCEAN = { light: '#48cae4', lightInk: '#03506f', dark: '#0077b6', darkInk: '#ffffff' };
+const OCEAN = { pale: '#ade8f4', paleInk: '#03506f', light: '#48cae4', lightInk: '#03506f', dark: '#0077b6', darkInk: '#ffffff' };
+// Three priorities, three ocean blues (v0.7.40): Low = pale, Normal = light, High = dark.
+const PRIO = {
+  low: { name: 'Low', fill: OCEAN.pale, ink: OCEAN.paleInk, line: '#48cae4', off: '#0096c7' },
+  normal: { name: 'Normal', fill: OCEAN.light, ink: OCEAN.lightInk, line: OCEAN.light, off: '#0096c7' },
+  high: { name: 'High', fill: OCEAN.dark, ink: OCEAN.darkInk, line: OCEAN.dark, off: OCEAN.dark },
+};
 
 const fmt = (t, timeZone, opts) => new Intl.DateTimeFormat('en-GB', { timeZone, ...opts }).format(new Date(t));
 const hmIn = (t, timeZone) => fmt(t, timeZone, { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -29,24 +35,23 @@ function timePair(t, { sep = ' | ' } = {}) {
   return hmIn(t, 'Asia/Bangkok') + '&nbsp;' + FLAG.th + '<span style="color:' + GRAY + '">' + sep + '</span>' + hmIn(t, 'Asia/Tokyo') + '&nbsp;' + FLAG.jp;
 }
 
-// The line at the top of every email.
+// The line at the top of every email, with the year: "Fri 4 Dec 2026" (CEO, 2 Dec; v0.7.40).
 function header(t) {
   return '<div style="font-size:13px;line-height:18px;font-weight:500;color:' + GRAY + '"><span style="color:' + ORANGE + '">●</span>&nbsp; Buyee Watch · ' +
-    dayIn(t, 'Asia/Bangkok') + ' · ' + timePair(t) + '</div>';
+    dayIn(t, 'Asia/Bangkok') + ' ' + fmt(t, 'Asia/Bangkok', { year: 'numeric' }) + ' · ' + timePair(t) + '</div>';
 }
 
-// Two tiny rectangles: [Normal] [High]. The item's current priority is filled and ticked.
+// Three tiny rectangles: [Low] [Normal] [High]. The item's current priority is filled and ticked.
 // href(p) gives the signed link for each. Nothing is shown without links.
 function prioButtons(current, href) {
   if (!href) return '';
   const one = (p) => {
     const on = current === p;
-    const c = p === 'high' ? OCEAN.dark : OCEAN.light;
-    const ink = on ? (p === 'high' ? OCEAN.darkInk : OCEAN.lightInk) : p === 'high' ? OCEAN.dark : '#0096c7';
-    return '<a href="' + esc(href(p)) + '" style="display:inline-block;padding:0 7px;margin-right:4px;border:1px solid ' + c + ';border-radius:4px;background:' + (on ? c : '#ffffff') +
-      ';color:' + ink + ';font-size:11px;line-height:17px;font-weight:600;text-decoration:none;white-space:nowrap">' + (on ? '✓ ' : '') + (p === 'high' ? 'High' : 'Normal') + '</a>';
+    const c = PRIO[p];
+    return '<a href="' + esc(href(p)) + '" style="display:inline-block;padding:0 7px;margin-right:4px;border:1px solid ' + c.line + ';border-radius:4px;background:' + (on ? c.fill : '#ffffff') +
+      ';color:' + (on ? c.ink : c.off) + ';font-size:11px;line-height:17px;font-weight:600;text-decoration:none;white-space:nowrap">' + (on ? '✓ ' : '') + c.name + '</a>';
   };
-  return '<span style="white-space:nowrap">' + one('normal') + one('high') + '</span>';
+  return '<span style="white-space:nowrap">' + one('low') + one('normal') + one('high') + '</span>';
 }
 
-module.exports = { header, timePair, prioButtons, FLAG, OCEAN, hmIn, dayIn };
+module.exports = { header, timePair, prioButtons, FLAG, OCEAN, PRIO, hmIn, dayIn };

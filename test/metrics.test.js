@@ -73,8 +73,9 @@ test('5 min email: since-added block and the preview line', () => {
   assert.match(e.html, /<img src="https:\/\/img\/1\.jpg" width="600"/); // the big photo first
   assert.match(e.html, />\+2<\/a>/); // 6 photos: big one, 3 small, "+2"
   assert.match(e.html, /late bids add 5 minutes/);
-  assert.match(e.html, /Priority Normal: 5 minutes before the end/);
+  assert.match(e.html, /Priority Normal: digests, 1 hour and 5 minutes before the end/);
+  assert.match(e.html, /href="http:\/\/x\/prio\/low"[^>]*background:#ffffff[^>]*>Low</, 'Low button too (v0.7.40)');
   assert.match(e.html, /href="http:\/\/x\/prio\/normal"[^>]*background:#48cae4[^>]*>✓ Normal</, 'Normal is ticked, light blue');
   assert.match(e.html, /href="http:\/\/x\/prio\/high"[^>]*background:#ffffff[^>]*>High</);
-  assert.match(e.html, /● <\/span>|●<\/span>&nbsp; Buyee Watch · Tue 1 Dec · 20:01/, 'the same header as the summaries');
+  assert.match(e.html, /●<\/span>&nbsp; Buyee Watch · Tue 1 Dec 2026 · 20:01/, 'the same header as the summaries, with the year (v0.7.40)');
 });

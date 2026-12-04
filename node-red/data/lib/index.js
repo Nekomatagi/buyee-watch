@@ -145,7 +145,7 @@ const jobs = createJobs({
     summarizeJa: (item) => ai.summarize(item, { url: env.OLLAMA_URL || 'http://ollama:11434', model: env.OLLAMA_MODEL, lang: 'ja' }),
   },
   config: {
-    defaultLevel: env.ALERT_LEVEL_DEFAULT || 'normal', // v0.7.21: everyone starts on Normal; High is one click away
+    defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low', // v0.7.40: everyone starts on Low (the 4 digests); Normal / High one click away
     jumpPct: Number(env.JUMP_PCT || 30),
     jumpMinYen: Number(env.JUMP_MIN_YEN || 1000),
     rules: loadRules(),
@@ -222,7 +222,7 @@ const pc = createPc({
 });
 pc.start();
 
-// Morning and evening summary emails (v0.7.9), 08:00 and 16:20 Thai time unless SUMMARY_TIMES says otherwise.
+// 4 digests a day (v0.7.40): 08:00, 11:45, 17:30, 22:30 Thai time, unless SUMMARY_TIMES gives 4 other times.
 const summary = createSummary({
   sent,
   pb,
@@ -230,10 +230,10 @@ const summary = createSummary({
   fx,
   logger,
   stateFile: path.join(DATA_DIR, 'summary-state.json'),
-  times: env.SUMMARY_TIMES || '08:00,16:20',
+  times: env.SUMMARY_TIMES || '',
   linkBase: LINK_BASE,
   secret: LINK_SECRET,
-  defaultLevel: env.ALERT_LEVEL_DEFAULT || 'normal',
+  defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low',
 });
 
 module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, storage, profiles };

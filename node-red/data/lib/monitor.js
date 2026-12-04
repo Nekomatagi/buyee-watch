@@ -164,13 +164,14 @@ function summarize({ users, items, events, stats, storage, version, uptimeSec, t
       joined: u.created || '',
       watching: watching.length,
       alertsOff: active.length - watching.length,
-      normal: watching.filter((i) => levelOf(u, 'normal', i) === 'normal').length, // v0.7.31
-      high: watching.filter((i) => levelOf(u, 'normal', i) === 'high').length,
+      low: watching.filter((i) => levelOf(u, 'low', i) === 'low').length, // v0.7.40
+      normal: watching.filter((i) => levelOf(u, 'low', i) === 'normal').length, // v0.7.31
+      high: watching.filter((i) => levelOf(u, 'low', i) === 'high').length,
       ended7d: mine.filter((i) => i.status === 'ended').length,
       errors: mine.filter((i) => i.status === 'error').length,
       shared: watching.filter((i) => ownersOf.get(i.auction_id).size > 1).length,
       emails24h: sentBy.get(u.id) || 0,
-      level: u.id ? LEVELS[levelOf(u, 'normal')].name : '', // the customer's default priority (v0.7.21)
+      level: u.id ? LEVELS[levelOf(u, 'low')].name : '', // the customer's default priority (v0.7.21)
       lastAdded,
       next: next ? { auction: next.auction_id, title: titleOf(next), price: next.price || 0, bids: next.bids || 0, end: next.end_time } : null,
     };
@@ -325,11 +326,11 @@ function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, v
       id: owner,
       // What we emailed this customer, last 7 days (copies kept since v0.7.22).
       emails: sent ? sent.list({ owner, days: 7 }).map((e) => ({ day: e.day, id: e.id, t: e.t, kind: e.kind, subject: e.subject, auction: e.auction })) : [],
-      items: items.map((i) => ({ id: i.id, auction: i.auction_id, title: titleOf(i), price: i.price || 0, bids: i.bids || 0, end: i.end_time, status: i.status, alerts: alertsOn(i), prio: levelOf(user, 'normal', i), added: i.created, img: /^https:\/\//.test(i.image_url || '') ? i.image_url : '' })),
+      items: items.map((i) => ({ id: i.id, auction: i.auction_id, title: titleOf(i), price: i.price || 0, bids: i.bids || 0, end: i.end_time, status: i.status, alerts: alertsOn(i), prio: levelOf(user, 'low', i), added: i.created, img: /^https:\/\//.test(i.image_url || '') ? i.image_url : '' })),
     };
   }
 
-  // The blue Normal / High buttons in a customer's sheet (v0.7.21). Choosing one also turns alerts on.
+  // The blue Low / Normal / High buttons in a customer's sheet (v0.7.21, Low since v0.7.40). Choosing one also turns alerts on.
   async function setPriority(id, p) {
     if (!ID_RE.test(String(id || '')) || !LEVELS[p]) throw Object.assign(new Error('Unknown item or priority'), { status: 400 });
     await pb.update('items', id, { priority: p, alert_1h: true, alert_5m: true, alert_jump: true });

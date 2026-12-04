@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.39)
+# Buyee Watch server (v0.7.40)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -7,7 +7,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - Reads watched Yahoo Auctions items on a per-auction schedule (`check-rules.json`: 30 min → 2 h far away, 5 → 15 min, 1 min in the last hour, 5 s in the last 5 min). Buyee links accepted, read via the Yahoo page; never read Buyee.
 - Change-only price/bid history. Emails via Gmail API: 1 hour left, 5 min left, auto-extend, price jump.
 - English title (DeepL) + 2-line summary (Ollama) once per item.
-- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (130 tests).
+- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (134 tests).
 - Customer monitor: http://127.0.0.1:1880/monitor (`lib/monitor.js` + `monitor.html`, Node-RED http nodes from `tools/build-flows.js`).
 - Installs: put changed files in `update\` on the PC; CEO double-clicks `install-update.cmd` (snapshot → copy → restart).
 - Simulator: `npm run simulate` (CEO 77 items + testers A–J, real scheduler, frozen test sets in `tools/sim/sets/`).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.40 4 Dec (Sprint 2A part 1): LEVELS low/normal/high (alerts.js; default low; JUMP_EVERY_MS normal 6 h; MOVE_EVERY_MS 30 min, "move" kind = new bid for High); 4 digests (summary.js SLOT_KEYS morning/noon/evening/night 08:00/11:45/17:30/22:30, moversFor from history); look.PRIO colours; header with year; migration 1796600000 priority values. Next: story 4 read by priority, story 5 evening-rush politeness. Sprint page in Notion: "Sprint 2A · Less noise, better data".
 - v0.7.39 4 Dec: fixed duplicate summary emails (summary.sendSlot shadowed `sent` store; since 0.7.22). Copy step is try/caught in summary + jobs.
 - v0.7.38 4 Dec: console-access safety check reads serve status --json AllowFunnel for :8443 only; never runs "funnel off" (it deletes serve handlers).
 - v0.7.37 4 Dec: console-access.cmd (tailscale serve, private, :8443, /monitor + /summary only); iPhone layout fixes; apple-touch-icon. Long-term multi-user access = Cloudflare Access + Google login (0.8.x, needs a domain); roles: CEO main email super user, Deaca user, Krengkrai + Nicotine brand managers (design later).

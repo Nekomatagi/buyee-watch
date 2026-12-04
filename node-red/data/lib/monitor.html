@@ -86,7 +86,8 @@
   .big .l { color: var(--muted); }
   .sub { font-size: 12px; color: var(--muted); margin-top: -6px; }
   .facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-  .facts > div { grid-column: span 2; } .facts > .pn, .facts > .ph2 { grid-column: span 3; display: flex; align-items: baseline; gap: 8px; }
+  .facts > div { grid-column: span 2; } .facts > .pl, .facts > .pn, .facts > .ph2 { grid-column: span 2; display: flex; align-items: baseline; gap: 6px; }
+  .facts .pl { background: #ade8f4; color: #03323d; } .facts .pl span { color: #03323d; opacity: .75; }
   .facts .pn { background: #48cae4; color: #03323d; } .facts .pn span { color: #03323d; opacity: .75; }
   .facts .ph2 { background: #0077b6; color: #fff; } .facts .ph2 span { color: #fff; opacity: .8; }
   .facts div { background: var(--bg); border-radius: 12px; padding: 8px 10px; min-width: 0; }
@@ -197,8 +198,10 @@
   .row a.log { color: var(--accent); font-weight: 600; }
   button.send { border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 999px; padding: 0 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
   button.send:disabled { opacity: .5; cursor: default; }
-  /* Priority buttons (v0.7.21): ocean blue, light = Normal, dark = High */
+  /* Priority buttons (v0.7.40): three ocean blues, pale = Low, light = Normal, dark = High */
   .prio { flex: none; display: flex; gap: 4px; }
+  .prio .low { border: 1px solid #48cae4; color: #48cae4; }
+  .prio .low.on { background: #ade8f4; color: #03506f; }
   .prio button { font-size: 11px; line-height: 17px; font-weight: 600; padding: 0 7px; border-radius: 4px; cursor: pointer; background: transparent; }
   .prio .normal { border: 1px solid #48cae4; color: #48cae4; }
   .prio .high { border: 1px solid #0096c7; color: #0096c7; }
@@ -406,7 +409,8 @@ function ago(d) {
   return day(d);
 }
 const EV = { 'item.added': '＋', 'item.ended': '◼︎', 'email.sent': '✉︎' };
-const KIND = { '1h': '1 hour left', '15m': '15 min left', '5m': '5 min left', ended: 'final price', extended: 'extended', jump: 'price jump', 'summary-morning': 'morning summary', 'summary-evening': 'evening summary' };
+const DIGESTS = [['morning', '08:00'], ['noon', '11:45'], ['evening', '17:30'], ['night', '22:30']]; // v0.7.40
+const KIND = { '1h': '1 hour left', '15m': '15 min left', '5m': '5 min left', ended: 'final price', extended: 'extended', jump: 'price jump', 'summary-morning': 'morning digest', 'summary-noon': 'midday digest', 'summary-evening': 'evening digest', 'summary-night': 'night digest', move: 'new bid' };
 const PAGE = { cards: 12, shared: 8, feed: 12, arc: 12 };
 
 // What the person has opened or typed stays put when the data refreshes.
@@ -450,6 +454,7 @@ function cardHtml(c) {
     + '<div><b>' + c.emails24h + '</b><span title="last 24 hours">emails</span></div>'
     + '<div><b>' + c.shared + '</b><span>shared</span></div>'
     + (c.errors ? '<div class="bad"><b>' + c.errors + '</b><span>errors</span></div>' : '<div><b>' + c.alertsOff + '</b><span>alerts off</span></div>')
+    + '<div class="pl"><b>' + (c.low || 0) + '</b><span>Low</span></div>'
     + '<div class="pn"><b>' + (c.normal || 0) + '</b><span>Normal</span></div>'
     + '<div class="ph2"><b>' + (c.high || 0) + '</b><span>High</span></div>'
     + '</div>' + nx + '</button>';
@@ -647,8 +652,8 @@ function renderDetail() {
   if (!dt) return;
   const c = (ui.data && (ui.data.customers.find((x) => (x.id || 'none') === dt.id) || (dt.id === 'none' && ui.data.orphans))) || { name: 'Customer', email: '' };
   $('dWho').innerHTML = avatar(c) + '<div><span class="nm">' + esc(c.name || 'No owner') + '</span><span class="em">' + esc(c.email || 'items from before sign-in') + (c.level ? ' · priority ' + esc(c.level) : '') + '</span>'
-    + (dt.id !== 'none' ? '<span class="em">Summary email: <a style="color:var(--accent)" target="_blank" href="/summary/preview/' + encodeURIComponent(dt.id) + '?slot=morning">morning</a> · <a style="color:var(--accent)" target="_blank" href="/summary/preview/' + encodeURIComponent(dt.id) + '?slot=evening">evening</a>'
-      + ' · Send test: <button class="send" data-send="morning">morning</button> <button class="send" data-send="evening">evening</button> <span id="sendMsg"></span></span>' : '') + '</div>';
+    + (dt.id !== 'none' ? '<span class="em">Digests: ' + DIGESTS.map(([k, l]) => '<a style="color:var(--accent)" target="_blank" href="/summary/preview/' + encodeURIComponent(dt.id) + '?slot=' + k + '">' + l + '</a>').join(' · ')
+      + ' · Send test: ' + DIGESTS.map(([k, l]) => '<button class="send" data-send="' + k + '">' + l + '</button>').join(' ') + ' <span id="sendMsg"></span></span>' : '') + '</div>';
   const items = dt.items || [];
   const live = (i) => i.status === 'new' || i.status === 'running';
   const tests = { live: (i) => live(i) && i.alerts, off: (i) => live(i) && !i.alerts, ended: (i) => i.status === 'ended', all: () => true };
@@ -674,7 +679,7 @@ function renderDetail() {
     + '<div class="main">' + title(buyee(i.auction), i.title)
     + '<div class="m one">' + yen(i.price) + ' · ' + plural(i.bids, 'bid') + ' · ' + esc(i.auction)
     + (sharedSet.has(i.auction) ? '<span class="tag">shared</span>' : '') + (live(i) && !i.alerts ? '<span class="tag off">alerts off</span>' : '') + (i.status === 'error' ? '<span class="tag off">error</span>' : '') + '</div></div>'
-    + (live(i) && i.id ? '<div class="prio">' + ['normal', 'high'].map((p) => '<button class="p ' + p + (i.prio === p ? ' on' : '') + '" data-item="' + esc(i.id) + '" data-p="' + p + '">' + (i.prio === p ? '✓ ' : '') + (p === 'high' ? 'High' : 'Normal') + '</button>').join('') + '</div>' : '')
+    + (live(i) && i.id ? '<div class="prio">' + ['low', 'normal', 'high'].map((p) => '<button class="p ' + p + (i.prio === p ? ' on' : '') + '" data-item="' + esc(i.id) + '" data-p="' + p + '">' + (i.prio === p ? '✓ ' : '') + ({ low: 'Low', normal: 'Normal', high: 'High' })[p] + '</button>').join('') + '</div>' : '')
     + '<div class="r">' + (live(i) ? '<div class="when">' + left(i.end) + '</div><div class="m">' + day(i.end) + ' ' + time(i.end) + '</div>' : '<div class="m">' + (i.status === 'ended' ? 'ended ' + day(i.end) : i.status) + '</div>') + '</div></div>'
   ).join('') : '<div class="empty">Nothing here.</div>';
 }

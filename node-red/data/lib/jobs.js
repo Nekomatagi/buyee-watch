@@ -35,6 +35,7 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
   let listedAt = 0;
   let lastCrashLog = 0;
   let busy = false;
+  const moveAt = new Map(); // item id -> last "new bid" email (High), kept in memory
   const jaTries = new Map();
   let jaLastAt = 0;
 
@@ -86,8 +87,10 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
     // A skipped email is not marked as sent, so it still goes out if they raise the priority in time.
     const level = alerts.levelOf(owner, config.defaultLevel, merged);
     if (!alerts.allows(level, kind)) return false;
-    // Normal: at most one price-jump email a day per item.
+    // Normal: at most one price-jump email per item every 6 hours (v0.7.40).
     if (kind === 'jump' && alerts.JUMP_EVERY_MS[level] && merged.jump_email_at && nowMs() - new Date(merged.jump_email_at).getTime() < alerts.JUMP_EVERY_MS[level]) return false;
+    // High: "new bid" at most every 30 minutes per item.
+    if (kind === 'move' && moveAt.has(merged.id) && nowMs() - moveAt.get(merged.id) < alerts.MOVE_EVERY_MS) return false;
     const rate = fx ? await fx().catch(() => null) : null;
     const to = (owner && owner.email) || undefined;
     try {
@@ -243,11 +246,17 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
       rec.jump_base_at = t.toISOString();
       mustSave = true;
     } else if (item.alert_jump && rec.status === 'running' && alerts.isJump(item.jump_base, rec.price, { pct: config.jumpPct ?? 30, minYen: config.jumpMinYen ?? 1000 })) {
-      // No email for now (v0.7.22): every jump is logged, to design a batch from real data.
+      // Every jump is logged (the digests list them); Normal and High also get an email right away (v0.7.40).
       logger.info('price.jump', { auction: id, owner: item.owner || '', from: item.jump_base, to: rec.price, pct: Math.round((100 * (rec.price - item.jump_base)) / item.jump_base), end: rec.end_time || item.end_time });
+      if (!isNew && (await email('jump', merged, { prevPrice: item.jump_base }))) rec.jump_email_at = t.toISOString();
       rec.jump_base = rec.price;
       rec.jump_base_at = t.toISOString();
       mustSave = true;
+    }
+
+    // High: a new bid while more than 15 minutes are left (closer than that, the 15/5-minute emails cover it).
+    if (!isNew && !fresh.removed && rec.status === 'running' && (fresh.bids || 0) > (item.bids || 0) && alerts.minutesLeft(rec.end_time, t) > 15) {
+      if (await email('move', merged, { prevPrice: item.price || 0 })) moveAt.set(item.id, nowMs());
     }
 
     // Change-only history: a row only when price, bids, end time or status changed.

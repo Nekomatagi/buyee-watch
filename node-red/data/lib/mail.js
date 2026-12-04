@@ -8,6 +8,7 @@ const KIND_LABEL = {
   '5m': '⏰ 5 min left',
   extended: '🔁 Extended',
   jump: '📈 Price jump',
+  move: '🔨 New bid',
 };
 
 function fmtTime(iso, timeZone) {
@@ -51,10 +52,14 @@ const SOFT = '#f6f6f3';
 const PEACH = '#fdebd0';
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
 const bidsText = (n) => (n === 1 ? '1 bid' : (n || 0) + ' bids');
-const HEAD = { '1h': '1 hour left', '15m': '15 minutes left', '5m': '5 minutes left', extended: 'Extended', jump: 'Price jump', ended: 'Ended' };
+const HEAD = { '1h': '1 hour left', '15m': '15 minutes left', '5m': '5 minutes left', extended: 'Extended', jump: 'Price jump', move: 'New bid', ended: 'Ended' };
 // Subjects start with the emoji and the time left, like "⏰ 5 min left — …" (CEO, 2 Dec, v0.7.21).
-const SHORT = { '1h': '⏰ 1 hour left', '15m': '⏰ 15 min left', '5m': '⏰ 5 min left', extended: '⏳ Extended', jump: '📈 Price jump', ended: '🏁 Ended' };
-const LEVEL_SAYS = { normal: 'Normal: 5 minutes before the end', high: 'High: 1 hour, 15 and 5 minutes before the end, extended, final price' };
+const SHORT = { '1h': '⏰ 1 hour left', '15m': '⏰ 15 min left', '5m': '⏰ 5 min left', extended: '⏳ Extended', jump: '📈 Price jump', move: '🔨 New bid', ended: '🏁 Ended' };
+const LEVEL_SAYS = {
+  low: 'Low: only the 4 daily digests',
+  normal: 'Normal: digests, 1 hour and 5 minutes before the end, big price jumps',
+  high: 'High: every movement, from each new bid to the final price',
+};
 
 function hm(t) {
   return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(t));
@@ -223,7 +228,7 @@ function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', p
   const title = cleanTitle(item.title_en || item.title_ja) || item.auction_id;
   const ended = kind === 'ended';
   const price = ended ? Number(item.final_price || item.price) || 0 : Number(item.price) || 0;
-  const noBids = !ended && !item.bids && kind !== 'jump';
+  const noBids = !ended && !item.bids && kind !== 'jump' && kind !== 'move';
   const unsold = ended && !item.bids; // ended with 0 bids: nobody bought it (v0.7.19)
   const endMs = new Date(item.end_time).getTime();
   const t = typeof now === 'number' ? now : new Date(now).getTime();
@@ -258,7 +263,7 @@ function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', p
     '<div style="font-size:15px;line-height:22px;color:' + MUTE + ';margin-top:4px">' +
       (ended
         ? bidsText(item.bids) + (m && m.extensions.count ? ' · extended ' + m.extensions.count + '×' : '') + ' · ended ' + look.timePair(endMs) + (m && m.extensions.count ? ' <span style="color:' + MUTE + '">(planned ' + hm(m.extensions.planned) + ')</span>' : '')
-        : bidsText(item.bids) + (prevPrice != null ? ' · was ' + yen(prevPrice) + ' an hour ago' : '')) +
+        : bidsText(item.bids) + (prevPrice != null ? ' · was ' + yen(prevPrice) + (kind === 'move' ? ' before this bid' : ' an hour ago') : '')) +
       '</div>',
     ended
       ? ''

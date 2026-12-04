@@ -50,20 +50,23 @@ function isJump(prevPrice, newPrice, { pct = 30, minYen = 1000 } = {}) {
   return rise >= minYen && newPrice >= prevPrice * (1 + pct / 100);
 }
 
-// Two priorities (v0.7.21, CEO 2 Dec): Normal and High. Each customer has a default, and each item
-// can have its own. The morning and evening summaries go to everyone, whatever the priority.
+// Three priorities (v0.7.40, CEO 4 Dec, Sprint 2A "less noise"). Everyone also gets the 4 daily digests.
+//   Low    = the digests only (new customers and items start here)
+//   Normal = Low + 1 hour and 5 minutes before the end + real-time price jumps (at most 1 per item per 6 h)
+//   High   = every movement we see: new bids, 1 hour, 15 and 5 minutes, extensions, jumps, the final price
 const LEVELS = {
-  // Price-jump emails are paused (CEO, 2 Dec 19:44: too many). Jumps are only logged ('price.jump')
-  // until real data shows how to send them in a batch.
-  normal: { kinds: ['5m'], name: 'Normal', says: '5 minutes before the end.' },
-  high: { kinds: ['1h', '15m', '5m', 'extended', 'ended'], name: 'High', says: '1 hour, 15 and 5 minutes before the end, when extended, and the final price.' },
+  low: { kinds: [], name: 'Low', says: 'Only the 4 daily digests: 08:00, 11:45, 17:30 and 22:30.' },
+  normal: { kinds: ['1h', '5m', 'jump'], name: 'Normal', says: 'Digests + 1 hour and 5 minutes before the end + big price jumps.' },
+  high: { kinds: ['1h', '15m', '5m', 'extended', 'jump', 'move', 'ended'], name: 'High', says: 'Every movement: each new bid, 1 hour, 15 and 5 minutes, extensions and the final price.' },
 };
 const LEGACY = { low: 'normal', normal: 'high', all: 'high' }; // users.alert_level from v0.7.9
-const own = (v) => (v === 'normal' || v === 'high' ? v : null);
+const own = (v) => (v === 'low' || v === 'normal' || v === 'high' ? v : null);
 // The item's own priority, else the customer's default, else the old alert level, else the server default.
 const levelOf = (owner, fallback = 'high', item = null) => // no setting anywhere (old items without an owner): everything, as before
-  own(item && item.priority) || own(owner && owner.priority) || (owner && LEGACY[owner.alert_level]) || own(fallback) || LEGACY[fallback] || 'normal';
-const allows = (level, kind) => (LEVELS[level] || LEVELS.normal).kinds.includes(kind);
-const JUMP_EVERY_MS = { normal: 24 * 3600e3, high: 0 };
+  own(item && item.priority) || own(owner && owner.priority) || (owner && LEGACY[owner.alert_level]) || own(fallback) || LEGACY[fallback] || 'low';
+const allows = (level, kind) => (LEVELS[level] || LEVELS.low).kinds.includes(kind);
+// Least time between two emails of one kind for one item, by priority.
+const JUMP_EVERY_MS = { low: Infinity, normal: 6 * 3600e3, high: 0 };
+const MOVE_EVERY_MS = 30 * 60e3; // High: "new bid" at most every 30 minutes per item
 
-module.exports = { minutesLeft, needsCheck, decideEmails, isJump, sameTime, MAX_EXTENSION_EMAILS, LEVELS, levelOf, allows, JUMP_EVERY_MS };
+module.exports = { minutesLeft, needsCheck, decideEmails, isJump, sameTime, MAX_EXTENSION_EMAILS, LEVELS, levelOf, allows, JUMP_EVERY_MS, MOVE_EVERY_MS };

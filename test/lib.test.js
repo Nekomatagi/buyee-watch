@@ -222,7 +222,7 @@ test('15 minutes email: subject and level line', () => {
   const e = mail.buildEmail('15m', { auction_id: 'x1', title_en: 'Canon IXY 200 red compact camera', price: 12400, bids: 23, end_time: new Date(Date.now() + 15 * 60e3).toISOString(), status: 'running' }, { rate: 0.2124, level: 'high' });
   assert.equal(e.subject, '⏰ 15 min left — ¥12,400 · Canon IXY 200 red compact camera');
   assert.match(e.html, /Ends in 15 min/);
-  assert.match(e.html, /High: 1 hour, 15 and 5 minutes before the end/);
+  assert.match(e.html, /High: every movement/);
 });
 
 test('final price email for 0 bids says "Not sold" (v0.7.19)', () => {
