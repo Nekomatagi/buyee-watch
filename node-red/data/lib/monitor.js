@@ -253,7 +253,7 @@ function summarize({ users, items, events, stats, storage, version, uptimeSec, t
   };
 }
 
-function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, version = '?', now = () => new Date(), uptime = () => process.uptime(), cacheMs = 15000 }) {
+function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, version = '?', now = () => new Date(), uptime = () => process.uptime(), cacheMs = 5000 }) { // 5 s: near real time (v0.7.41)
   const tail = createEventTail(logDir);
   let sizes = { at: 0, value: null };
   let cache = { at: 0, value: null, pending: null };

@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.40)
+# Buyee Watch server (v0.7.41)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.41 4 Dec: console polls every 10 s (visible tab), instant reload after priority clicks, refreshDetail for the open sheet, monitor cacheMs 5 s; sheet emails list kept (bug since 0.7.22).
 - v0.7.40 4 Dec (Sprint 2A part 1): LEVELS low/normal/high (alerts.js; default low; JUMP_EVERY_MS normal 6 h; MOVE_EVERY_MS 30 min, "move" kind = new bid for High); 4 digests (summary.js SLOT_KEYS morning/noon/evening/night 08:00/11:45/17:30/22:30, moversFor from history); look.PRIO colours; header with year; migration 1796600000 priority values. Next: story 4 read by priority, story 5 evening-rush politeness. Sprint page in Notion: "Sprint 2A · Less noise, better data".
 - v0.7.39 4 Dec: fixed duplicate summary emails (summary.sendSlot shadowed `sent` store; since 0.7.22). Copy step is try/caught in summary + jobs.
 - v0.7.38 4 Dec: console-access safety check reads serve status --json AllowFunnel for :8443 only; never runs "funnel off" (it deletes serve handlers).

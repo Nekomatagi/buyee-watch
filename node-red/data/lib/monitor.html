@@ -86,7 +86,7 @@
   .big .l { color: var(--muted); }
   .sub { font-size: 12px; color: var(--muted); margin-top: -6px; }
   .facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-  .facts > div { grid-column: span 2; } .facts > .pl, .facts > .pn, .facts > .ph2 { grid-column: span 2; display: flex; align-items: baseline; gap: 6px; }
+  .facts > div { grid-column: span 2; } .facts > .pl, .facts > .pn, .facts > .ph2 { grid-column: span 2; }
   .facts .pl { background: #ade8f4; color: #03323d; } .facts .pl span { color: #03323d; opacity: .75; }
   .facts .pn { background: #48cae4; color: #03323d; } .facts .pn span { color: #03323d; opacity: .75; }
   .facts .ph2 { background: #0077b6; color: #fff; } .facts .ph2 span { color: #fff; opacity: .8; }
@@ -696,11 +696,24 @@ async function openDetail(id) {
     const r = await fetch('/monitor/customer/' + encodeURIComponent(id), { cache: 'no-store' });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
-    if (ui.detail && ui.detail.id === id) ui.detail = { id, items: j.items };
+    if (ui.detail && ui.detail.id === id) ui.detail = { id, items: j.items, emails: j.emails || [] }; // emails kept too (fix v0.7.41)
   } catch (e) {
     if (ui.detail && ui.detail.id === id) ui.detail = { id, error: e.message, items: [] };
   }
   renderDetail();
+}
+// Re-read the open sheet quietly, so changes made elsewhere (an email button on a phone) show up (v0.7.41).
+async function refreshDetail() {
+  const id = ui.detail && !ui.detail.loading && ui.detail.id;
+  if (!id) return;
+  try {
+    const r = await fetch('/monitor/customer/' + encodeURIComponent(id), { cache: 'no-store' });
+    const j = await r.json();
+    if (!r.ok || !ui.detail || ui.detail.id !== id) return;
+    ui.detail.items = j.items;
+    ui.detail.emails = j.emails || [];
+    renderDetail();
+  } catch {}
 }
 function closeDetail() {
   ui.detail = null;
@@ -758,14 +771,16 @@ async function load() {
     if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
     ui.data = d;
     render();
-    if (ui.detail && !ui.detail.loading) renderDetail();
+    if (ui.detail && !ui.detail.loading) refreshDetail();
   } catch (e) {
     $('status').className = 'status down';
     $('status').innerHTML = '<b></b><span>Can’t reach the server: ' + esc(e.message) + '</span>';
   }
 }
 load();
-setInterval(load, 30000);
+// Live numbers (v0.7.41): every 10 seconds, at once after a click here, and when you come back to the tab.
+setInterval(() => { if (!document.hidden) load(); }, 10000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); loadArc(); } });
 loadArc();
 setInterval(loadArc, 5 * 60000);
 loadStorage();
@@ -780,8 +795,14 @@ document.addEventListener('click', async (e) => {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
     const it = (ui.detail.items || []).find((x) => x.id === d.id);
+    // Move the count on the customer's card at once, then read the real numbers (v0.7.41).
+    const c = ui.data && ui.data.customers.find((x) => x.id === ui.detail.id);
+    if (it && c && it.prio !== d.prio && it.alerts !== false) { c[it.prio] = Math.max(0, (c[it.prio] || 0) - 1); c[d.prio] = (c[d.prio] || 0) + 1; }
+    if (it && c && it.alerts === false) { c.alertsOff = Math.max(0, (c.alertsOff || 0) - 1); c.watching = (c.watching || 0) + 1; c[d.prio] = (c[d.prio] || 0) + 1; }
     if (it) { it.prio = d.prio; it.alerts = true; }
     renderDetail();
+    render();
+    load();
   } catch (err) {
     b.disabled = false;
     b.title = 'Not saved: ' + err.message;

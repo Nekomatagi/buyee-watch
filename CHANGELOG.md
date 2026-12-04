@@ -1,5 +1,10 @@
 # Changelog (watch server)
 
+## 0.7.41 (4 Dec 2026): Live numbers in the console
+- **Numbers update at once after a click** in the console (priority buttons): the customer's card moves its Low / Normal / High count straight away, then reads the real numbers. Changes made elsewhere (an email button on a phone) show within about 10 seconds, and at once when you come back to the tab. The open customer sheet refreshes too.
+- **Fix:** the customer sheet's "Emails · 7 d" tab was always empty (the list was loaded but not kept).
+- The Low / Normal / High boxes show the label under the number, so "Normal" is no longer cut off.
+
 ## 0.7.40 (4 Dec 2026): Sprint 2A part 1 · three priorities and 4 digests a day
 - **Three priorities** (CEO, 4 Dec): **Low** = only the 4 daily digests; **Normal** = digests + 1 hour + 5 minutes before the end + real-time price jumps (at most 1 per item every 6 h); **High** = every movement: new bids (at most 1 per item every 30 min), 1 hour, 15 and 5 minutes, extensions, jumps and the final price. New customers and items start on **Low**. Three ocean blues (pale / light / dark) in every email, the console sheet and the customer cards (Low / Normal / High counts). Migration 1796600000 lets "low" be saved.
 - **4 digests a day for everyone** instead of morning/evening: **08:00, 11:45, 17:30, 22:30** Thai time (from the data: jumps peak 19:00–20:59, most auctions end in the evening, so 17:30 comes just before the rush and 22:30 brings tonight's results). Each one: **ending first** with encouraging, urgent words ("Still time to bid"), then **📈 Price jumps** since the last digest (+30% and +¥1,000), then results with **sold first** and **"Not sold · no bids" in dark red**. If nothing ends before the next digest, it shows **"Coming up next"**. Console: preview and Send test for all 4.
