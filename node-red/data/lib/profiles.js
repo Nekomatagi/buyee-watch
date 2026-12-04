@@ -21,6 +21,16 @@ function tokenUserId(token) {
   }
 }
 
+// The sign-in must be real: PocketBase only shows this user's record to this user's token.
+// Also used by fx.js for the extension's Buyee-rate reports (v0.7.44).
+async function verifyUser({ token, pbUrl, fetchImpl = fetch }) {
+  const id = tokenUserId(token);
+  if (!id) throw Object.assign(new Error('Not signed in'), { status: 401 });
+  const who = await fetchImpl(pbUrl + '/api/collections/users/records/' + id, { headers: { Authorization: token }, signal: AbortSignal.timeout(8000) });
+  if (!who.ok) throw Object.assign(new Error('Sign-in not accepted'), { status: 401 });
+  return id;
+}
+
 // Google gives a 96 px picture ("=s96-c"); ask for 256 px instead.
 function biggerPicture(url) {
   return String(url).replace(/=s\d+(-c)?$/, '=s256-c');
@@ -30,11 +40,7 @@ function createProfiles({ dir, pbUrl, fetchImpl = fetch, logger = NO_LOG } = {})
   const file = (id) => path.join(dir, id + '.jpg');
 
   async function save({ token, url }) {
-    const id = tokenUserId(token);
-    if (!id) throw Object.assign(new Error('Not signed in'), { status: 401 });
-    // The sign-in must be real: PocketBase only shows this user's record to this user's token.
-    const who = await fetchImpl(pbUrl + '/api/collections/users/records/' + id, { headers: { Authorization: token }, signal: AbortSignal.timeout(8000) });
-    if (!who.ok) throw Object.assign(new Error('Sign-in not accepted'), { status: 401 });
+    const id = await verifyUser({ token, pbUrl, fetchImpl });
     let u;
     try {
       u = new URL(url);
@@ -69,4 +75,4 @@ function createProfiles({ dir, pbUrl, fetchImpl = fetch, logger = NO_LOG } = {})
   return { save, image, has, dir };
 }
 
-module.exports = { createProfiles, tokenUserId, biggerPicture };
+module.exports = { createProfiles, tokenUserId, biggerPicture, verifyUser };

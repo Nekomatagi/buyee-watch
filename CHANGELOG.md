@@ -1,5 +1,11 @@
 # Changelog (watch server)
 
+## 0.7.44 (4 Dec 2026): Baht exactly like Buyee · extension 0.1.7
+- **Buyee's own rate, not a guess** (CEO: "take the calculation from Buyee so the numbers match"). Buyee does not publish how it sets its rate; it changes it once a day (11:00–12:00 Japan time). The extension now reads it from a price Buyee shows on a page you already have open ("7,000 YEN (1,566.81฿)" → ¥1 = ฿0.22383) and sends the two numbers to the server. Every baht price (emails, digests, console, archive) then uses exactly that rate. The server itself still never reads Buyee.
+- Until the first report, or if none comes for 36 hours: the market rate + the last markup learned from Buyee (5.8% today). Console footer says which one: "Buyee's rate, seen 12:05" or "estimate".
+- Safe: only signed-in extension accounts can send it, prices of ¥1,000 and up only, and a rate more than 15% away from the market is refused.
+- Install the extension update (0.1.7) in the 4 Chrome profiles, then open any Buyee page once.
+
 ## 0.7.43 (4 Dec 2026): Sprint 2A part 3 · price climb, Buyee's baht, better Ollama
 - **How low-start auctions climb** (story 6). Ended auctions has a **Low start · ¥1–1,000** filter. Each sold low-start item shows its path: start → 1 day → 1 hour → 5 minutes before the end → final. One line above the list gives the median for all of them (in the data so far: about 30% of the final a day before, 70% an hour before). Honest note: these are the prices at our read times, not every bid; Yahoo's bid list is not read.
 - The path is saved with each new ended auction (3 new columns, from next month's Excel file). Auctions archived before today get it once, 3 minutes after the update, from the price history (a small side file; archive lines are never changed).

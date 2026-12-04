@@ -1,9 +1,9 @@
 // Buyee Watch – background worker.
 // Listens for Buyee's own watch-list requests (sent when YOU click the watch button)
 // and copies the auction ID to your list on the watch server.
-// It never calls Buyee itself and reads nothing else from your browsing.
+// It never calls Buyee itself. From Buyee pages it only learns Buyee's baht rate (v0.1.7, see content.js).
 
-import { SERVER, ID_RE, getAuth, saveAuth, secondsLeft, signIn, pictureSaved } from './shared.js';
+import { SERVER, WATCH, ID_RE, getAuth, saveAuth, secondsLeft, signIn, pictureSaved } from './shared.js';
 
 const BUYEE_API = 'https://buyee.jp/api/v1/watch_list/';
 const FILTER = { urls: [BUYEE_API + 'add*', BUYEE_API + 'remove*'] };
@@ -79,6 +79,29 @@ chrome.runtime.onMessage.addListener((msg) => {
     }, 6000);
   }
 });
+
+// Buyee's baht rate (v0.1.7): one yen/baht pair Buyee showed. Sent when it changes, or every 6 hours,
+// only while signed in. Buyee changes its rate once a day, so this is a few small messages a day.
+chrome.runtime.onMessage.addListener((msg) => {
+  if (!msg || msg.type !== 'buyeeRate') return;
+  sendRate(msg.yen, msg.baht).catch(() => {});
+});
+
+async function sendRate(yen, baht) {
+  if (!(yen >= 1000) || !(baht > 0)) return;
+  const rate = Math.round((baht / yen) * 1e6) / 1e6;
+  const { rateSent } = await chrome.storage.local.get('rateSent');
+  if (rateSent && rateSent.rate === rate && Date.now() - rateSent.at < 6 * 3600e3) return;
+  // Quiet: never opens the sign-in page for this; skips when not signed in or the sign-in is old.
+  const a = await getAuth();
+  if (!a || secondsLeft(a.token) < 60) return;
+  const res = await fetch(WATCH + '/fx/buyee', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: a.token },
+    body: JSON.stringify({ yen, baht }),
+  });
+  if (res.ok) await chrome.storage.local.set({ rateSent: { rate, at: Date.now() } });
+}
 
 // ---- watch server ----
 

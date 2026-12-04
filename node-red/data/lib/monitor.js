@@ -277,7 +277,7 @@ function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, v
       pb.list('users', { sort: 'created', fields: USER_FIELDS }),
       pb.list('items', { filter: 'status = "new" || status = "running" || status = "error" || end_time >= "' + since + '"', sort: 'end_time', fields: ITEM_FIELDS }),
     ]);
-    const rate = fx ? await fx().catch(() => null) : null; // JPY -> THB, cached 12 h by index.js
+    const rate = fx ? await fx().catch(() => null) : null; // JPY -> THB at Buyee's rate (fx.js)
     const out = summarize({
       users,
       items,
@@ -289,7 +289,7 @@ function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, v
       t,
     });
     out.rate = rate;
-    out.rateMarkup = fx && fx.markup != null ? fx.markup : 0; // Buyee's markup on the market rate (v0.7.43)
+    out.rateInfo = fx && fx.info ? await fx.info().catch(() => null) : null; // from Buyee, or an estimate (v0.7.44)
     return out;
   }
 

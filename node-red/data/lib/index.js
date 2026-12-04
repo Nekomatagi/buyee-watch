@@ -4,7 +4,8 @@
 const yahoo = require('./yahoo');
 const ai = require('./ai');
 const { createPb } = require('./pb');
-const { createMailer, buildEmail, buyeeRate } = require('./mail');
+const { createMailer, buildEmail } = require('./mail');
+const { createFx } = require('./fx');
 const { createJobs } = require('./jobs');
 const { createLogger } = require('./log');
 const { createUptime, buildDowntimeEmail } = require('./uptime');
@@ -72,19 +73,12 @@ function beat() {
 beat();
 setInterval(beat, 60 * 1000).unref();
 
-// JPY → THB rate, cached for 12 hours (same free source as the app).
-// Baht like Buyee (v0.7.43, Sprint 2A story 7): Buyee charges the market rate plus about 5.8%
-// (seen 4 Dec 2026: ฿0.22383 vs ฿0.212). BUYEE_FX_MARKUP in .env changes it; 0 = market rate.
+// Yen → baht at Buyee's own rate (v0.7.44): reported by the extension from Buyee pages the customer
+// already has open; until then the market rate + the last markup learned (BUYEE_FX_MARKUP, default 5.8).
 const FX_MARKUP = env.BUYEE_FX_MARKUP != null && env.BUYEE_FX_MARKUP.trim() !== '' && Number.isFinite(Number(env.BUYEE_FX_MARKUP)) ? Number(env.BUYEE_FX_MARKUP) : 5.8;
-let fxCache = { rate: null, at: 0 };
-async function fx() {
-  if (fxCache.rate && Date.now() - fxCache.at < 12 * 3600 * 1000) return fxCache.rate;
-  const res = await fetch('https://open.er-api.com/v6/latest/JPY', { signal: AbortSignal.timeout(15000) });
-  const rate = buyeeRate((await res.json()).rates.THB, FX_MARKUP);
-  fxCache = { rate, at: Date.now() };
-  return rate;
-}
-fx.markup = FX_MARKUP;
+const fxStore = createFx({ dataDir: DATA_DIR, pbUrl: env.PB_URL || 'http://pocketbase:8090', markupPct: FX_MARKUP, logger });
+const fx = () => fxStore.rate();
+fx.info = () => fxStore.info();
 
 // How often to read each auction: check-rules.json in the server folder (defaults if missing or broken).
 function loadRules() {
@@ -242,4 +236,4 @@ const summary = createSummary({
   defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low',
 });
 
-module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, storage, profiles };
+module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, storage, profiles, fx: fxStore };

@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.43)
+# Buyee Watch server (v0.7.44)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.44 4 Dec: lib/fx.js (createFx: rate() = Buyee report < 36 h, else market × (1+learned markup, default BUYEE_FX_MARKUP 5.8); report() via profiles.verifyUser, ≥¥1,000, ±15% of market; data/buyee-rate.json); POST /fx/buyee (build-flows); extension 0.1.7 content.js reads biggest "N YEN (M฿)" pair → background sendRate (quiet, on change or 6 h). Buyee rate 4 Dec = 0.22383 (market 0.211495, +5.83%). Buyee emails to the CEO: only 'Ending soon' 15 min before the end (price ¥, bids, close time), daily saved-search, cart reminders; no per-bid info.
 - v0.7.43 4 Dec (Sprint 2A part 3): archive.pathFrom (p1d/p1h/p5m from history; jobs.keep passes item.path) + COLUMNS price_1d/1h/5m_before; archive.backfillPaths → prices/paths.json side file (index.js +3 min); console Low start chip, #arcClimb median line, pathLine per item. index.fx = market × (1+BUYEE_FX_MARKUP/100, default 5.8), fx.markup; mail.buyeeRate/rateLine in alert + digest footers; monitor out.rateMarkup. ai.js SYSTEM prompts, rule first+last, desc ≤1500, num_ctx 4096, keep_alive 30m, strict retry.
 - v0.7.42 4 Dec (Sprint 2A part 2): schedule.LEVEL_RULES (nextCheck level param, from jobs via levelOf); jobs.rushCheck (20×5xx in 5 min → onSlowDown, max every 10 min); closeUnreadable retries 4× within 10 min after end. Ollama model qwen2.5:3b since 4 Dec 14:32 (CEO pulled it).
 - v0.7.41 4 Dec: console polls every 10 s (visible tab), instant reload after priority clicks, refreshDetail for the open sheet, monitor cacheMs 5 s; sheet emails list kept (bug since 0.7.22).

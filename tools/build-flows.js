@@ -190,6 +190,25 @@ web({
 });
 
 web({
+  key: 'fxBuyee',
+  url: '/fx/buyee',
+  method: 'post',
+  note: "Extension sends one yen/baht pair Buyee showed; the server uses Buyee's own rate (v0.7.44)",
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  const b = msg.payload || {};",
+    "  msg.payload = await watch.fx.report({ token: msg.req.get('Authorization') || '', yen: b.yen, baht: b.baht });",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
   key: 'monitorAvatar',
   url: '/monitor/avatar/:id',
   note: "A customer's saved profile picture (v0.7.29)",

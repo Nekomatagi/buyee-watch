@@ -27,15 +27,9 @@ function yen(n) {
   return '¥' + Math.round(n).toLocaleString('en-US');
 }
 
-// The baht rate Buyee uses: the market rate plus its markup in percent (v0.7.43).
-function buyeeRate(market, markupPct = 0) {
-  const m = Number(market);
-  if (!(m > 0)) return null;
-  return m * (1 + (Number(markupPct) || 0) / 100);
-}
 // One line under every email with baht in it, so nobody wonders which rate it is.
 function rateLine(rate) {
-  return rate ? 'Baht at Buyee’s rate, about ¥1 = ฿' + rate.toFixed(4) + '.' : '';
+  return rate ? 'Baht at Buyee’s rate, ¥1 = ฿' + rate.toFixed(5) + '.' : '';
 }
 
 function baht(n, rate) {
@@ -376,4 +370,4 @@ function createMailer({ clientId, clientSecret, refreshToken, address, fetchImpl
   return { send };
 }
 
-module.exports = { searchKeyword, buildEmail, buildRaw, createMailer, fmtTime, cleanTitle, productName, buyeeRate, rateLine };
+module.exports = { searchKeyword, buildEmail, buildRaw, createMailer, fmtTime, cleanTitle, productName, rateLine };

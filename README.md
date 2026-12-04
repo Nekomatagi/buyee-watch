@@ -1,4 +1,4 @@
-# Watch server (v0.7.43)
+# Watch server (v0.7.44)
 
 Collects price history for the app's **Watch** tab and sends Gmail alerts.
 Private: keep this folder in the private repo only.
@@ -124,7 +124,7 @@ Each customer has a default priority, and each item can have its own: the blue b
 
 **Digests** at **08:00, 11:45, 17:30 and 22:30** Thai time: what ends next, 📈 price jumps (+30% and ¥1,000 or more), and results (sold first). Change the times with `SUMMARY_TIMES=08:00,11:45,17:30,22:30` in `.env` (exactly 4 times).
 
-**Baht** is shown at Buyee's rate: the market rate + 5.8% (v0.7.43). Change it with `BUYEE_FX_MARKUP` in `.env` (0 = market rate). Every email with baht says the rate.
+**Baht** is shown at Buyee's own rate (v0.7.44): the extension reads it from a price Buyee shows on a page you already have open, e.g. "7,000 YEN (1,566.81฿)". Until then (or after 36 hours without a report) it is the market rate + the last markup learned from Buyee (start: 5.8%, `BUYEE_FX_MARKUP` in `.env`). Every email with baht says the rate; the console footer says where it came from.
 
 ## Customer monitor (v0.7.7)
 

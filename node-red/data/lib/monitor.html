@@ -524,7 +524,7 @@ function renderFoot(d) {
     'Up ' + (up >= 24 ? Math.floor(up / 24) + ' d ' + (up % 24) + ' h' : up + ' h'),
     'Today: ' + (today.reads || 0).toLocaleString('en-US') + ' reads, ' + (today.unchanged || 0).toLocaleString('en-US') + ' unchanged, ' + (today.errors || 0) + ' errors' + (today.slow ? ' · <span class="warn">slowed down by Yahoo</span>' : ''),
     (d.totals.errors24h ? '<span class="' + (Date.now() - ms(d.totals.lastError) < 3600000 ? 'warn' : '') + '">' + plural(d.totals.errors24h, 'error') + ' in the log · 24 h · last at ' + time(d.totals.lastError) + '</span>' : ''),
-    d.rate ? '¥1 = ฿' + d.rate.toFixed(4) + (d.rateMarkup ? ' · Buyee’s rate (market +' + d.rateMarkup + '%)' : ' · market rate') : (cur === 'thb' ? '<span class="warn">No exchange rate yet: prices in ¥</span>' : ''),
+    d.rate ? '¥1 = ฿' + d.rate.toFixed(5) + (d.rateInfo && d.rateInfo.source === 'buyee' ? ' · Buyee’s rate, seen ' + time(d.rateInfo.at) : ' · estimate: market +' + ((d.rateInfo && d.rateInfo.markupPct) ?? 5.8) + '% until a Buyee page is opened') : (cur === 'thb' ? '<span class="warn">No exchange rate yet: prices in ¥</span>' : ''),
     'Refreshes every 30 s · this PC only',
   ].filter(Boolean).map((x) => '<span>' + x + '</span>').join('');
 }
