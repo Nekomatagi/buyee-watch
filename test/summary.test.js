@@ -243,3 +243,30 @@ test('item priority buttons (v0.7.21): signed, save the priority, turn alerts on
   assert.match(await s.setItemAlerts({ i: 'rec000000000002', a: 'high', s: sign(SECRET, 'item:rec000000000002', 'normal') }), /doesn't work/);
   assert.equal(updates.length, 1);
 });
+
+test('3 customers with a sent-email store: each gets exactly one summary (bug fixed in v0.7.39)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sum-'));
+  const clock = { t: bkk('2026-12-02T16:20:10') };
+  const users = ['aaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbb', 'ccccccccccccccc'].map((id, k) => ({ id, email: 'u' + k + '@example.com', name: 'U' + k }));
+  const items = users.map((u, k) => item({ owner: u.id, auction_id: 'x' + k, end_time: iso(bkk('2026-12-02T19:00:00')) }));
+  const pb = { list: async (c, o = {}) => (c === 'users' ? users : items), update: async (c, id) => ({ id }) };
+  const mails = [];
+  const copies = [];
+  const s = createSummary({
+    pb,
+    mailer: { send: async (m) => mails.push(m.to) },
+    logger: { info() {}, warn() {}, error() {} },
+    sent: { save: (m) => copies.push(m.owner) },
+    now: () => new Date(clock.t),
+    stateFile: path.join(dir, 'state.json'),
+    times: '08:00,16:20',
+    secret: SECRET,
+  });
+  await s.tick();
+  clock.t += 60e3;
+  await s.tick();
+  clock.t += 60e3;
+  await s.tick();
+  assert.deepEqual(mails.sort(), ['u0@example.com', 'u1@example.com', 'u2@example.com']);
+  assert.equal(copies.length, 3);
+});

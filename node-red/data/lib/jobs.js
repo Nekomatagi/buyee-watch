@@ -99,7 +99,11 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
         : [];
       const mail = buildEmail(kind, merged, { rate, stopUrl, priorityUrl, history, now: nowMs(), level, ...extra });
       await mailer.send({ ...mail, to });
-      if (sent) sent.save({ kind, owner: merged.owner || '', auction: merged.auction_id, subject: mail.subject, html: mail.html }); // copy for the monitor (v0.7.22)
+      try {
+        if (sent) sent.save({ kind, owner: merged.owner || '', auction: merged.auction_id, subject: mail.subject, html: mail.html }); // copy for the monitor (v0.7.22)
+      } catch (e) {
+        logger.warn('sent.copy_failed', { kind, auction: merged.auction_id, error: e }); // never a reason to send again
+      }
       day.emails++;
       logger.info('email.sent', { kind, auction: merged.auction_id, owner: merged.owner || '', to: to || 'server Gmail', price: merged.price, end: merged.end_time });
       return true;

@@ -1,5 +1,9 @@
 # Changelog (watch server)
 
+## 0.7.39 (4 Dec 2026): Fix: summary emails sent 2–4 times
+- Found in the data review: since 0.7.22, in each morning/evening summary run, the 2nd customer got the email twice, the 3rd three times, the 4th four times (18 "email.failed: sent.save is not a function" on 3–4 Dec). A counter named `sent` hid the sent-email store, so saving the copy crashed **after** the email went out, and the server sent it again a minute later.
+- Fixed: the counter has its own name; a customer is marked "sent" right after the send, and a failed copy can never cause a second email (summaries and alert emails). New test with 3 customers.
+
 ## 0.7.38 (4 Dec 2026): console-access.cmd safety check fixed
 - The 0.7.37 check read all of Tailscale's status text, saw "Funnel on" for the public email pages (:443) and wrongly said :8443 was public, then offered to delete the console. Now it reads only :8443's own Funnel switch, says "Checked: port 8443 is private", and never deletes anything by itself.
 

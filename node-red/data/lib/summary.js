@@ -333,7 +333,7 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
     const rate = fx ? await fx().catch(() => null) : null;
     const key = slot.key + '|' + day;
     const done = new Set(state.sent[key] || []);
-    let sent = 0;
+    let count = 0; // not "sent": that name is the sent-email store (bug until v0.7.39: duplicate summaries)
     for (const u of users) {
       if (done.has(u.id)) continue;
       const mail = buildSummary({ slot: slot.key, user: u, items: items.filter((i) => i.owner === u.id), t, rate, times, linkBase, secret, defaultLevel });
@@ -343,9 +343,14 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
       }
       try {
         await mailer.send({ subject: mail.subject, html: mail.html, to: u.email });
-        if (sent) sent.save({ kind: 'summary-' + slot.key, owner: u.id, subject: mail.subject, html: mail.html });
+        // Mark it sent first: nothing after the send may cause a second email to the same person.
         done.add(u.id);
-        sent++;
+        count++;
+        try {
+          if (sent) sent.save({ kind: 'summary-' + slot.key, owner: u.id, subject: mail.subject, html: mail.html });
+        } catch (e) {
+          logger.warn('sent.copy_failed', { kind: 'summary-' + slot.key, owner: u.id, error: e });
+        }
         logger.info('email.sent', { kind: 'summary-' + slot.key, owner: u.id, to: u.email, upcoming: mail.upcoming, ended: mail.ended });
       } catch (e) {
         logger.error('email.failed', { kind: 'summary-' + slot.key, owner: u.id, to: u.email, error: e });
@@ -353,7 +358,7 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
     }
     state.sent = { [key]: [...done] }; // only today's slot is kept
     const allDone = users.every((u) => done.has(u.id));
-    return { slot: slot.key, sent, allDone };
+    return { slot: slot.key, sent: count, allDone };
   }
 
   // Called every minute. Sends a summary when its time has come (at most 2 hours late).
