@@ -95,3 +95,23 @@ test('archive: rows follow the header already in this month\'s CSV', async () =>
   const lines = fs.readFileSync(path.join(dir, 'prices/2026/2026-12.csv'), 'utf8').trim().split('\r\n');
   assert.equal(lines[1], '2026-12-02T12:16:00.000Z,x123,30500');
 });
+
+test('price path (v0.7.43): price 1 day, 1 hour and 5 min before the end; side file for old lines', async () => {
+  const { pathFrom } = require('../node-red/data/lib/archive');
+  const end = '2026-12-03T12:00:00.000Z';
+  const h = (iso, price) => ({ checked_at: iso, price });
+  const hist = [h('2026-12-01T10:00:00Z', 1), h('2026-12-02T08:00:00Z', 3200), h('2026-12-03T10:30:00Z', 7800), h('2026-12-03T11:50:00Z', 9000), h('2026-12-03T11:59:00Z', 9100)];
+  assert.deepEqual(pathFrom(hist, end), { p1d: 3200, p1h: 7800, p5m: 9000 });
+  assert.deepEqual(pathFrom([h('2026-12-03T11:58:00Z', 500)], end), null, 'added in the last 5 min: no path');
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arch-'));
+  const a = createArchive({ dir, fetchImpl: okImage, now: () => new Date('2026-12-04T00:00:00Z') });
+  await a.record({ ...item, auction_id: 'old1', end_time: end }); // saved without a path (like before v0.7.43)
+  await a.record({ ...item, auction_id: 'new1', end_time: end, path: { p1d: 1, p1h: 2, p5m: 3 } });
+  const pb = { list: async (c) => (c === 'items' ? [{ id: 'rec000000000001', end_time: end }] : hist) };
+  assert.equal(await a.backfillPaths(pb), 1, 'only the old line needs it');
+  const byId = Object.fromEntries(a.list().items.map((r) => [r.auction_id, r]));
+  assert.equal(byId.old1.price_1h_before, 7800);
+  assert.equal(byId.new1.price_1h_before, 2);
+  assert.equal(await a.backfillPaths(pb), 0, 'one time');
+});

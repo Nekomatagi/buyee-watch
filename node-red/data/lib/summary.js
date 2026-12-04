@@ -8,7 +8,7 @@ const FAVICON = '<link rel="icon" type="image/png" href="data:image/png;base64,i
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { cleanTitle, productName } = require('./mail');
+const { cleanTitle, productName, rateLine } = require('./mail');
 const { LEVELS, levelOf } = require('./alerts');
 const look = require('./look');
 const { maskEmail } = require('./log');
@@ -309,7 +309,7 @@ function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secr
     tiles(tileList),
     endingPart + moversPart + endedPart, // what you can still do comes first (CEO, 2 Dec)
     alertBox(user, level, linkBase, secret),
-    '<p style="color:' + GRAY + ';font-size:12px;line-height:17px;margin:24px 0 0">Digests at ' + SLOT_KEYS.map((k) => times[k]).join(', ') + ' Thai time, for the items on your Buyee watch list.</p>',
+    '<p style="color:' + GRAY + ';font-size:12px;line-height:17px;margin:24px 0 0">Digests at ' + SLOT_KEYS.map((k) => times[k]).join(', ') + ' Thai time, for the items on your Buyee watch list.' + (rate ? ' ' + rateLine(rate) : '') + '</p>',
     '</div>',
   ].join('\n');
   return { subject, html, upcoming: U, ended: E, jumps: J };

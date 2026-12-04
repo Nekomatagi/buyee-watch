@@ -4,7 +4,7 @@
 const yahoo = require('./yahoo');
 const ai = require('./ai');
 const { createPb } = require('./pb');
-const { createMailer, buildEmail } = require('./mail');
+const { createMailer, buildEmail, buyeeRate } = require('./mail');
 const { createJobs } = require('./jobs');
 const { createLogger } = require('./log');
 const { createUptime, buildDowntimeEmail } = require('./uptime');
@@ -73,14 +73,18 @@ beat();
 setInterval(beat, 60 * 1000).unref();
 
 // JPY → THB rate, cached for 12 hours (same free source as the app).
+// Baht like Buyee (v0.7.43, Sprint 2A story 7): Buyee charges the market rate plus about 5.8%
+// (seen 4 Dec 2026: ฿0.22383 vs ฿0.212). BUYEE_FX_MARKUP in .env changes it; 0 = market rate.
+const FX_MARKUP = env.BUYEE_FX_MARKUP != null && env.BUYEE_FX_MARKUP.trim() !== '' && Number.isFinite(Number(env.BUYEE_FX_MARKUP)) ? Number(env.BUYEE_FX_MARKUP) : 5.8;
 let fxCache = { rate: null, at: 0 };
 async function fx() {
   if (fxCache.rate && Date.now() - fxCache.at < 12 * 3600 * 1000) return fxCache.rate;
   const res = await fetch('https://open.er-api.com/v6/latest/JPY', { signal: AbortSignal.timeout(15000) });
-  const rate = (await res.json()).rates.THB;
+  const rate = buyeeRate((await res.json()).rates.THB, FX_MARKUP);
   fxCache = { rate, at: Date.now() };
   return rate;
 }
+fx.markup = FX_MARKUP;
 
 // How often to read each auction: check-rules.json in the server folder (defaults if missing or broken).
 function loadRules() {
@@ -129,6 +133,8 @@ const sent = createSentStore({ dir: env.SENT_DIR || path.join(path.dirname(LOG_D
 const ARCHIVE_DIR = env.ARCHIVE_DIR || (process.platform === 'win32' ? 'C:\\BuyeeWatchData' : path.join(DATA_DIR, 'archive'));
 const archive = createArchive({ dir: ARCHIVE_DIR, fx, logger });
 setTimeout(() => archive.backfill(pb).catch((e) => logger.warn('archive.backfill_failed', { error: e })), 60 * 1000);
+// Price paths for auctions archived before v0.7.43 (one time; later ones get it when they end).
+setTimeout(() => archive.backfillPaths(pb).catch((e) => logger.warn('archive.paths_failed', { error: e })), 3 * 60 * 1000);
 
 const jobs = createJobs({
   archive,

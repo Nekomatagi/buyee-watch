@@ -1,4 +1,4 @@
-# Watch server (v0.7.42)
+# Watch server (v0.7.43)
 
 Collects price history for the app's **Watch** tab and sends Gmail alerts.
 Private: keep this folder in the private repo only.
@@ -112,18 +112,19 @@ Change the limits in `.env`: `LOG_KEEP_DAYS`, `LOG_MAX_MB`.
 - **Downtime email:** after more than 10 minutes offline (sleep, power cut, restart, crash) you get one email with the times.
 - **BIOS (by hand):** `Settings > Platform Power > AC BACK = Always On` and `Tweaker > Advanced CPU Settings > SVM Mode = Enabled`.
 
-## Priorities and summary emails (v0.7.23)
+## Priorities and digests (v0.7.40)
 
 | Priority | Emails |
 |---|---|
-| **Normal** (everyone starts here) | 5 minutes before the end |
-| **High** | 1 hour, 15 and 5 minutes before the end, extended, final price |
+| **Low** (everyone starts here) | Only the 4 digests a day |
+| **Normal** | Low + 1 hour and 5 minutes before the end + big price jumps (at most every 6 h) |
+| **High** | Every movement: 1 hour, 15 and 5 minutes, extended, new bids (at most every 30 min), jumps, final price |
 
-Price-jump emails are paused (v0.7.23); jumps are logged as `price.jump` until a batch email is designed.
+Each customer has a default priority, and each item can have its own: the blue buttons (pale = Low, light = Normal, dark = High) in the digests, the alert emails and the console. The console updates right after a click.
 
-Each customer has a default priority (the box in their summary), and each item can have its own: the two small blue buttons (light = Normal, dark = High) next to every item in the summaries, the alert emails and the monitor. The buttons in emails work on this PC (they open 127.0.0.1).
+**Digests** at **08:00, 11:45, 17:30 and 22:30** Thai time: what ends next, 📈 price jumps (+30% and ¥1,000 or more), and results (sold first). Change the times with `SUMMARY_TIMES=08:00,11:45,17:30,22:30` in `.env` (exactly 4 times).
 
-Every customer also gets a **summary** at **08:00** and **16:20** Thai time: what ends next and what ended. Change the times with `SUMMARY_TIMES=08:00,16:20` in `.env`. See a customer's summary without sending it: open their card in the monitor → "Summary email: morning · evening", or send it now with "Send test".
+**Baht** is shown at Buyee's rate: the market rate + 5.8% (v0.7.43). Change it with `BUYEE_FX_MARKUP` in `.env` (0 = market rate). Every email with baht says the rate.
 
 ## Customer monitor (v0.7.7)
 
@@ -136,6 +137,7 @@ Open **`Open monitor.url`** in the server folder (or http://127.0.0.1:1880/monit
 - Many customers: search and sort, 12 cards at a time. The page stays fast: it loads live items and the last 7 days only, and one customer's list only when opened.
 - Top right: **฿ THB / ¥ JPY** (baht by default) and the theme dot (Dark → Paper white → Red, like the app). Both are remembered.
 - Emails are masked (m***@gmail.com). Refreshes every 30 s. Read-only.
+- **Ended auctions**: the price archive in `C:\BuyeeWatchData` (prices, one photo each, 2-line summaries). Filters: sold, not sold, **Low start (¥1–1,000)**, category. For low-start items it shows how the price climbed: 1 day, 1 hour and 5 minutes before the end, and the median for all of them (v0.7.43). These are the prices we saw at read times, not every single bid.
 
 ## Snapshots and rollback
 

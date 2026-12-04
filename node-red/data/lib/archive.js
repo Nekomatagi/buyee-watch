@@ -32,7 +32,7 @@ const NO_LOG = { info() {}, warn() {}, error() {} };
 // One full photo per ended auction (Yahoo's own 1200 px copy, usually 50–200 KB).
 // Safety limit: anything over 3 MB is not saved (logged instead), so the disk can't fill up by surprise.
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
-const COLUMNS = ['ended_at', 'auction_id', 'product', 'category', 'title_en', 'title_ja', 'summary_en', 'summary_ja', 'condition', 'start_yen', 'final_yen', 'final_thb', 'yen_to_thb', 'bids', 'sold', 'price_source', 'ended_early', 'buyee_url', 'image_url', 'image_file'];
+const COLUMNS = ['ended_at', 'auction_id', 'product', 'category', 'title_en', 'title_ja', 'summary_en', 'summary_ja', 'condition', 'start_yen', 'final_yen', 'final_thb', 'yen_to_thb', 'bids', 'sold', 'price_source', 'ended_early', 'price_1d_before', 'price_1h_before', 'price_5m_before', 'buyee_url', 'image_url', 'image_file'];
 
 // A first guess at the category from the English title (v0.7.25). The extension will register
 // real category/brand metadata later (0.9.x catalog); this keeps the archive sortable until then.
@@ -50,6 +50,21 @@ const CATEGORIES = [
 function guessCategory(text) {
   const hit = CATEGORIES.find(([, re]) => re.test(String(text || '')));
   return hit ? hit[0] : 'Other';
+}
+
+// How the price climbed (v0.7.43, Sprint 2A story 6): the price 1 day, 1 hour and 5 minutes before the
+// end, from the change-only price history. null when we started watching later than that moment.
+function pathFrom(history, endIso) {
+  const end = Date.parse(endIso);
+  if (!Array.isArray(history) || !history.length || isNaN(end)) return null;
+  const rows = history.filter((h) => h && h.checked_at).sort((a, b) => Date.parse(a.checked_at) - Date.parse(b.checked_at));
+  const at = (ms) => {
+    let v = null;
+    for (const r of rows) if (Date.parse(r.checked_at) <= end - ms) v = Number(r.price) || 0;
+    return v;
+  };
+  const p = { p1d: at(86400e3), p1h: at(3600e3), p5m: at(300e3) };
+  return p.p1d == null && p.p1h == null && p.p5m == null ? null : p;
 }
 
 const month = (iso) => {
@@ -126,6 +141,9 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
       bids: Number(item.bids) || 0,
       sold: (Number(item.bids) || 0) > 0,
       price_source: source,
+      price_1d_before: item.path ? item.path.p1d : null,
+      price_1h_before: item.path ? item.path.p1h : null,
+      price_5m_before: item.path ? item.path.p5m : null,
       ended_early: endedEarly,
       buyee_url: 'https://buyee.jp/item/jdirectitems/auction/' + auction,
       image_url: item.image_url || (item.image_urls || [])[0] || '',
@@ -165,9 +183,46 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
     return added;
   }
 
+  // Price paths for lines saved before v0.7.43, in a small side file (archive lines are never changed).
+  const pathsFile = path.join(dir, 'prices', 'paths.json');
+  function loadPaths() {
+    try {
+      return JSON.parse(fs.readFileSync(pathsFile, 'utf8'));
+    } catch {
+      return {};
+    }
+  }
+  async function backfillPaths(pb, { limit = 400 } = {}) {
+    const have = loadPaths();
+    const noPath = (r) => r.price_1d_before == null && r.price_1h_before == null && r.price_5m_before == null;
+    const lines = list({ months: 3 }).items.filter((r) => noPath(r) && !(r.auction_id in have)).slice(0, limit);
+    let added = 0;
+    for (const r of lines) {
+      try {
+        const it = (await pb.list('items', { filter: 'auction_id = "' + String(r.auction_id).replace(/"/g, '') + '"', fields: 'id,end_time' }))[0];
+        if (!it) {
+          have[r.auction_id] = null;
+          continue;
+        }
+        const hist = await pb.list('history', { filter: 'item = "' + it.id + '"', sort: 'checked_at', fields: 'checked_at,price' });
+        have[r.auction_id] = pathFrom(hist, it.end_time || r.ended_at);
+        added++;
+      } catch (e) {
+        logger.warn('archive.path_failed', { auction: r.auction_id, error: e });
+      }
+    }
+    if (lines.length) {
+      fs.mkdirSync(path.dirname(pathsFile), { recursive: true });
+      fs.writeFileSync(pathsFile, JSON.stringify(have));
+      logger.info('archive.paths', { added });
+    }
+    return added;
+  }
+
   // For the console's "Ended auctions" section (v0.7.25): the last few months, newest first.
   function list({ months = 3 } = {}) {
     const out = [];
+    const paths = loadPaths();
     const d = now();
     for (let i = 0; i < months; i++) {
       const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i, 15)).toISOString().slice(0, 7);
@@ -192,6 +247,10 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
           }
           // Older lines: add the search words, and fix a product name that came out as junk (e.g. "]").
           if (!r.keyword) r.keyword = searchKeyword(r.title_en || r.product || r.title_ja || '');
+          if (r.price_1d_before == null && r.price_1h_before == null && r.price_5m_before == null && paths && paths[r.auction_id]) {
+            const q = paths[r.auction_id];
+            Object.assign(r, { price_1d_before: q.p1d, price_1h_before: q.p1h, price_5m_before: q.p5m });
+          }
           if (String(r.product || '').replace(/[^\p{L}\p{N}]/gu, '').length < 3) r.product = productName(r.title_en || r.title_ja || '') || r.title_en || r.title_ja || '';
           out.push(r);
         } catch {}
@@ -218,7 +277,7 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
     }
   }
 
-  return { record, backfill, list, image, dir };
+  return { record, backfill, backfillPaths, list, image, dir };
 }
 
-module.exports = { createArchive, COLUMNS, summaries, guessCategory };
+module.exports = { createArchive, COLUMNS, summaries, guessCategory, pathFrom };

@@ -10,6 +10,7 @@
 // - if Yahoo asks us to slow down, reads continue one at a time with longer gaps; never a full stop
 
 const { parseAuctionId } = require('./yahoo');
+const { pathFrom } = require('./archive');
 const alerts = require('./alerts');
 const schedule = require('./schedule');
 const { buildEmail } = require('./mail');
@@ -123,7 +124,9 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
   async function keep(item, source) {
     if (!archive) return;
     try {
-      await archive.record(item, { source });
+      // The price path (1 day / 1 hour / 5 min before the end) from the price history (v0.7.43).
+      const hist = item.id ? await pb.list('history', { filter: 'item = "' + item.id + '"', sort: 'checked_at', fields: 'checked_at,price' }).catch(() => []) : [];
+      await archive.record({ ...item, path: pathFrom(hist, item.end_time) }, { source });
     } catch (e) {
       logger.warn('archive.failed', { auction: item.auction_id, error: e });
     }
@@ -228,7 +231,7 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
     if (!fresh.removed && (isNew || (!item.summary_en && (item.summary_tries || 0) < 3))) {
       const aiFail = (tool) => (e) => (log(tool + ': ' + e.message), logger.warn('ai.error', { tool, auction: id, error: e }), '');
       if (!item.title_en) rec.title_en = await ai.translateTitle(fresh.title).catch(aiFail('DeepL'));
-      rec.summary_en = await ai.summarize(fresh).catch(aiFail('Ollama'));
+      rec.summary_en = await ai.summarize({ ...fresh, title_en: rec.title_en || item.title_en || '' }).catch(aiFail('Ollama')); // English title helps (v0.7.43)
       rec.summary_tries = (item.summary_tries || 0) + 1;
       mustSave = true;
     }

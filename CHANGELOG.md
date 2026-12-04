@@ -1,5 +1,12 @@
 # Changelog (watch server)
 
+## 0.7.43 (4 Dec 2026): Sprint 2A part 3 · price climb, Buyee's baht, better Ollama
+- **How low-start auctions climb** (story 6). Ended auctions has a **Low start · ¥1–1,000** filter. Each sold low-start item shows its path: start → 1 day → 1 hour → 5 minutes before the end → final. One line above the list gives the median for all of them (in the data so far: about 30% of the final a day before, 70% an hour before). Honest note: these are the prices at our read times, not every bid; Yahoo's bid list is not read.
+- The path is saved with each new ended auction (3 new columns, from next month's Excel file). Auctions archived before today get it once, 3 minutes after the update, from the price history (a small side file; archive lines are never changed).
+- **Baht like Buyee** (story 7). Every baht price (emails, digests, console, archive) uses Buyee's rate: the market rate + 5.8% (seen 4 Dec: Buyee ฿0.22383 for ¥1, market about ฿0.212). Every email with baht says "Baht at Buyee's rate, about ¥1 = ฿…". Console footer shows the rate and the markup. `BUYEE_FX_MARKUP` in `.env` changes it (0 = market rate). Buyee is never read; the markup is a setting.
+- **Ollama answers in the right language** (story 8). The long Japanese description could push the "answer in English" rule out of the model's memory window. Now: a system rule, the rule first and last, the description cut to 1,500 characters, the English title as a hint, a bigger window (4,096), the model kept in memory for 30 min, low temperature, and one strict retry before giving up. Works with qwen2.5:3b.
+- README brought up to date: 3 priorities, 4 digests, baht rate, Ended auctions.
+
 ## 0.7.42 (4 Dec 2026): Sprint 2A part 2 · read by priority, polite in the evening rush
 - **Read Yahoo by priority** (story 4). High reads as before. Normal: every 15–30 min from 1 to 48 h left, 5 min in the last hour, 1 min in the last 5 min. Low: every 1–2 h from 1 to 48 h left (2–4 h further out), 15 min in the last hour, 2 min in the last 5 min. Every priority keeps the reads at the 1 h / 15 min / 5 min marks and the final read after the end, so every final price is still caught. With most items on Low, daily reads should fall from about 32,000 to well under 10,000.
 - **Polite in Yahoo's evening rush** (story 5). 20 HTTP 500 answers within 5 minutes now count as "Yahoo is busy": the reader slows down (as for a CAPTCHA), then speeds up again after a calm half hour.

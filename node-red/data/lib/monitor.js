@@ -289,6 +289,7 @@ function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, v
       t,
     });
     out.rate = rate;
+    out.rateMarkup = fx && fx.markup != null ? fx.markup : 0; // Buyee's markup on the market rate (v0.7.43)
     return out;
   }
 

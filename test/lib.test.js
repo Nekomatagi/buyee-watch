@@ -251,3 +251,21 @@ test('product name first in subjects (v0.7.23): no seller codes, tags or "Starti
   const e = mail.buildEmail('5m', { auction_id: 'x1', title_en: cases[0][0], price: 12500, bids: 9, end_time: new Date(Date.now() + 5 * 60e3).toISOString(), status: 'running' }, {});
   assert.match(e.subject, /^⏰ 5 min left — ¥12,500 · SEIKO 8F56-0040 /);
 });
+
+test('Ollama (v0.7.43): the language rule is first and last; one strict retry on a wrong-language answer', async () => {
+  const ai = require('../node-red/data/lib/ai');
+  const p = ai.buildPrompt({ title: 'セイコー 腕時計', title_en: 'Seiko watch', condition: '目立った傷なし', description: 'あ'.repeat(5000) });
+  assert.match(p, /^Summarize this Japanese auction listing in EXACTLY 2 short lines of plain English/);
+  assert.match(p, /ENGLISH ONLY\. No Japanese/);
+  assert.match(p, /English title: Seiko watch/);
+  assert.ok(p.length < 2200, 'long descriptions are cut to 1,500 characters');
+  const bodies = [];
+  const answers = ['セイコーの腕時計です。\n動作品。', 'A Seiko watch, working.\nNo returns.'];
+  const fetchImpl = async (u, o) => (bodies.push(JSON.parse(o.body)), { ok: true, json: async () => ({ response: answers.shift() }) });
+  const out = await ai.summarize({ title: 'x', description: 'y' }, { url: 'http://o', model: 'm', fetchImpl });
+  assert.equal(out, 'A Seiko watch, working.\nNo returns.');
+  assert.equal(bodies.length, 2);
+  assert.equal(bodies[1].options.temperature, 0, 'the retry is strict');
+  assert.equal(bodies[0].options.num_ctx, 4096);
+  assert.match(bodies[0].system, /English only/);
+});
