@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.46)
+# Buyee Watch server (v0.7.47)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.47 5 Dec: first phone install (0.7.46, 13:22) failed at restart: Start-ScheduledTask "Buyee Watch server" as SYSTEM = Access is denied; auto go-back to 0.7.45 also could not start; watchdog recovers. Fix: restart.ps1 tries Start-ScheduledTask → schtasks /run → start.ps1 directly (server then runs as SYSTEM until a manual restart/reboot). update-runner.ps1 Note-Who logs runner identity + start task principal (UserId/LogonType/RunLevel) for a lasting fix (maybe run the update task as the user, Highest).
 - v0.7.46 5 Dec: test update for the phone Install button: took() duration on the result card, earlier installs line under Updates. 0.7.45 installed 12:16 by the CEO, remote-update.cmd done (runner heartbeat OK as SYSTEM).
 - v0.7.45 5 Dec: install from the phone. lib/updates.js (info: version, waiting update + first CHANGELOG entry, request file, status, runner heartbeat, installed list; request(install|rollback) writes data/update-request.json). GET /monitor/update, POST /monitor/update/:action (X-Buyee-Watch header). Console: top card (Update ready / steps / result) + Updates row under Server health with Roll back. Windows: remote-update.cmd registers task "Buyee Watch update" (SYSTEM, every minute + at startup) → windows/update-runner.ps1 (heartbeat data/update-runner-seen.txt; request older than 30 min dropped; install-update.ps1 -Unattended → exit 0/2/3/1; checks /monitor/update answers new version within ~3 min, else rollback.ps1 -Pick <before-X snapshot> -NoPrompt -NoStart + restart.ps1 -NoWait; status data/update-status.json, log logs/update-runner.log). Watchdog skips while status running < 15 min. rollback $keep includes install tools. CEO travelling from 5 Dec: deliver updates to D:\buyee-watch\update, CEO taps Install.
 - v0.7.44 4 Dec: lib/fx.js (createFx: rate() = Buyee report < 36 h, else market × (1+learned markup, default BUYEE_FX_MARKUP 5.8); report() via profiles.verifyUser, ≥¥1,000, ±15% of market; data/buyee-rate.json); POST /fx/buyee (build-flows); extension 0.1.7 content.js reads biggest "N YEN (M฿)" pair → background sendRate (quiet, on change or 6 h). Buyee rate 4 Dec = 0.22383 (market 0.211495, +5.83%). Buyee emails to the CEO: only 'Ending soon' 15 min before the end (price ¥, bids, close time), daily saved-search, cart reminders; no per-bid info.

@@ -42,15 +42,33 @@ try {
   if (@(Listening).Count) { throw "The ports are still in use. Restart Windows instead." }
 
   # 2. Start: through the always-on task if there is one, so it runs before sign-in again.
+  # From the console's Install button the update task asks; on 5 Dec Windows answered "Access is
+  # denied" to that, so (v0.7.47) it then tries schtasks, and last starts the server itself,
+  # the same way the watchdog does.
   Write-Host "Starting the server..."
+  $how = 'direct'
   if (Get-ScheduledTask -TaskName $TaskServer -ErrorAction SilentlyContinue) {
-    Start-ScheduledTask -TaskName $TaskServer
-  } else {
+    try {
+      Start-ScheduledTask -TaskName $TaskServer -ErrorAction Stop
+      $how = 'task'
+    } catch {
+      Write-Host "  The start task said: $($_.Exception.Message)" -ForegroundColor Yellow
+      $out = & schtasks.exe /run /tn $TaskServer 2>&1
+      if ($LASTEXITCODE -eq 0) { $how = 'schtasks' } else { Write-Host "  schtasks said: $out" -ForegroundColor Yellow }
+    }
+  }
+  $up = $false
+  if ($how -ne 'direct') {
+    for ($i = 0; $i -lt 8 -and -not $up; $i++) { Start-Sleep -Seconds 5; $up = Health }
+    if (-not $up) { Write-Host "  The task did not start it within 40 s." -ForegroundColor Yellow; $how = 'direct' }
+  }
+  if ($how -eq 'direct') {
+    Write-Host "  Starting it directly (like the watchdog)."
     & "$PSScriptRoot\start.ps1" | Out-Null
   }
+  Write-Host "  Started by: $how"
 
   # 3. Check.
-  $up = $false
   for ($i = 0; $i -lt 12 -and -not $up; $i++) { Start-Sleep -Seconds 5; $up = Health }
   if ($up) { Write-Host "The server is up again." -ForegroundColor Green }
   else { Write-Host "Not answering yet. Wait a minute; if it still is not up, send Claude a screenshot." -ForegroundColor Yellow }

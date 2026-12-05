@@ -1,5 +1,10 @@
 # Changelog (watch server)
 
+## 0.7.47 (5 Dec 2026): Install from the phone, fixed
+- The first install from the phone (0.7.46, 13:22) stopped at "restart": Windows answered "Access is denied" when the update task asked the server's start task to run. The server went back to 0.7.45 by itself and the watchdog started it again.
+- Now the restart tries 3 ways: the start task, then schtasks, then it starts the server itself (the same way the watchdog does). The log also notes how the start task is set up, so the first way can be fixed for good later.
+- Includes 0.7.46 (install time on the result card, earlier installs list).
+
 ## 0.7.46 (5 Dec 2026): First install from the phone (small test update)
 - The result card says how long the install took ("took 1 min 20 s").
 - Server health > Updates lists the earlier installs (version and time).

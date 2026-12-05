@@ -19,6 +19,14 @@ $log = Join-Path $Root "logs\update-runner.log"
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $log) | Out-Null
 Start-Transcript -LiteralPath $log -Append | Out-Null
 
+# Who runs this, and how the server's start task is set up (v0.7.47, to understand "Access is denied").
+function Note-Who {
+  try {
+    $me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+    $t = Get-ScheduledTask -TaskName "Buyee Watch server" -ErrorAction Stop
+    Write-Host ("Runs as $me. Start task: user " + $t.Principal.UserId + ", logon " + $t.Principal.LogonType + ", level " + $t.Principal.RunLevel)
+  } catch { Write-Host "Start task not readable: $($_.Exception.Message)" }
+}
 function Version-Now { (Get-Content -LiteralPath (Join-Path $Root "package.json") -Raw | ConvertFrom-Json).version }
 # The new code is really running when the console's own update card answers with the new version.
 function Answers([string]$want) {
@@ -38,6 +46,7 @@ function Go-Back([string]$snapName, [string]$why) {
   return ($LASTEXITCODE -eq 0)
 }
 
+Note-Who
 $old = Version-Now
 $started = (Get-Date).ToUniversalTime().ToString("o")
 try {
