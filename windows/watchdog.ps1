@@ -19,6 +19,12 @@ function Check { [pscustomobject]@{ pb = (Alive "http://127.0.0.1:8090/api/healt
 $up = (Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
 if ($up.TotalMinutes -lt 5) { exit 0 }
 
+# An install from the console is restarting the server (v0.7.45): leave it alone.
+try {
+  $u = Get-Content -LiteralPath (Join-Path $Root "data\update-status.json") -Raw -ErrorAction Stop | ConvertFrom-Json
+  if ($u.state -eq 'running' -and ((Get-Date).ToUniversalTime() - [datetime]::Parse($u.at).ToUniversalTime()).TotalMinutes -lt 15) { exit 0 }
+} catch { }
+
 $s = Check
 if ($s.pb -and $s.nr) { exit 0 }
 Start-Sleep -Seconds 30

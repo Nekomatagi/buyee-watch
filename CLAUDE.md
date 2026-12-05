@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.44)
+# Buyee Watch server (v0.7.45)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -9,7 +9,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - English title (DeepL) + 2-line summary (Ollama) once per item.
 - Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (137 tests).
 - Customer monitor: http://127.0.0.1:1880/monitor (`lib/monitor.js` + `monitor.html`, Node-RED http nodes from `tools/build-flows.js`).
-- Installs: put changed files in `update\` on the PC; CEO double-clicks `install-update.cmd` (snapshot → copy → restart).
+- Installs: put changed files in `update\` on the PC; CEO double-clicks `install-update.cmd` (snapshot → copy → restart), or taps Install in the console (phone, v0.7.45).
 - Simulator: `npm run simulate` (CEO 77 items + testers A–J, real scheduler, frozen test sets in `tools/sim/sets/`).
 
 ## Where it runs
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.45 5 Dec: install from the phone. lib/updates.js (info: version, waiting update + first CHANGELOG entry, request file, status, runner heartbeat, installed list; request(install|rollback) writes data/update-request.json). GET /monitor/update, POST /monitor/update/:action (X-Buyee-Watch header). Console: top card (Update ready / steps / result) + Updates row under Server health with Roll back. Windows: remote-update.cmd registers task "Buyee Watch update" (SYSTEM, every minute + at startup) → windows/update-runner.ps1 (heartbeat data/update-runner-seen.txt; request older than 30 min dropped; install-update.ps1 -Unattended → exit 0/2/3/1; checks /monitor/update answers new version within ~3 min, else rollback.ps1 -Pick <before-X snapshot> -NoPrompt -NoStart + restart.ps1 -NoWait; status data/update-status.json, log logs/update-runner.log). Watchdog skips while status running < 15 min. rollback $keep includes install tools. CEO travelling from 5 Dec: deliver updates to D:\buyee-watch\update, CEO taps Install.
 - v0.7.44 4 Dec: lib/fx.js (createFx: rate() = Buyee report < 36 h, else market × (1+learned markup, default BUYEE_FX_MARKUP 5.8); report() via profiles.verifyUser, ≥¥1,000, ±15% of market; data/buyee-rate.json); POST /fx/buyee (build-flows); extension 0.1.7 content.js reads biggest "N YEN (M฿)" pair → background sendRate (quiet, on change or 6 h). Buyee rate 4 Dec = 0.22383 (market 0.211495, +5.83%). Buyee emails to the CEO: only 'Ending soon' 15 min before the end (price ¥, bids, close time), daily saved-search, cart reminders; no per-bid info.
 - v0.7.43 4 Dec (Sprint 2A part 3): archive.pathFrom (p1d/p1h/p5m from history; jobs.keep passes item.path) + COLUMNS price_1d/1h/5m_before; archive.backfillPaths → prices/paths.json side file (index.js +3 min); console Low start chip, #arcClimb median line, pathLine per item. index.fx = market × (1+BUYEE_FX_MARKUP/100, default 5.8), fx.markup; mail.buyeeRate/rateLine in alert + digest footers; monitor out.rateMarkup. ai.js SYSTEM prompts, rule first+last, desc ≤1500, num_ctx 4096, keep_alive 30m, strict retry.
 - v0.7.42 4 Dec (Sprint 2A part 2): schedule.LEVEL_RULES (nextCheck level param, from jobs via levelOf); jobs.rushCheck (20×5xx in 5 min → onSlowDown, max every 10 min); closeUnreadable retries 4× within 10 min after end. Ollama model qwen2.5:3b since 4 Dec 14:32 (CEO pulled it).

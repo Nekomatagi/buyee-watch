@@ -1,6 +1,8 @@
 # Puts the watch server back to an earlier snapshot (made by snapshot.cmd).
 # It first snapshots the current state, so a rollback can itself be undone.
 # Run: double-click rollback.cmd
+# From the console (v0.7.45): -Pick <snapshot folder name> -NoPrompt -NoStart (code only, the database stays).
+param([string]$Pick = "", [switch]$NoPrompt, [switch]$NoStart)
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\common.ps1"
 Load-Env
@@ -15,14 +17,19 @@ for ($i = 0; $i -lt $snaps.Count; $i++) {
   $has = if (Test-Path -LiteralPath (Join-Path $snaps[$i].FullName "db.zip")) { "code + database" } else { "code only" }
   Write-Host ("  [{0}] {1}   ({2})" -f ($i + 1), $snaps[$i].Name, $has)
 }
-$pick = Read-Host "Number to go back to (Enter = cancel)"
-if (-not $pick) { Write-Host "Cancelled."; exit 0 }
-$n = 0
-if (-not [int]::TryParse($pick, [ref]$n) -or $n -lt 1 -or $n -gt $snaps.Count) { Write-Host "Not a number from the list. Cancelled."; exit 1 }
-$snap = $snaps[$n - 1]
+if ($Pick) {
+  $snap = $snaps | Where-Object { $_.Name -eq $Pick } | Select-Object -First 1
+  if (-not $snap) { Write-Host "No snapshot named $Pick."; exit 1 }
+} else {
+  $pick = Read-Host "Number to go back to (Enter = cancel)"
+  if (-not $pick) { Write-Host "Cancelled."; exit 0 }
+  $n = 0
+  if (-not [int]::TryParse($pick, [ref]$n) -or $n -lt 1 -or $n -gt $snaps.Count) { Write-Host "Not a number from the list. Cancelled."; exit 1 }
+  $snap = $snaps[$n - 1]
+}
 $dbZip = Join-Path $snap.FullName "db.zip"
 $withDb = $false
-if (Test-Path -LiteralPath $dbZip) {
+if (-not $NoPrompt -and (Test-Path -LiteralPath $dbZip)) {
   $withDb = (Read-Host "Also put the database back to that moment? Say y if the version you leave changed the database. Newer data is set aside, not deleted. [y/N]") -eq 'y'
 }
 
@@ -32,7 +39,8 @@ Write-Host "Saving the current state first..."
 Start-Sleep -Seconds 3
 
 # The snapshot/rollback tools themselves always stay at their newest version.
-$keep = '^(snapshot\.cmd|rollback\.cmd|windows\\snapshot\.ps1|windows\\rollback\.ps1|windows\\common\.ps1)$'
+# Also the install tools (v0.7.45), so installing from the phone keeps working after a rollback.
+$keep = '^(snapshot\.cmd|rollback\.cmd|install-update\.cmd|remote-update\.cmd|windows\\snapshot\.ps1|windows\\rollback\.ps1|windows\\common\.ps1|windows\\install-update\.ps1|windows\\restart\.ps1|windows\\update-runner\.ps1|windows\\remote-update\.ps1|windows\\watchdog\.ps1)$'
 $inSnap = @{}
 $zip = [System.IO.Compression.ZipFile]::OpenRead((Join-Path $snap.FullName "code.zip"))
 try {
@@ -64,4 +72,4 @@ if ($withDb) {
   if (Test-Path -LiteralPath $oldBackups) { Copy-Item -LiteralPath $oldBackups -Destination (Join-Path $PbData "backups") -Recurse -Force }
   Write-Host "Database is back to $($snap.Name). The newer one is kept in $aside" -ForegroundColor Green
 }
-& "$PSScriptRoot\start.ps1"
+if (-not $NoStart) { & "$PSScriptRoot\start.ps1" }

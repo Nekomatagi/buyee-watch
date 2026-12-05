@@ -124,3 +124,18 @@ function Test-SnapFolderOk([string]$path) {
   if ($full -eq (Join-Path $r "snapshots")) { return $true }
   -not ($full -eq $r -or $full.StartsWith($r + '\', [StringComparison]::OrdinalIgnoreCase))
 }
+
+# Progress of an install started from the console (v0.7.45): data\update-status.json, read by the console card.
+function Set-UpdateStatus([string]$State, [string]$Message, [hashtable]$More = @{}) {
+  $f = Join-Path $Root "data\update-status.json"
+  $o = [ordered]@{ state = $State; message = $Message; at = (Get-Date).ToUniversalTime().ToString("o") }
+  if ($State -ne 'running' -or -not $More.ContainsKey('started')) {
+    try {
+      $old = Get-Content -LiteralPath $f -Raw -ErrorAction Stop | ConvertFrom-Json
+      foreach ($k in 'action', 'from', 'to', 'started', 'requested', 'snapshot') { if ($old.$k -and -not $More.ContainsKey($k)) { $o[$k] = $old.$k } }
+    } catch { }
+  }
+  foreach ($k in $More.Keys) { $o[$k] = $More[$k] }
+  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $f) | Out-Null
+  [IO.File]::WriteAllText($f, ($o | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
+}

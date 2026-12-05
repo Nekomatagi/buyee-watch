@@ -368,6 +368,43 @@ web({
   ],
 });
 
+web({
+  key: 'monitorUpdate',
+  url: '/monitor/update',
+  method: 'get',
+  note: 'Updates card: version, what waits in the update folder, progress (v0.7.45). The update task also uses it to check a new version runs.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    '  msg.payload = watch.updates.info();',
+    '} catch (e) {',
+    '  msg.statusCode = 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'monitorUpdateDo',
+  url: '/monitor/update/:action',
+  method: 'post',
+  note: 'Install / Roll back buttons (v0.7.45): only writes the request; the Windows task "Buyee Watch update" does it. POST from the monitor only.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    "if (msg.req.get('X-Buyee-Watch') !== 'monitor') { msg.statusCode = 403; msg.payload = { error: 'Only from the monitor' }; return msg; }",
+    'try {',
+    '  msg.payload = watch.updates.request(msg.req.params.action);',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
 const out = path.join(__dirname, '..', 'node-red', 'data', 'flows.json');
 fs.writeFileSync(out, JSON.stringify(nodes, null, 2) + '\n');
 console.log('wrote ' + out + ' (' + nodes.length + ' nodes)');

@@ -1,4 +1,4 @@
-# Watch server (v0.7.44)
+# Watch server (v0.7.45)
 
 Collects price history for the app's **Watch** tab and sends Gmail alerts.
 Private: keep this folder in the private repo only.
@@ -150,6 +150,7 @@ Open **`Open monitor.url`** in the server folder (or http://127.0.0.1:1880/monit
 ## Day to day
 
 - **Install an update from Claude:** Claude puts the new files in `update\`. Double-click **`install-update.cmd`** and click **Yes**: it takes a snapshot, copies the files in, restarts the server and checks it. A copy of each installed update stays in `updates-installed\`.
+- **Install from your phone (v0.7.45):** once, at home, double-click **`remote-update.cmd`** and click **Yes**. From then on the console (Tailscale, also on the iPhone) shows **Update ready · Install** when Claude has put an update in `update\`. Tap it: within a minute the PC takes a snapshot, copies, restarts and checks. If the new version does not start, it goes back to the snapshot by itself. **Roll back** is under Server health > Updates. Remove with `remote-update.cmd undo`.
 - Restart (after changing `.env`, `check-rules.json` or code): double-click `restart-server.cmd` and click **Yes** on the Windows admin prompt. The server runs "before sign-in", so a normal window may not stop it.
 - Logs (Docker): `docker compose logs -f node-red`
 - Update: `docker compose up -d --build`

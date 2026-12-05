@@ -15,6 +15,7 @@ const { createSentStore } = require('./sent');
 const { createSummary } = require('./summary');
 const { createArchive } = require('./archive');
 const { createStorage } = require('./storage');
+const { createUpdates } = require('./updates');
 const { createProfiles } = require('./profiles');
 const path = require('node:path');
 
@@ -236,4 +237,7 @@ const summary = createSummary({
   defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low',
 });
 
-module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, storage, profiles, fx: fxStore };
+// Install updates from the console, also on the phone (v0.7.45). The Windows task does the work.
+const updates = createUpdates({ root: ROOT, dataDir: DATA_DIR, logger });
+
+module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, storage, profiles, fx: fxStore, updates };

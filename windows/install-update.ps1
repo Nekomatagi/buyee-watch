@@ -4,7 +4,10 @@
 #   3. the server restarts and is checked
 # Needs admin once (Yes on the Windows prompt), like restart-server.cmd.
 # Run: double-click install-update.cmd
-param([switch]$Elevated)
+# From the console's Install button (v0.7.45): -Unattended. No questions, progress goes to
+# data\update-status.json. Exit 0 = installed and answering, 2 = installed but not answering,
+# 3 = nothing waiting, 1 = stopped before anything changed.
+param([switch]$Elevated, [switch]$Unattended)
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\common.ps1"
 
@@ -57,6 +60,7 @@ function Show-Version {
 try {
   $files = @(Get-ChildItem -LiteralPath $update -Recurse -File -ErrorAction SilentlyContinue)
   if ($files.Count -eq 0) {
+    if ($Unattended) { Set-UpdateStatus 'nothing' 'No update was waiting.'; exit 3 }
     Show-Version
     Read-Host "Press Enter to close" | Out-Null
     exit
@@ -73,15 +77,18 @@ try {
 
   # 1. Snapshot first.
   Write-Host "1/3  Snapshot..."
+  if ($Unattended) { Set-UpdateStatus 'running' '1 of 3: Saving a snapshot' @{ step = 1; from = $old; to = $new } }
   & "$PSScriptRoot\snapshot.ps1" -NoPrompt -Label ("before-" + $new)
   $last = Get-Snapshots (Get-SnapSettings).folder | Select-Object -First 1
   if (-not $last -or -not (Test-Path -LiteralPath (Join-Path $last.FullName "db.zip"))) {
+    if ($Unattended) { throw "The snapshot has no database, so nothing was installed." }
     if ((Read-Host "The database was NOT saved in the snapshot. Install anyway? [y/N]") -ne 'y') { throw "Stopped before installing. Nothing was changed." }
   }
 
   # 2. Copy the new files in (only the files in the update folder change).
   Write-Host ""
   Write-Host "2/3  Copying the new files..."
+  if ($Unattended) { Set-UpdateStatus 'running' '2 of 3: Copying the new files' @{ step = 2; snapshot = $last.Name } }
   & robocopy.exe $update $Root /E /NFL /NDL /NJH /NJS /NP | Out-Null
   if ($LASTEXITCODE -ge 8) { throw "Copying failed (robocopy code $LASTEXITCODE). If the server misbehaves, run rollback.cmd." }
   $done = Join-Path $Root ("updates-installed\v" + $new + "_" + (Stamp "yyyyMMdd-HHmmss"))
@@ -92,9 +99,15 @@ try {
   # 3. Restart and check (restart.ps1 waits for "Press Enter to close").
   Write-Host ""
   Write-Host "3/3  Restarting the server..."
+  if ($Unattended) {
+    Set-UpdateStatus 'running' '3 of 3: Restarting the server' @{ step = 3 }
+    & "$PSScriptRoot\restart.ps1" -Elevated -NoWait
+    exit $LASTEXITCODE
+  }
   & "$PSScriptRoot\restart.ps1" -Elevated
 } catch {
   Write-Host ("Stopped: " + $_.Exception.Message) -ForegroundColor Red
+  if ($Unattended) { Set-UpdateStatus 'failed' ("Stopped: " + $_.Exception.Message); exit 1 }
   Write-Host ""
   Read-Host "Press Enter to close" | Out-Null
 }

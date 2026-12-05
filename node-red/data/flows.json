@@ -1201,5 +1201,121 @@
     "x": 690,
     "y": 1980,
     "wires": []
+  },
+  {
+    "id": "monitorUpdate_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Updates card: version, what waits in the update folder, progress (v0.7.45). The update task also uses it to check a new version runs.",
+    "info": "",
+    "x": 330,
+    "y": 2045,
+    "wires": []
+  },
+  {
+    "id": "monitorUpdate_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /monitor/update",
+    "url": "/monitor/update",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 2080,
+    "wires": [
+      [
+        "monitorUpdate_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitorUpdate_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitorUpdate",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\ntry {\n  msg.payload = watch.updates.info();\n} catch (e) {\n  msg.statusCode = 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 2080,
+    "wires": [
+      [
+        "monitorUpdate_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitorUpdate_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 2080,
+    "wires": []
+  },
+  {
+    "id": "monitorUpdateDo_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Install / Roll back buttons (v0.7.45): only writes the request; the Windows task \"Buyee Watch update\" does it. POST from the monitor only.",
+    "info": "",
+    "x": 330,
+    "y": 2145,
+    "wires": []
+  },
+  {
+    "id": "monitorUpdateDo_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "POST /monitor/update/:action",
+    "url": "/monitor/update/:action",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 2180,
+    "wires": [
+      [
+        "monitorUpdateDo_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitorUpdateDo_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitorUpdateDo",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\nif (msg.req.get('X-Buyee-Watch') !== 'monitor') { msg.statusCode = 403; msg.payload = { error: 'Only from the monitor' }; return msg; }\ntry {\n  msg.payload = watch.updates.request(msg.req.params.action);\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 2180,
+    "wires": [
+      [
+        "monitorUpdateDo_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitorUpdateDo_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 2180,
+    "wires": []
   }
 ]

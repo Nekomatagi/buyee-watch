@@ -121,6 +121,24 @@
   .stTop .meter { height: 10px; }
   .stTop .say { margin-top: 8px; font-size: 14px; }
   .warnTxt { color: var(--red); font-weight: 600; }
+  /* Updates from the phone (v0.7.45) */
+  .upd { background: var(--card); border-radius: 18px; padding: 18px 20px; margin: 0 0 22px; display: grid; gap: 10px; }
+  .upd .uh { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .upd h3 { margin: 0; font-size: 19px; letter-spacing: -.01em; }
+  .upd .m { color: var(--muted); font-size: 14px; }
+  .upd ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--text); display: grid; gap: 2px; }
+  .upd .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ubtn { height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--accent-bg); color: var(--accent-ink); font-weight: 700; font-size: 15px; cursor: pointer; }
+  .ubtn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); font-weight: 600; }
+  .ubtn:disabled { opacity: .45; cursor: default; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .steps i { height: 6px; border-radius: 999px; background: var(--line); }
+  .steps i.on { background: var(--accent); }
+  .steps i.now { background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .steps i.now { animation: none; } }
+  .okTxt { color: var(--green); font-weight: 600; }
+
   .hl { display: flex; align-items: center; gap: 14px; }
   .vt { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
   .vt button { width: 34px; height: 28px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; transition: background .15s, color .15s; }
@@ -276,6 +294,7 @@
     <div class="status" id="status"><b></b><span>Loading…</span></div>
   </header>
 
+  <section class="upd" id="upd" hidden aria-live="polite"></section>
   <section class="kpis" id="kpis"></section>
 
   <div class="head">
@@ -337,6 +356,8 @@
       <div class="tmStats" id="tmStats"></div>
     </div>
   </section>
+  <div class="head"><h2>Updates <small id="updVer"></small></h2><small class="status" id="updWhen"></small></div>
+  <div class="list" id="updRow"><div class="empty">Checking…</div></div>
   <div class="head"><h2>Storage <small id="stBudget"></small></h2><small class="status" id="stWhen"></small></div>
   <div class="list" id="storage"><div class="empty">Measuring…</div></div>
   <div class="pcGrid">
@@ -798,6 +819,89 @@ setInterval(() => { if (!document.hidden) load(); }, 10000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); loadArc(); } });
 loadArc();
 setInterval(loadArc, 5 * 60000);
+// ---- Updates from the phone (v0.7.45) ----
+// The Install button only asks; the Windows task "Buyee Watch update" installs within a minute
+// (snapshot, copy, restart, check, and back to the snapshot by itself if the new version does not start).
+const upd = { d: null, ask: '', down: 0, timer: 0 };
+const agoUpd = (iso) => { const s = Math.round((Date.now() - Date.parse(iso)) / 1000); return s < 60 ? s + ' s ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : time(iso); };
+function renderUpdate() {
+  const d = upd.d, box = $('upd');
+  if (!d) {
+    if (upd.down) { box.hidden = false; box.innerHTML = '<div class="uh"><h3>Restarting the server…</h3></div><div class="steps"><i class="on"></i><i class="on"></i><i class="now"></i></div><div class="m">This page comes back by itself in about a minute.</div>'; }
+    return;
+  }
+  const st = d.status || {}, w = d.waiting, ready = d.runner && d.runner.ready;
+  const running = !!d.requested || st.state === 'running';
+  const fresh = st.at && Date.now() - Date.parse(st.at) < 2 * 3600e3;
+  $('updVer').textContent = 'v' + d.version;
+  $('updWhen').textContent = ready ? 'install from the phone: ready' : 'install from the phone: not set up';
+  // Top card: only when there is something to do or to know.
+  let h = '';
+  if (running) {
+    const step = d.requested ? 0 : (st.step || 0);
+    h = '<div class="uh"><h3>' + (st.action === 'rollback' || (d.requested && d.requested.action === 'rollback') ? 'Going back…' : 'Installing v' + esc((d.requested && d.requested.to) || st.to || '') + '…') + '</h3></div>'
+      + '<div class="steps">' + [1, 2, 3].map((n) => '<i class="' + (step > n ? 'on' : step === n ? 'now' : n === 1 && !step ? 'now' : '') + '"></i>').join('') + '</div>'
+      + '<div class="m">' + esc(d.requested ? (ready ? 'Asked. The PC starts within a minute.' : 'Asked, but install from the phone is not set up on the PC yet.') : st.message || '') + '</div>';
+  } else if (w) {
+    const n = w.notes;
+    h = '<div class="uh"><h3>Update ready · v' + esc(w.version) + '</h3><span class="m">now v' + esc(d.version) + ' · ' + w.files + ' files</span></div>'
+      + (n ? '<div class="m">' + esc(n.title) + '</div><ul>' + n.points.map((p) => '<li>' + esc(p.length > 160 ? p.slice(0, 157) + '…' : p) + '</li>').join('') + (n.more ? '<li class="m">and ' + n.more + ' more</li>' : '') + '</ul>' : '')
+      + (fresh && st.state && st.state !== 'done' ? '<div class="warnTxt">' + esc(st.message || '') + '</div>' : '')
+      + '<div class="acts">' + (upd.ask === 'install'
+        ? '<button class="ubtn" data-upd="install">Install now</button><button class="ubtn ghost" data-upd="cancel">Cancel</button><span class="m">The server restarts for about a minute. A snapshot is taken first.</span>'
+        : '<button class="ubtn" data-upd="ask-install"' + (ready ? '' : ' disabled') + '>Install v' + esc(w.version) + '</button>' + (ready ? '' : '<span class="m">Not set up yet: on the PC, double-click remote-update.cmd once.</span>')) + '</div>';
+  } else if (fresh && st.state && st.state !== 'nothing') {
+    const ok = st.state === 'done';
+    h = '<div class="uh"><h3 class="' + (ok ? 'okTxt' : 'warnTxt') + '">' + esc(st.message || '') + '</h3><button class="ubtn ghost" data-upd="hide">OK</button></div>'
+      + '<div class="m">' + esc(time(st.at)) + (st.from && st.to && st.from !== st.to ? ' · v' + esc(st.from) + ' → v' + esc(st.to) : '') + '</div>';
+    try { if (localStorage.getItem('bw.updSeen') === st.at) h = ''; } catch {}
+  }
+  box.hidden = !h;
+  box.innerHTML = h;
+  // Row under Server health: always there, with Roll back.
+  const last = (d.installed || [])[0];
+  $('updRow').innerHTML = '<div class="row"><div class="main"><span class="t">Buyee Watch v' + esc(d.version) + '</span><div class="m">'
+    + (last ? 'Installed ' + esc(last.when) : 'Install date unknown') + ' · ' + (ready ? 'install from the phone: ready, checked ' + esc(agoUpd(d.runner.seen)) : 'install from the phone: not set up (remote-update.cmd)') + '</div></div>'
+    + '<div class="r">' + (upd.ask === 'rollback'
+      ? '<button class="send" data-upd="rollback">Yes, go back</button> <button class="send" data-upd="cancel">Cancel</button>'
+      : '<button class="send" data-upd="ask-rollback"' + (ready && !running ? '' : ' disabled') + '>Roll back</button>') + '</div></div>'
+    + (upd.ask === 'rollback' ? '<div class="row"><div class="main"><div class="m">Goes back to the version before v' + esc(d.version) + ' (code only; your data stays). The server restarts for about a minute.</div></div></div>' : '');
+}
+async function loadUpdate() {
+  clearTimeout(upd.timer);
+  try {
+    const r = await fetch('/monitor/update', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    upd.d = await r.json();
+    upd.down = 0;
+  } catch (e) {
+    // During the restart the server does not answer for a while: that is expected.
+    const was = upd.d && (upd.d.requested || (upd.d.status && upd.d.status.state === 'running'));
+    if (was || upd.down) { upd.d = null; upd.down++; }
+  }
+  renderUpdate();
+  const busy = upd.down || (upd.d && (upd.d.requested || (upd.d.status && upd.d.status.state === 'running')));
+  upd.timer = setTimeout(loadUpdate, busy ? 3000 : 30000);
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-upd]');
+  if (!b) return;
+  const a = b.dataset.upd;
+  if (a === 'ask-install' || a === 'ask-rollback') { upd.ask = a.slice(4); renderUpdate(); return; }
+  if (a === 'cancel') { upd.ask = ''; renderUpdate(); return; }
+  if (a === 'hide') { try { localStorage.setItem('bw.updSeen', upd.d.status.at); } catch {} renderUpdate(); return; }
+  b.disabled = true;
+  try {
+    const r = await fetch('/monitor/update/' + a, { method: 'POST', headers: { 'X-Buyee-Watch': 'monitor' } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+  } catch (err) {
+    alert('Not started: ' + err.message);
+  }
+  upd.ask = '';
+  loadUpdate();
+});
+loadUpdate();
 loadStorage();
 setInterval(loadStorage, 5 * 60000);
 // Blue Normal / High buttons on each item in a customer's sheet (v0.7.21).

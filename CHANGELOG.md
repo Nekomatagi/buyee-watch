@@ -1,5 +1,12 @@
 # Changelog (watch server)
 
+## 0.7.45 (5 Dec 2026): Install updates from your phone
+- **Install button in the console.** When an update waits in the update folder, the console shows "Update ready" with what is new and an **Install** button (tap twice). Works on the iPhone through Tailscale, like the rest of the console.
+- **Same safe steps as install-update.cmd:** snapshot first, copy, restart, then a check that the new version really answers. If it does not answer within about 3 minutes, the server goes back to the snapshot **by itself**. The console shows the 3 steps while it works, and the result after.
+- **Roll back** button under Server health > Updates: back to the version before (code only; your data stays).
+- **One time at home:** double-click remote-update.cmd and click Yes. It adds the Windows task "Buyee Watch update" (runs every minute as SYSTEM, does nothing unless the console asked). install-update.cmd still works as before.
+- The watchdog leaves the server alone while an install restarts it. A rollback keeps the install tools at their newest version.
+
 ## 0.7.44 (4 Dec 2026): Baht exactly like Buyee · extension 0.1.7
 - **Buyee's own rate, not a guess** (CEO: "take the calculation from Buyee so the numbers match"). Buyee does not publish how it sets its rate; it changes it once a day (11:00–12:00 Japan time). The extension now reads it from a price Buyee shows on a page you already have open ("7,000 YEN (1,566.81฿)" → ¥1 = ฿0.22383) and sends the two numbers to the server. Every baht price (emails, digests, console, archive) then uses exactly that rate. The server itself still never reads Buyee.
 - Until the first report, or if none comes for 36 hours: the market rate + the last markup learned from Buyee (5.8% today). Console footer says which one: "Buyee's rate, seen 12:05" or "estimate".

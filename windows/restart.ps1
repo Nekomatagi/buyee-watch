@@ -4,7 +4,7 @@
 # window may not stop it ("Access is denied"), so this asks for admin (one Yes on the Windows
 # prompt), stops the server, and starts it again through the same task, so it keeps running
 # before sign-in.
-param([switch]$Elevated)
+param([switch]$Elevated, [switch]$NoWait)
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\common.ps1"
 $TaskServer = "Buyee Watch server"
@@ -56,6 +56,9 @@ try {
   else { Write-Host "Not answering yet. Wait a minute; if it still is not up, send Claude a screenshot." -ForegroundColor Yellow }
 } catch {
   Write-Host ("Stopped: " + $_.Exception.Message) -ForegroundColor Red
+  $up = $false
 }
+# From the console's Install button (v0.7.45): no window to close; tell the caller if it is up.
+if ($NoWait) { if ($up) { exit 0 } else { exit 2 } }
 Write-Host ""
 Read-Host "Press Enter to close" | Out-Null
