@@ -1317,5 +1317,469 @@
     "x": 690,
     "y": 2180,
     "wires": []
+  },
+  {
+    "id": "extHello_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Extension finds its server (v0.7.48): app name, version, terms version.",
+    "info": "",
+    "x": 330,
+    "y": 2245,
+    "wires": []
+  },
+  {
+    "id": "extHello_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /ext/hello",
+    "url": "/ext/hello",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 2280,
+    "wires": [
+      [
+        "extHello_fn"
+      ]
+    ]
+  },
+  {
+    "id": "extHello_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "extHello",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\ntry {\n  msg.payload = watch.ext.hello();\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message, terms: e.terms };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 2280,
+    "wires": [
+      [
+        "extHello_out"
+      ]
+    ]
+  },
+  {
+    "id": "extHello_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 2280,
+    "wires": []
+  },
+  {
+    "id": "extTermsGet_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Has this signed-in person accepted the current terms? (v0.7.48)",
+    "info": "",
+    "x": 330,
+    "y": 2345,
+    "wires": []
+  },
+  {
+    "id": "extTermsGet_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /ext/terms",
+    "url": "/ext/terms",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 2380,
+    "wires": [
+      [
+        "extTermsGet_fn"
+      ]
+    ]
+  },
+  {
+    "id": "extTermsGet_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "extTermsGet",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\ntry {\n  msg.payload = await watch.ext.termsStatus({ token: msg.req.get('Authorization') || '' });\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message, terms: e.terms };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 2380,
+    "wires": [
+      [
+        "extTermsGet_out"
+      ]
+    ]
+  },
+  {
+    "id": "extTermsGet_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 2380,
+    "wires": []
+  },
+  {
+    "id": "extTermsPost_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "The tick box: records who accepted which terms version, and when (v0.7.48).",
+    "info": "",
+    "x": 330,
+    "y": 2445,
+    "wires": []
+  },
+  {
+    "id": "extTermsPost_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "POST /ext/terms",
+    "url": "/ext/terms",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 2480,
+    "wires": [
+      [
+        "extTermsPost_fn"
+      ]
+    ]
+  },
+  {
+    "id": "extTermsPost_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "extTermsPost",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\ntry {\n  msg.payload = await watch.ext.acceptTerms({ token: msg.req.get('Authorization') || '', version: (msg.payload || {}).version, agent: msg.req.get('User-Agent') || '' });\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message, terms: e.terms };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 2480,
+    "wires": [
+      [
+        "extTermsPost_out"
+      ]
+    ]
+  },
+  {
+    "id": "extTermsPost_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 2480,
+    "wires": []
+  },
+  {
+    "id": "extPbGet_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Only the PocketBase calls the extension needs: sign-in and its own items (v0.7.48). Everything else 404.",
+    "info": "",
+    "x": 330,
+    "y": 2545,
+    "wires": []
+  },
+  {
+    "id": "extPbGet_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /ext/pb/*",
+    "url": "/ext/pb/*",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 2580,
+    "wires": [
+      [
+        "extPbGet_fn"
+      ]
+    ]
+  },
+  {
+    "id": "extPbGet_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "extPbGet",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\ntry {\n  const q = (msg.req.originalUrl.split('?')[1]) || '';\n  const r = await watch.ext.pb({ method: 'GET', path: '/' + msg.req.params[0], query: q, token: msg.req.get('Authorization') || '', body: msg.payload });\n  msg.statusCode = r.status;\n  msg.payload = r.body;\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message, terms: e.terms };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 2580,
+    "wires": [
+      [
+        "extPbGet_out"
+      ]
+    ]
+  },
+  {
+    "id": "extPbGet_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 2580,
+    "wires": []
+  },
+  {
+    "id": "extPbPost_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Only the PocketBase calls the extension needs: sign-in and its own items (v0.7.48). Everything else 404.",
+    "info": "",
+    "x": 330,
+    "y": 2645,
+    "wires": []
+  },
+  {
+    "id": "extPbPost_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "POST /ext/pb/*",
+    "url": "/ext/pb/*",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 2680,
+    "wires": [
+      [
+        "extPbPost_fn"
+      ]
+    ]
+  },
+  {
+    "id": "extPbPost_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "extPbPost",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\ntry {\n  const q = (msg.req.originalUrl.split('?')[1]) || '';\n  const r = await watch.ext.pb({ method: 'POST', path: '/' + msg.req.params[0], query: q, token: msg.req.get('Authorization') || '', body: msg.payload });\n  msg.statusCode = r.status;\n  msg.payload = r.body;\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message, terms: e.terms };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 2680,
+    "wires": [
+      [
+        "extPbPost_out"
+      ]
+    ]
+  },
+  {
+    "id": "extPbPost_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 2680,
+    "wires": []
+  },
+  {
+    "id": "extPbPatch_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Only the PocketBase calls the extension needs: sign-in and its own items (v0.7.48). Everything else 404.",
+    "info": "",
+    "x": 330,
+    "y": 2745,
+    "wires": []
+  },
+  {
+    "id": "extPbPatch_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "PATCH /ext/pb/*",
+    "url": "/ext/pb/*",
+    "method": "patch",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 2780,
+    "wires": [
+      [
+        "extPbPatch_fn"
+      ]
+    ]
+  },
+  {
+    "id": "extPbPatch_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "extPbPatch",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\ntry {\n  const q = (msg.req.originalUrl.split('?')[1]) || '';\n  const r = await watch.ext.pb({ method: 'PATCH', path: '/' + msg.req.params[0], query: q, token: msg.req.get('Authorization') || '', body: msg.payload });\n  msg.statusCode = r.status;\n  msg.payload = r.body;\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message, terms: e.terms };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 2780,
+    "wires": [
+      [
+        "extPbPatch_out"
+      ]
+    ]
+  },
+  {
+    "id": "extPbPatch_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 2780,
+    "wires": []
+  },
+  {
+    "id": "extProfilePicture_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Same as /profile/picture, through the door (v0.7.48).",
+    "info": "",
+    "x": 330,
+    "y": 2845,
+    "wires": []
+  },
+  {
+    "id": "extProfilePicture_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "POST /ext/profile/picture",
+    "url": "/ext/profile/picture",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 2880,
+    "wires": [
+      [
+        "extProfilePicture_fn"
+      ]
+    ]
+  },
+  {
+    "id": "extProfilePicture_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "extProfilePicture",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\ntry {\n  msg.payload = await watch.profiles.save({ token: msg.req.get('Authorization') || '', url: (msg.payload && msg.payload.url) || '' });\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message, terms: e.terms };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 2880,
+    "wires": [
+      [
+        "extProfilePicture_out"
+      ]
+    ]
+  },
+  {
+    "id": "extProfilePicture_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 2880,
+    "wires": []
+  },
+  {
+    "id": "extFxBuyee_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Same as /fx/buyee, through the door (v0.7.48).",
+    "info": "",
+    "x": 330,
+    "y": 2945,
+    "wires": []
+  },
+  {
+    "id": "extFxBuyee_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "POST /ext/fx/buyee",
+    "url": "/ext/fx/buyee",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 2980,
+    "wires": [
+      [
+        "extFxBuyee_fn"
+      ]
+    ]
+  },
+  {
+    "id": "extFxBuyee_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "extFxBuyee",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\ntry {\n  const b = msg.payload || {};\n  msg.payload = await watch.fx.report({ token: msg.req.get('Authorization') || '', yen: b.yen, baht: b.baht });\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message, terms: e.terms };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 2980,
+    "wires": [
+      [
+        "extFxBuyee_out"
+      ]
+    ]
+  },
+  {
+    "id": "extFxBuyee_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 2980,
+    "wires": []
   }
 ]

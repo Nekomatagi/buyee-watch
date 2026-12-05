@@ -16,6 +16,7 @@ const { createSummary } = require('./summary');
 const { createArchive } = require('./archive');
 const { createStorage } = require('./storage');
 const { createUpdates } = require('./updates');
+const { createExtApi } = require('./extapi');
 const { createProfiles } = require('./profiles');
 const path = require('node:path');
 
@@ -186,7 +187,7 @@ async function testEmail() {
 }
 
 // Customer monitor page: http://127.0.0.1:1880/monitor (this PC only).
-const monitor = createMonitor({ pb, jobs, fx, sent, logDir: LOG_DIR, dataDir: DATA_DIR, version });
+const monitor = createMonitor({ pb, jobs, fx, sent, terms: () => (ext ? ext.accepted() : {}), logDir: LOG_DIR, dataDir: DATA_DIR, version });
 
 // PC section of the monitor (v0.7.16): CPU, memory, disks, parts answering, logs.
 const ROOT = path.join(__dirname, '..', '..', '..');
@@ -240,4 +241,7 @@ const summary = createSummary({
 // Install updates from the console, also on the phone (v0.7.45). The Windows task does the work.
 const updates = createUpdates({ root: ROOT, dataDir: DATA_DIR, logger });
 
-module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, storage, profiles, fx: fxStore, updates };
+// The door for the extension from any PC (v0.7.48): /ext, public through Tailscale Funnel.
+const ext = createExtApi({ dataDir: DATA_DIR, pbUrl: env.PB_URL || 'http://pocketbase:8090', version, logger });
+
+module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, storage, profiles, fx: fxStore, updates, ext };

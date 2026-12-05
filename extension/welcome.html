@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Buyee Watch – sign in</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   body { font: 15px/1.5 system-ui, sans-serif; max-width: 560px; margin: 48px auto; padding: 0 20px; color: #1e1e1e; }
   h1 { font-size: 22px; margin-bottom: 4px; }
@@ -13,22 +14,59 @@
   #msg { margin-top: 12px; }
   .err { color: #d93025; }
   .ok { color: #188038; }
+  .terms { max-height: 300px; overflow: auto; border: 1px solid #e3e3e3; border-radius: 8px; padding: 4px 14px; background: #fafafa; font-size: 14px; }
+  .terms ol { padding-left: 20px; }
+  .terms li { margin: 6px 0; }
+  .agree { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; font-weight: 600; }
+  .agree input { width: 20px; height: 20px; margin-top: 2px; accent-color: #f39200; }
+  button:disabled { opacity: .45; cursor: default; }
+  summary { cursor: pointer; color: #666; margin: 8px 0; }
 </style>
 </head>
 <body>
   <h1><img src="icons/icon-48.png" alt="" width="32" height="32" style="vertical-align:-6px;margin-right:8px">Buyee Watch</h1>
   <p class="muted">Version <span id="ver"></span></p>
 
+
+  <div class="box" id="termsBox" hidden>
+    <b>ข้อตกลงการใช้งาน Buyee Watch · ฉบับที่ 1 (5 ธันวาคม 2026)</b>
+    <div class="terms" lang="th">
+      <ol>
+        <li>เจ้าของ: Buyee Watch (ส่วนเสริม Chrome เซิร์ฟเวอร์ อีเมล และข้อมูลในระบบ) เป็นของ Nekomatagi สงวนลิขสิทธิ์ทั้งหมด</li>
+        <li>สิทธิ์ที่ได้รับ: ใช้ได้เฉพาะตัวคุณ ด้วยบัญชี Google ที่เจ้าของเชิญไว้ เพื่อหาสินค้าจากญี่ปุ่น โอนให้คนอื่นไม่ได้ และเจ้าของยกเลิกได้ทุกเมื่อ</li>
+        <li>ห้าม: คัดลอก แก้ไข แกะโค้ด แชร์ ขาย หรือส่งต่อไฟล์และลิงก์ของระบบ สร้างระบบที่ทำงานแบบเดียวกันหรือเลียนแบบ หรือใช้ระบบเพื่อแข่งขันกับเจ้าของ</li>
+        <li>ความลับ: วิธีทำงาน หน้าจอ ข้อมูลราคา และเอกสารของระบบ ห้ามเปิดเผยต่อผู้อื่น ทั้งระหว่างและหลังการใช้งาน</li>
+        <li>ข้อมูลส่วนบุคคล: ระบบเก็บอีเมล ชื่อ และรูปโปรไฟล์ Google ของคุณ รายการที่ติดตาม และประวัติราคา ไว้ในเครื่องเซิร์ฟเวอร์ของเจ้าของ เพื่อส่งอีเมลแจ้งเตือนเท่านั้น ไม่ขายหรือให้ผู้อื่น ขอดูหรือขอลบข้อมูลได้โดยแจ้งเจ้าของ</li>
+        <li>ไม่มีการรับประกัน: อีเมลอาจช้า ผิด หรือไม่มา การเสนอราคาและการซื้อเป็นการตัดสินใจของคุณเอง ทำกับ Buyee โดยตรงตามข้อกำหนดของ Buyee เจ้าของไม่รับผิดชอบความเสียหายจากการใช้ระบบ</li>
+        <li>การสิ้นสุด: เมื่อเจ้าของแจ้งให้เลิก หรือคุณทำผิดข้อตกลง ให้ลบส่วนเสริมออกจาก Chrome ข้อ 3 และ 4 ยังมีผลต่อไป</li>
+        <li>ข้อตกลงนี้ใช้กฎหมายไทย ถ้ามีฉบับใหม่ ระบบจะให้กดยอมรับอีกครั้ง</li>
+      </ol>
+      <details lang="en"><summary>English</summary>
+      <ol>
+        <li>Owner: Buyee Watch (Chrome extension, server, emails and the data in it) belongs to Nekomatagi. All rights reserved.</li>
+        <li>Your licence: for you only, with the Google account the owner invited, to source products from Japan. Not transferable. The owner can end it at any time.</li>
+        <li>Not allowed: copying, changing, reverse-engineering, sharing, selling or passing on the system's files or links; building a system that works the same way or imitates it; using it to compete with the owner.</li>
+        <li>Confidential: how the system works, its screens, price data and documents. Do not disclose them, during or after use.</li>
+        <li>Personal data: the system keeps your Google email, name and profile picture, your watch list and price history on the owner's server, only to send you alerts. Never sold or given to others. Ask the owner to see or delete your data.</li>
+        <li>No warranty: emails can be late, wrong or missing. Bidding and buying are your own decisions, made with Buyee under Buyee's terms. The owner is not liable for losses from using the system.</li>
+        <li>End: when the owner asks you to stop, or you break these terms, remove the extension from Chrome. Points 3 and 4 still apply after that.</li>
+        <li>Thai law applies. A new version of these terms will ask you to accept again.</li>
+      </ol>
+      </details>
+    </div>
+    <label class="agree"><input type="checkbox" id="agree"> <span lang="th">ฉันได้อ่านและยอมรับข้อตกลงการใช้งาน</span></label>
+    <button class="primary" id="acceptOnly" hidden>Accept the terms</button>
+  </div>
   <div class="box" id="signedOut" hidden>
-    <p>Sign in once so the server knows which watch list is yours.</p>
-    <button class="primary" id="signIn">Sign in with Google</button>
+    <p>Sign in once so the server knows which watch list is yours. Tick the terms above first.</p>
+    <button class="primary" id="signIn" disabled>Sign in with Google</button>
   </div>
 
   <div class="box" id="signedIn" hidden>
     <p class="ok">Signed in as <b id="email"></b></p>
-    <p>Now just use Buyee as normal. When you click <b>Watch</b> on an item, it is added to your list here, and you get emails from <b>Buyee Watch</b> 1 hour and 5 minutes before it ends (and when the price jumps).</p>
+    <p>Now just use Buyee as normal. When you click <b>Watch</b> on an item, it is added to your list, and <b>Buyee Watch</b> emails you 4 short digests a day. In the emails you can switch any item to Normal or High for reminders before it ends.</p>
     <p id="picRow" hidden>Your profile picture isn't on the server yet. <button id="addPic">Add my profile picture</button></p>
-    <p class="muted">Using several Chrome windows? Each one signs in with its own Google account. Check the address above is the right one for this window.</p>
+    <p class="muted">Using several Chrome windows? Each one signs in with its own Google account. Check that the email above is the right one for this window.</p>
     <button id="signOut">Sign out</button>
   </div>
 
@@ -38,12 +76,13 @@
     <b>What this extension does</b>
     <ul>
       <li>It notices only Buyee's own "add to / remove from watch list" requests on buyee.jp.</li>
-      <li>It sends only the auction ID to your watch server on this PC (127.0.0.1).</li>
+      <li>It sends only the auction ID to the owner's watch server (on this PC if it runs here, otherwise through its own HTTPS address).</li>
       <li>Remove on Buyee = alerts stop; the price history is kept.</li>
       <li>On Buyee pages you open, it reads Buyee's own baht rate from one shown price, like "7,000 YEN (1,566.81฿)", so the server shows baht exactly like Buyee. Only those two numbers are sent.</li>
-      <li>At sign-in it saves your Google profile picture on the server PC, so your account shows with your picture in the server's console.</li>
+      <li>At sign-in it saves your Google email, name and profile picture on the server PC, so the server knows whose list it is.</li>
       <li>It does not read your Buyee password, payments or other pages.</li>
     </ul>
+    <a href="https://nekomatagi.github.io/privacy.html" target="_blank" rel="noopener">Privacy policy</a>
   </div>
   <script type="module" src="welcome.js"></script>
 </body>

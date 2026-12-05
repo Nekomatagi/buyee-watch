@@ -1,7 +1,40 @@
 // Shared by the background worker and the extension pages.
 
-export const SERVER = 'http://127.0.0.1:8090'; // the watch server on this PC
-export const WATCH = 'http://127.0.0.1:1880'; // the watch server's own pages (profile picture, v0.1.6)
+// Where the watch server is (v0.2.0): on this PC when it runs here, otherwise through its public door
+// (Tailscale Funnel, /ext only). Checked once a day and remembered.
+export const LOCAL_BASE = 'http://127.0.0.1:1880/ext';
+export const PUBLIC_BASE = 'https://desktop-00996mg.tail002cf1.ts.net/ext';
+export const TERMS_VERSION = '1';
+export const PRIVACY_URL = 'https://nekomatagi.github.io/privacy.html';
+
+async function answers(url) {
+  try {
+    const r = await fetch(url + '/hello', { signal: AbortSignal.timeout(2500), cache: 'no-store' });
+    return r.ok && (await r.json()).app === 'buyee-watch';
+  } catch {
+    return false;
+  }
+}
+
+export async function base({ fresh = false } = {}) {
+  const { base: b } = await chrome.storage.local.get('base');
+  if (!fresh && b && Date.now() - b.at < 86400e3) return b.url;
+  const url = (await answers(LOCAL_BASE)) ? LOCAL_BASE : PUBLIC_BASE;
+  await chrome.storage.local.set({ base: { url, at: Date.now() } });
+  return url;
+}
+// PocketBase, through the door: sign-in and your own items only.
+export const pb = async () => (await base()) + '/pb';
+
+// The server's error text, e.g. "This Google account is not invited yet. Ask the owner."
+export async function errorText(res) {
+  try {
+    const j = await res.clone().json();
+    if (j && (j.error || j.message)) return j.error || j.message;
+  } catch {}
+  return 'The watch server said ' + res.status + '.';
+}
+
 export const ID_RE = /^(?:[a-z]\d{9,11}|\d{10})$/; // Yahoo auction IDs
 
 export async function getAuth() {
@@ -27,7 +60,13 @@ export function secondsLeft(token) {
 // interactive false = try quietly with the Google account already signed in (used once after updating,
 // to fetch the profile picture). A quiet sign-in must be the same user, or nothing changes.
 export async function signIn({ interactive = true, expectUserId = '' } = {}) {
-  const methods = await fetch(SERVER + '/api/collections/users/auth-methods').then((r) => r.json());
+  const PB = await pb();
+  let methods;
+  try {
+    methods = await fetch(PB + '/api/collections/users/auth-methods').then((r) => r.json());
+  } catch {
+    throw new Error('Cannot reach the watch server. Check your internet, then try again.');
+  }
   const google = ((methods.oauth2 && methods.oauth2.providers) || []).find((p) => p.name === 'google');
   if (!google) throw new Error('Google sign-in is not set up on the server yet.');
 
@@ -44,7 +83,7 @@ export async function signIn({ interactive = true, expectUserId = '' } = {}) {
   if (back.searchParams.get('error')) throw new Error('Google said: ' + back.searchParams.get('error'));
   if (back.searchParams.get('state') !== google.state) throw new Error('Sign-in check failed. Please try again.');
 
-  const res = await fetch(SERVER + '/api/collections/users/auth-with-oauth2', {
+  const res = await fetch(PB + '/api/collections/users/auth-with-oauth2', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -54,7 +93,7 @@ export async function signIn({ interactive = true, expectUserId = '' } = {}) {
       redirectURL,
     }),
   });
-  if (!res.ok) throw new Error('The server did not accept the sign-in (' + res.status + ').');
+  if (!res.ok) throw new Error(await errorText(res));
   const data = await res.json();
   if (expectUserId && data.record.id !== expectUserId) throw new Error('A different Google account answered; nothing changed.');
   await saveAuth(data.token, data.record);
@@ -65,7 +104,7 @@ export async function signIn({ interactive = true, expectUserId = '' } = {}) {
 // Google profile picture (v0.1.6): the server PC saves it once, for the console's customer cards.
 export async function sendPicture(token, url) {
   if (!url) return false;
-  const res = await fetch(WATCH + '/profile/picture', {
+  const res = await fetch((await base()) + '/profile/picture', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: token },
     body: JSON.stringify({ url }),
@@ -80,7 +119,36 @@ export async function pictureSaved() {
 }
 
 export async function signOut() {
-  await chrome.storage.local.remove(['auth', 'pictureSaved']);
+  await chrome.storage.local.remove(['auth', 'pictureSaved', 'terms']);
+}
+
+// Terms (v0.2.0): the tick box before sign-in. The server keeps who accepted which version, and when.
+export async function termsAccepted() {
+  const { terms } = await chrome.storage.local.get('terms');
+  return Boolean(terms && terms.version === TERMS_VERSION);
+}
+export async function acceptTerms(token) {
+  const res = await fetch((await base()) + '/terms', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: token },
+    body: JSON.stringify({ version: TERMS_VERSION }),
+  });
+  if (!res.ok) throw new Error(await errorText(res));
+  const j = await res.json();
+  await chrome.storage.local.set({ terms: { version: TERMS_VERSION, at: j.at } });
+  return j.at;
+}
+// What the server says (an account may have accepted on another PC).
+export async function serverTerms(token) {
+  try {
+    const res = await fetch((await base()) + '/terms', { headers: { Authorization: token } });
+    if (!res.ok) return null;
+    const j = await res.json();
+    if (j.accepted) await chrome.storage.local.set({ terms: { version: j.terms, at: j.at } });
+    return j;
+  } catch {
+    return null;
+  }
 }
 
 export async function getLog() {

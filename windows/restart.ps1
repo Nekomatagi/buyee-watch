@@ -42,34 +42,38 @@ try {
   if (@(Listening).Count) { throw "The ports are still in use. Restart Windows instead." }
 
   # 2. Start: through the always-on task if there is one, so it runs before sign-in again.
-  # From the console's Install button the update task asks; on 5 Dec Windows answered "Access is
-  # denied" to that, so (v0.7.47) it then tries schtasks, and last starts the server itself,
-  # the same way the watchdog does.
+  # From the console's Install button the update task (SYSTEM) asks. On 5 Dec Windows answered
+  # "Access is denied" to SYSTEM for that task, so (v0.7.48) it then makes its own copy of the start
+  # task for the same Windows user and runs that, and last it starts the server itself (as the
+  # watchdog does). Each way gets 40 seconds to answer.
   Write-Host "Starting the server..."
-  $how = 'direct'
-  if (Get-ScheduledTask -TaskName $TaskServer -ErrorAction SilentlyContinue) {
-    try {
-      Start-ScheduledTask -TaskName $TaskServer -ErrorAction Stop
-      $how = 'task'
-    } catch {
-      Write-Host "  The start task said: $($_.Exception.Message)" -ForegroundColor Yellow
-      $out = & schtasks.exe /run /tn $TaskServer 2>&1
-      if ($LASTEXITCODE -eq 0) { $how = 'schtasks' } else { Write-Host "  schtasks said: $out" -ForegroundColor Yellow }
+  $up = $false
+  function Try-Way([string]$name, [scriptblock]$do) {
+    try { & $do | Out-Null; Write-Host "  Started by: $name" }
+    catch { Write-Host "  $name did not work: $($_.Exception.Message)" -ForegroundColor Yellow; return $false }
+    for ($i = 0; $i -lt 8; $i++) { Start-Sleep -Seconds 5; if (Health) { return $true } }
+    Write-Host "  $name did not answer within 40 s." -ForegroundColor Yellow
+    return $false
+  }
+  $task = Get-ScheduledTask -TaskName $TaskServer -ErrorAction SilentlyContinue
+  if ($task) {
+    $up = Try-Way 'the start task' { Start-ScheduledTask -TaskName $TaskServer -ErrorAction Stop }
+    if (-not $up -and $task.Principal.UserId) {
+      $up = Try-Way 'a copy of the start task' {
+        $helper = "Buyee Watch start (update)"
+        $pr = New-ScheduledTaskPrincipal -UserId $task.Principal.UserId -LogonType $task.Principal.LogonType -RunLevel Limited
+        $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
+        Register-ScheduledTask -TaskName $helper -Action $task.Actions -Principal $pr -Settings $set -Force -ErrorAction Stop | Out-Null
+        Start-ScheduledTask -TaskName $helper -ErrorAction Stop
+      }
     }
   }
-  $up = $false
-  if ($how -ne 'direct') {
-    for ($i = 0; $i -lt 8 -and -not $up; $i++) { Start-Sleep -Seconds 5; $up = Health }
-    if (-not $up) { Write-Host "  The task did not start it within 40 s." -ForegroundColor Yellow; $how = 'direct' }
+  if (-not $up) {
+    $up = Try-Way 'starting it directly' { & "$PSScriptRoot\start.ps1" | Out-Null }
   }
-  if ($how -eq 'direct') {
-    Write-Host "  Starting it directly (like the watchdog)."
-    & "$PSScriptRoot\start.ps1" | Out-Null
-  }
-  Write-Host "  Started by: $how"
 
   # 3. Check.
-  for ($i = 0; $i -lt 12 -and -not $up; $i++) { Start-Sleep -Seconds 5; $up = Health }
+  for ($i = 0; $i -lt 4 -and -not $up; $i++) { Start-Sleep -Seconds 5; $up = Health }
   if ($up) { Write-Host "The server is up again." -ForegroundColor Green }
   else { Write-Host "Not answering yet. Wait a minute; if it still is not up, send Claude a screenshot." -ForegroundColor Yellow }
 } catch {

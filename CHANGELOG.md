@@ -1,5 +1,13 @@
 # Changelog (watch server)
 
+## 0.7.48 (5 Dec 2026): Friends can use the extension from their own PC · terms · install from the phone, take 3
+- **A door for the extension (/ext).** Through Tailscale Funnel, only the calls the extension needs reach the server: Google sign-in and the person's own items. PocketBase, the console and the Node-RED editor stay private. Anything else answers "Not available".
+- **Invited people only.** A Google account must be on the invite list (data/allowed-emails.json) to sign in. Everyone who was already a customer stays in.
+- **Terms before use.** Adding or changing items needs the current terms (v1) accepted. Each acceptance is kept in data/terms-accepted.jsonl (who, email, version, time). The console's customer cards say "terms v1 accepted".
+- **Extension 0.2.0** (ready for the Chrome Web Store): finds the server by itself, Thai terms with a tick box before "Sign in with Google", clear messages. `npm run pack-extension` makes the store zip.
+- **Install from the phone, take 3.** If Windows refuses the start task again, the restart now makes its own copy of the start task for the same Windows user and runs that; last, it starts the server directly. No more crash on the way (the 0.7.47 problem).
+- The update task can also put new public paths online when asked (public-links, used once for /ext).
+
 ## 0.7.47 (5 Dec 2026): Install from the phone, fixed
 - The first install from the phone (0.7.46, 13:22) stopped at "restart": Windows answered "Access is denied" when the update task asked the server's start task to run. The server went back to 0.7.45 by itself and the watchdog started it again.
 - Now the restart tries 3 ways: the start task, then schtasks, then it starts the server itself (the same way the watchdog does). The log also notes how the start task is set up, so the first way can be fixed for good later.

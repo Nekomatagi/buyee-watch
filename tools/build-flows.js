@@ -405,6 +405,160 @@ web({
   ],
 });
 
+web({
+  key: 'extHello',
+  url: '/ext/hello',
+  method: 'get',
+  note: 'Extension finds its server (v0.7.48): app name, version, terms version.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    '  msg.payload = watch.ext.hello();',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extTermsGet',
+  url: '/ext/terms',
+  method: 'get',
+  note: 'Has this signed-in person accepted the current terms? (v0.7.48)',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  msg.payload = await watch.ext.termsStatus({ token: msg.req.get('Authorization') || '' });",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extTermsPost',
+  url: '/ext/terms',
+  method: 'post',
+  note: 'The tick box: records who accepted which terms version, and when (v0.7.48).',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  msg.payload = await watch.ext.acceptTerms({ token: msg.req.get('Authorization') || '', version: (msg.payload || {}).version, agent: msg.req.get('User-Agent') || '' });",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extPbGet',
+  url: '/ext/pb/*',
+  method: 'get',
+  note: 'Only the PocketBase calls the extension needs: sign-in and its own items (v0.7.48). Everything else 404.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  const q = (msg.req.originalUrl.split('?')[1]) || '';",
+    "  const r = await watch.ext.pb({ method: 'GET', path: '/' + msg.req.params[0], query: q, token: msg.req.get('Authorization') || '', body: msg.payload });",
+    '  msg.statusCode = r.status;',
+    '  msg.payload = r.body;',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extPbPost',
+  url: '/ext/pb/*',
+  method: 'post',
+  note: 'Only the PocketBase calls the extension needs: sign-in and its own items (v0.7.48). Everything else 404.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  const q = (msg.req.originalUrl.split('?')[1]) || '';",
+    "  const r = await watch.ext.pb({ method: 'POST', path: '/' + msg.req.params[0], query: q, token: msg.req.get('Authorization') || '', body: msg.payload });",
+    '  msg.statusCode = r.status;',
+    '  msg.payload = r.body;',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extPbPatch',
+  url: '/ext/pb/*',
+  method: 'patch',
+  note: 'Only the PocketBase calls the extension needs: sign-in and its own items (v0.7.48). Everything else 404.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  const q = (msg.req.originalUrl.split('?')[1]) || '';",
+    "  const r = await watch.ext.pb({ method: 'PATCH', path: '/' + msg.req.params[0], query: q, token: msg.req.get('Authorization') || '', body: msg.payload });",
+    '  msg.statusCode = r.status;',
+    '  msg.payload = r.body;',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extProfilePicture',
+  url: '/ext/profile/picture',
+  method: 'post',
+  note: 'Same as /profile/picture, through the door (v0.7.48).',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  msg.payload = await watch.profiles.save({ token: msg.req.get('Authorization') || '', url: (msg.payload && msg.payload.url) || '' });",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extFxBuyee',
+  url: '/ext/fx/buyee',
+  method: 'post',
+  note: 'Same as /fx/buyee, through the door (v0.7.48).',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  const b = msg.payload || {};",
+    "  msg.payload = await watch.fx.report({ token: msg.req.get('Authorization') || '', yen: b.yen, baht: b.baht });",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
 const out = path.join(__dirname, '..', 'node-red', 'data', 'flows.json');
 fs.writeFileSync(out, JSON.stringify(nodes, null, 2) + '\n');
 console.log('wrote ' + out + ' (' + nodes.length + ' nodes)');

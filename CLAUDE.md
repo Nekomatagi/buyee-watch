@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.47)
+# Buyee Watch server (v0.7.48)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.48 5 Dec: friend access + Web Store prep (CEO: "do things properly", full permission to install + publish). lib/extapi.js: /ext/hello, /ext/terms (GET status, POST accept v1 → data/terms-accepted.jsonl), /ext/pb/* whitelist proxy (users auth-methods/oauth2/refresh, own items GET/POST/PATCH; writes need terms 428 + invited; owner must be self), /ext/profile/picture, /ext/fx/buyee. Invite list data/allowed-emails.json ({emails:[]}); users created before 2026-12-05T07:00Z grandfathered. Monitor cards show terms. public-links.ps1 adds Funnel /ext (+ -NoPrompt); update-runner action public-links. restart.ps1: Start-ScheduledTask → helper task "Buyee Watch start (update)" (same user/LogonType, Limited) → start.ps1 direct; all try/catch. Extension 0.2.0: base() LOCAL 127.0.0.1:1880/ext or PUBLIC https://desktop-00996mg.tail002cf1.ts.net/ext (daily), terms tick box, errorText; tools/pack-extension.js → out/*.zip without key. Store ID differs from the key's ID: add https://<store-id>.chromiumapp.org/ to the Google OAuth client.
 - 5 Dec 13:32: 0.7.47 phone install also failed (PS 5.1: schtasks stderr with ErrorActionPreference Stop throws, so the direct start never ran). Server back 13:38 by watchdog, on 0.7.45 code (restart.ps1 + update-runner.ps1 kept at 0.7.47 by rollback $keep; manual restart unaffected). PAUSED by the CEO. Next: wrap schtasks in try/catch, start.ps1 fallback, or run the update task as the user (S4U/Highest); test the restart path before asking the CEO to tap again. Do not put updates in update\ meanwhile without telling him.
 - v0.7.47 5 Dec: first phone install (0.7.46, 13:22) failed at restart: Start-ScheduledTask "Buyee Watch server" as SYSTEM = Access is denied; auto go-back to 0.7.45 also could not start; watchdog recovers. Fix: restart.ps1 tries Start-ScheduledTask → schtasks /run → start.ps1 directly (server then runs as SYSTEM until a manual restart/reboot). update-runner.ps1 Note-Who logs runner identity + start task principal (UserId/LogonType/RunLevel) for a lasting fix (maybe run the update task as the user, Highest).
 - v0.7.46 5 Dec: test update for the phone Install button: took() duration on the result card, earlier installs line under Updates. 0.7.45 installed 12:16 by the CEO, remote-update.cmd done (runner heartbeat OK as SYSTEM).

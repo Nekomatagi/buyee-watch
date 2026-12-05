@@ -3,7 +3,7 @@
 // and copies the auction ID to your list on the watch server.
 // It never calls Buyee itself. From Buyee pages it only learns Buyee's baht rate (v0.1.7, see content.js).
 
-import { SERVER, WATCH, ID_RE, getAuth, saveAuth, secondsLeft, signIn, pictureSaved } from './shared.js';
+import { base, pb, errorText, ID_RE, getAuth, saveAuth, secondsLeft, signIn, pictureSaved } from './shared.js';
 
 const BUYEE_API = 'https://buyee.jp/api/v1/watch_list/';
 const FILTER = { urls: [BUYEE_API + 'add*', BUYEE_API + 'remove*'] };
@@ -95,7 +95,7 @@ async function sendRate(yen, baht) {
   // Quiet: never opens the sign-in page for this; skips when not signed in or the sign-in is old.
   const a = await getAuth();
   if (!a || secondsLeft(a.token) < 60) return;
-  const res = await fetch(WATCH + '/fx/buyee', {
+  const res = await fetch((await base()) + '/fx/buyee', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: a.token },
     body: JSON.stringify({ yen, baht }),
@@ -112,7 +112,7 @@ async function auth() {
     throw new Error('Please sign in first. The sign-in page is open.');
   }
   if (secondsLeft(a.token) < 2 * 86400) {
-    const res = await fetch(SERVER + '/api/collections/users/auth-refresh', { method: 'POST', headers: { Authorization: a.token } });
+    const res = await fetch((await pb()) + '/api/collections/users/auth-refresh', { method: 'POST', headers: { Authorization: a.token } });
     if (!res.ok) {
       await chrome.storage.local.remove('auth');
       chrome.tabs.create({ url: 'welcome.html' });
@@ -128,15 +128,21 @@ async function auth() {
 async function api(a, path, method = 'GET', body) {
   let res;
   try {
-    res = await fetch(SERVER + path, {
+    res = await fetch((await pb()) + path, {
       method,
       headers: { 'Content-Type': 'application/json', Authorization: a.token },
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new Error('Cannot reach the watch server. Is it running on this PC?');
+    await base({ fresh: true }).catch(() => {}); // look for the server again next time
+    throw new Error('Cannot reach the watch server. Check your internet.');
   }
-  if (!res.ok) throw new Error('Watch server said ' + res.status + ': ' + (await res.text()).slice(0, 120));
+  // Terms not accepted yet (v0.2.0): open the page with the tick box.
+  if (res.status === 428) {
+    chrome.tabs.create({ url: 'welcome.html' });
+    throw new Error('Please accept the terms first. The page is open.');
+  }
+  if (!res.ok) throw new Error(await errorText(res));
   return res.status === 204 ? null : res.json();
 }
 

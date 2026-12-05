@@ -1,5 +1,11 @@
 # Changelog (Chrome extension)
 
+## 0.2.0 (5 Dec 2026): Works from any PC · terms before sign-in · ready for the Chrome Web Store
+- Finds the watch server by itself: on this PC when the server runs here, otherwise through the server's own HTTPS door (/ext, only sign-in and your own items). Friends can use it from their own PC.
+- Terms of use (Thai, with English) and a tick box before "Sign in with Google". The server keeps who accepted which version, and when. Accounts already signed in see the terms once, with an Accept button.
+- Only invited Google accounts can sign in (the owner invites by email).
+- Clear messages from the server (for example "not invited yet"), and a link to the privacy policy.
+
 ## 0.1.7 (4 Dec 2026)
 - Baht like Buyee: on Buyee pages you already have open, it reads Buyee's own rate from one shown price ("7,000 YEN (1,566.81฿)") and sends the two numbers to the server on this PC. Sent only when the rate changes (Buyee changes it once a day) or every 6 hours, only while signed in, and it never opens a page or loads anything from Buyee for this.
 

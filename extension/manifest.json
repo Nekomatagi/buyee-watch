@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Buyee Watch",
-  "version": "0.1.7",
+  "version": "0.2.0",
   "description": "When you add an item to your Buyee watch list, it also goes to your Buyee Watch server for price history and email alerts.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -17,8 +17,8 @@
   ],
   "host_permissions": [
     "https://buyee.jp/*",
-    "http://127.0.0.1:8090/*",
-    "http://127.0.0.1:1880/*"
+    "http://127.0.0.1:1880/*",
+    "https://desktop-00996mg.tail002cf1.ts.net/*"
   ],
   "background": {
     "service_worker": "background.js",

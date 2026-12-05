@@ -475,7 +475,7 @@ function cardHtml(c) {
   return '<button class="card" data-customer="' + esc(c.id || 'none') + '">'
     + '<div class="who">' + avatar(c) + '<div><span class="nm">' + esc(c.name) + '</span><span class="em">' + esc(c.email) + '</span></div></div>'
     + '<div class="big"><div class="n">' + c.watching + '</div><div class="l">watching</div></div>'
-    + '<div class="sub one">Latest added ' + ago(c.lastAdded) + '</div>'
+    + '<div class="sub one">Latest added ' + ago(c.lastAdded) + (c.terms ? ' · terms v' + esc(c.terms.version) + ' accepted' : '') + '</div>'
     + '<div class="facts">'
     + '<div><b>' + c.emails24h + '</b><span title="last 24 hours">emails</span></div>'
     + '<div><b>' + c.shared + '</b><span>shared</span></div>'

@@ -1,4 +1,4 @@
-import { SERVER, getAuth, getLog } from './shared.js';
+import { pb, getAuth, getLog } from './shared.js';
 
 chrome.action.setBadgeText({ text: '' });
 
@@ -11,7 +11,7 @@ if (a) {
   const count = document.getElementById('count');
   try {
     const filter = 'status != "ended" && status != "error" && (alert_1h = true || alert_5m = true || alert_jump = true)';
-    const res = await fetch(SERVER + '/api/collections/items/records?perPage=1&fields=id&filter=' + encodeURIComponent(filter), {
+    const res = await fetch((await pb()) + '/api/collections/items/records?perPage=1&fields=id&filter=' + encodeURIComponent(filter), {
       headers: { Authorization: a.token },
     });
     if (res.status === 401 || res.status === 403) {
@@ -23,7 +23,7 @@ if (a) {
       count.innerHTML = 'Watching <b>' + Number(n) + '</b> item' + (n === 1 ? '' : 's');
     }
   } catch {
-    count.textContent = 'Watch server not reachable on this PC.';
+    count.textContent = 'Watch server not reachable. Check your internet.';
     count.className = 'err';
   }
   count.hidden = false;

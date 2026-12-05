@@ -120,7 +120,7 @@ function emailOwner(e, ownersOf, maskOwners) {
 }
 
 // Builds everything the overview shows. Pure: data in, summary out (easy to test).
-function summarize({ users, items, events, stats, storage, version, uptimeSec, t }) {
+function summarize({ users, items, events, stats, storage, version, uptimeSec, t, terms = {} }) {
   // Two Google accounts can have the same name: then the masked address tells them apart.
   const nameCount = new Map();
   for (const u of users) if (u.name) nameCount.set(u.name, (nameCount.get(u.name) || 0) + 1);
@@ -173,6 +173,7 @@ function summarize({ users, items, events, stats, storage, version, uptimeSec, t
       emails24h: sentBy.get(u.id) || 0,
       level: u.id ? LEVELS[levelOf(u, 'low')].name : '', // the customer's default priority (v0.7.21)
       lastAdded,
+      terms: u.id && terms[u.id] ? { version: terms[u.id].version, at: terms[u.id].at } : null, // accepted terms (v0.7.48)
       next: next ? { auction: next.auction_id, title: titleOf(next), price: next.price || 0, bids: next.bids || 0, end: next.end_time } : null,
     };
   };
@@ -253,7 +254,7 @@ function summarize({ users, items, events, stats, storage, version, uptimeSec, t
   };
 }
 
-function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, version = '?', now = () => new Date(), uptime = () => process.uptime(), cacheMs = 5000 }) { // 5 s: near real time (v0.7.41)
+function createMonitor({ pb, jobs, fx, sent = null, terms = () => ({}), logDir, dataDir, diskPath, version = '?', now = () => new Date(), uptime = () => process.uptime(), cacheMs = 5000 }) { // 5 s: near real time (v0.7.41)
   const tail = createEventTail(logDir);
   let sizes = { at: 0, value: null };
   let cache = { at: 0, value: null, pending: null };
@@ -287,6 +288,7 @@ function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, v
       version,
       uptimeSec: Math.round(uptime()),
       t,
+      terms: (() => { try { return terms() || {}; } catch { return {}; } })(),
     });
     out.rate = rate;
     out.rateInfo = fx && fx.info ? await fx.info().catch(() => null) : null; // from Buyee, or an estimate (v0.7.44)

@@ -4,6 +4,7 @@
 #   install   the same steps as install-update.cmd (snapshot, copy, restart), then a check that the
 #             new version answers. If it does not within 3 minutes, back to the snapshot by itself.
 #   rollback  back to the snapshot taken before the version you have now (code only; data stays).
+#   public-links  (v0.7.48) runs public-links.ps1 again, so new public paths (like /ext) go online.
 # Progress: data\update-status.json (the console shows it). Log: logs\update-runner.log.
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\common.ps1"
@@ -72,6 +73,11 @@ try {
       if ($ok) { Set-UpdateStatus 'rolled-back' "v$new did not start, so the server went back to v$old by itself. Nothing was lost. Tell Claude." }
       else { Set-UpdateStatus 'failed' "v$new did not start and going back did not work either. The watchdog keeps trying; tell Claude." }
     }
+  } elseif ($req.action -eq 'public-links') {
+    Set-UpdateStatus 'running' 'Putting the public paths online' @{ action = 'public-links'; requested = "$($req.at)"; started = $started; from = $old; to = $old; step = 1 }
+    & "$PSScriptRoot\public-links.ps1" -NoPrompt | Out-Null
+    if ($LASTEXITCODE -eq 0 -or $LASTEXITCODE -eq $null) { Set-UpdateStatus 'done' 'Public paths are online (/alerts and /ext).' }
+    else { Set-UpdateStatus 'failed' "public-links stopped (code $LASTEXITCODE). Tailscale may ask to allow Funnel; tell Claude." }
   } elseif ($req.action -eq 'rollback') {
     $snap = Get-Snapshots (Get-SnapSettings).folder | Where-Object { $_.Name -like "*_before-$old" } | Select-Object -First 1
     if (-not $snap) { Set-UpdateStatus 'failed' "No snapshot from before v$old was found, so nothing was changed." @{ action = 'rollback'; started = $started; from = $old; to = '' }; exit 0 }
