@@ -1,4 +1,4 @@
-# Watch server (v0.7.45)
+# Watch server (v0.7.46)
 
 Collects price history for the app's **Watch** tab and sends Gmail alerts.
 Private: keep this folder in the private repo only.

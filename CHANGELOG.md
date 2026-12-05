@@ -1,5 +1,10 @@
 # Changelog (watch server)
 
+## 0.7.46 (5 Dec 2026): First install from the phone (small test update)
+- The result card says how long the install took ("took 1 min 20 s").
+- Server health > Updates lists the earlier installs (version and time).
+- Made small on purpose, to try the new Install button safely before you travel.
+
 ## 0.7.45 (5 Dec 2026): Install updates from your phone
 - **Install button in the console.** When an update waits in the update folder, the console shows "Update ready" with what is new and an **Install** button (tap twice). Works on the iPhone through Tailscale, like the rest of the console.
 - **Same safe steps as install-update.cmd:** snapshot first, copy, restart, then a check that the new version really answers. If it does not answer within about 3 minutes, the server goes back to the snapshot **by itself**. The console shows the 3 steps while it works, and the result after.

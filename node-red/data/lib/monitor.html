@@ -824,6 +824,13 @@ setInterval(loadArc, 5 * 60000);
 // (snapshot, copy, restart, check, and back to the snapshot by itself if the new version does not start).
 const upd = { d: null, ask: '', down: 0, timer: 0 };
 const agoUpd = (iso) => { const s = Math.round((Date.now() - Date.parse(iso)) / 1000); return s < 60 ? s + ' s ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : time(iso); };
+// How long an install from the phone took, e.g. " · took 1 min 20 s" (v0.7.46).
+function took(st) {
+  const ms = Date.parse(st.at) - Date.parse(st.started);
+  if (!st.started || !(ms > 0) || ms > 3600e3) return '';
+  const sec = Math.round(ms / 1000);
+  return ' · took ' + (sec >= 60 ? Math.floor(sec / 60) + ' min ' : '') + (sec % 60) + ' s';
+}
 function renderUpdate() {
   const d = upd.d, box = $('upd');
   if (!d) {
@@ -853,7 +860,7 @@ function renderUpdate() {
   } else if (fresh && st.state && st.state !== 'nothing') {
     const ok = st.state === 'done';
     h = '<div class="uh"><h3 class="' + (ok ? 'okTxt' : 'warnTxt') + '">' + esc(st.message || '') + '</h3><button class="ubtn ghost" data-upd="hide">OK</button></div>'
-      + '<div class="m">' + esc(time(st.at)) + (st.from && st.to && st.from !== st.to ? ' · v' + esc(st.from) + ' → v' + esc(st.to) : '') + '</div>';
+      + '<div class="m">' + esc(time(st.at)) + (st.from && st.to && st.from !== st.to ? ' · v' + esc(st.from) + ' → v' + esc(st.to) : '') + took(st) + '</div>';
     try { if (localStorage.getItem('bw.updSeen') === st.at) h = ''; } catch {}
   }
   box.hidden = !h;
@@ -865,7 +872,9 @@ function renderUpdate() {
     + '<div class="r">' + (upd.ask === 'rollback'
       ? '<button class="send" data-upd="rollback">Yes, go back</button> <button class="send" data-upd="cancel">Cancel</button>'
       : '<button class="send" data-upd="ask-rollback"' + (ready && !running ? '' : ' disabled') + '>Roll back</button>') + '</div></div>'
-    + (upd.ask === 'rollback' ? '<div class="row"><div class="main"><div class="m">Goes back to the version before v' + esc(d.version) + ' (code only; your data stays). The server restarts for about a minute.</div></div></div>' : '');
+    + (upd.ask === 'rollback' ? '<div class="row"><div class="main"><div class="m">Goes back to the version before v' + esc(d.version) + ' (code only; your data stays). The server restarts for about a minute.</div></div></div>' : '')
+    // Earlier installs (v0.7.46), newest first.
+    + ((d.installed || []).length > 1 ? '<div class="row"><div class="main"><div class="m">Earlier: ' + d.installed.slice(1, 4).map((x) => 'v' + esc(x.version) + ' on ' + esc(x.when)).join(' · ') + '</div></div></div>' : '');
 }
 async function loadUpdate() {
   clearTimeout(upd.timer);
