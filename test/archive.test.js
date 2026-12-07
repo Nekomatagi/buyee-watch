@@ -53,13 +53,6 @@ test('archive: summaries lose "Line 1:" labels; a Japanese "English" summary mov
   assert.deepEqual(summaries({ summary_en: 'Line 1: 動作未確認です。\nLine 2: 返品不可。' }), { en: '', ja: '動作未確認です。\n返品不可。' });
   assert.deepEqual(summaries({ summary_en: '这是一枚手表' }), { en: '', ja: '' });
 });
-test('ai: a summary in the wrong language is refused', () => {
-  const { rightLanguage } = require('../node-red/data/lib/ai');
-  assert.equal(rightLanguage('A Seiko watch.', 'en'), true);
-  assert.equal(rightLanguage('腕時計です。', 'en'), false);
-  assert.equal(rightLanguage('腕時計です。', 'ja'), true);
-  assert.equal(rightLanguage('这是手表', 'ja'), false);
-});
 
 test('archive: list for the console (newest first), photos only by safe names, category guess (v0.7.25)', async () => {
   const { guessCategory } = require('../node-red/data/lib/archive');

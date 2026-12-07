@@ -150,8 +150,8 @@ const jobs = createJobs({
   readItem: (id) => yahoo.fetchItem(id),
   ai: {
     translateTitle: (text) => ai.translateTitle(text, { key: env.DEEPL_API_KEY }),
-    summarize: (item) => ai.summarize(item, { url: env.OLLAMA_URL || 'http://ollama:11434', model: env.OLLAMA_MODEL }),
-    summarizeJa: (item) => ai.summarize(item, { url: env.OLLAMA_URL || 'http://ollama:11434', model: env.OLLAMA_MODEL, lang: 'ja' }),
+    // English + Japanese 2-line summaries in one model call (v0.7.56).
+    summarizeBoth: (item) => ai.summarizeBoth(item, { url: env.OLLAMA_URL || 'http://ollama:11434', model: env.OLLAMA_MODEL }),
   },
   config: {
     defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low', // v0.7.40: everyone starts on Low (the 4 digests); Normal / High one click away

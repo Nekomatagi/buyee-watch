@@ -1,5 +1,13 @@
 # Changelog (watch server)
 
+## 0.7.56 (8 Dec 2026): One good summary, one model call
+- **Ollama is asked once per item**, and that one answer gives both the English lines (for buyers) and the Japanese lines (for the price archive). Before, it was 2 calls (English, Japanese) plus retries.
+- **Better answers from that one call**, tested on 8 real listings on your PC (8 of 8 right language, about 2 seconds each):
+  - The listing is cleaned first: shipping tables, payment, cancellation and greeting text are dropped, so the model reads only about the item.
+  - "Seller facts" are written out in plain English from keywords: does not work (不動), not tested (動作未確認), sold as junk, powers on, works, no returns. A 不動 Seiko is now "does not work", not "fine".
+  - One worked example shows the model exactly what a good answer looks like, and the answer has a fixed shape.
+- **No repeats**: no second "stricter" call, no retries, no repair job. If one language comes out wrong, that part stays empty. Only when Ollama can't be reached at all (switched off) does the server ask again, at most once every 30 minutes.
+
 ## 0.7.55 (8 Dec 2026): English summaries repaired
 - **Ollama is working** (checked 8 Dec 00:35: qwen2.5:3b answers in about 6 seconds, on the graphics card). The missing English lines came from before 4 Dec: the small model then often answered in Japanese or Chinese, and those answers were kept as "done", so they were never made again.
 - Now a summary in the wrong language is made again, one item every 30 seconds, so reads stay on time (up to 3 tries per item). If a retry fails, the old text stays. Each repair is logged as ai.repaired.

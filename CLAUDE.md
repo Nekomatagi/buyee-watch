@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.55)
+# Buyee Watch server (v0.7.56)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -6,7 +6,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 ## What it does
 - Reads watched Yahoo Auctions items on a per-auction schedule (`check-rules.json`: 30 min → 2 h far away, 5 → 15 min, 1 min in the last hour, 5 s in the last 5 min). Buyee links accepted, read via the Yahoo page; never read Buyee.
 - Change-only price/bid history. Emails via Gmail API: 1 hour left, 5 min left, auto-extend, price jump.
-- English title (DeepL) + 2-line summary (Ollama) once per item.
+- English title (DeepL) + English and Japanese 2-line summaries from ONE Ollama call per item (v0.7.56: ai.summarizeBoth, /api/chat with JSON schema en1/en2/ja1/ja2, cleaned listing, Seller facts, one worked example). Never repeated; only retried when Ollama is unreachable (aiDownUntil, 30 min).
 - Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (137 tests).
 - Customer monitor: http://127.0.0.1:1880/monitor (`lib/monitor.js` + `monitor.html`, Node-RED http nodes from `tools/build-flows.js`).
 - Installs: put changed files in `update\` on the PC; CEO double-clicks `install-update.cmd` (snapshot → copy → restart), or taps Install in the console (phone, v0.7.45).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.56 8 Dec (CEO 05:47 "make a good one very good and call the model only once"): ai.js old summarize/buildPrompt/SYSTEM/rightLanguage removed; summarizeBoth + cleanDescription (DROP/KEEP lines, 900 chars) + factsFrom (不動/未確認/ジャンク/確認済/返品不可 → English facts) + listingText; jobs: one call at isNew (summary_tries=1 = done), no repair/ja catch-up. Tested live on the PC with 8 real listings (test/fixtures/listings.json): 8/8 languages right, ~2 s each.
 - v0.7.55 8 Dec (CEO 00:27 "is ollama broken?"): Ollama fine (qwen2.5:3b loaded on GPU, 6 s). 109/583 archived auctions lack summary_en: pre-4-Dec wrong-language answers kept as done (archive.summaries drops CJK en). jobs: badEn = empty or CJK → re-summarize, tries<3, one per 30 s (enLastAt), failed retry keeps old text, logs ai.repaired. mail.searchKeyword strips 'This is a bundle of N' and stopwords.
 - v0.7.54 8 Dec: master account chips add the email name when first names repeat. Live check 7 Dec 17:26 UTC: master = main account, 4 accounts (you 45 live, second Krengkrai account 29, Nicotine 21, Balor 26), 701 rows, 11 shared auctions.
 - v0.7.53 8 Dec (CEO 00:21 "page just for me ... access to all watched from across all users << MASTER"): home.js masters() from data/roles.json {master:[email|id]} (written on the PC with the CEO's main Google account); master data = all users' items, merged per auction (who = owner ids, own copy wins), accounts [{id, first, me, live}]; home.html MASTER badge, account chips (bw.who), owner name tags, priority buttons only on own items.

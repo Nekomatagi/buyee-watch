@@ -10,7 +10,6 @@
 // - if Yahoo asks us to slow down, reads continue one at a time with longer gaps; never a full stop
 
 const { parseAuctionId } = require('./yahoo');
-const { CJK } = require('./ai');
 const { pathFrom, stepsFrom } = require('./archive');
 const alerts = require('./alerts');
 const schedule = require('./schedule');
@@ -41,9 +40,7 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
   const finalTries = new Map(); // item id -> tries to read the final price after Yahoo said 500
   const fiveHundreds = []; // times of recent HTTP 5xx answers (evening-rush detector)
   let rushSlowAt = 0;
-  const jaTries = new Map();
-  let jaLastAt = 0;
-  let enLastAt = 0; // English summary repairs, one every 30 s (v0.7.55)
+  let aiDownUntil = 0; // Ollama not reachable: wait before asking again (v0.7.56)
 
   const nowMs = () => now().getTime();
 
@@ -231,33 +228,24 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
     else day.unchanged++;
     let mustSave = changed;
 
-    // New item (or a summary that failed before): English title and 2-line summary, once.
+    // New item: English title (DeepL) and both 2-line summaries (Ollama), in ONE model call (v0.7.56,
+    // CEO: "make a good one very good and call the model only once"). The model is asked again only
+    // if it could not be reached at all (Ollama off), and then at most once every 30 minutes.
     if (isNew) rec.auction_id = id;
-    // v0.7.55: also repair a summary that came out in Japanese or Chinese (before 4 Dec the small model
-    // often did, and those were kept as "done"). Slowly: one item every 30 s, so reads stay on time.
-    const badEn = !item.summary_en || CJK.test(item.summary_en);
-    if (!fresh.removed && (isNew || (badEn && (item.summary_tries || 0) < 3 && nowMs() - enLastAt >= 30000))) {
-      if (!isNew) enLastAt = nowMs();
-      const aiFail = (tool) => (e) => (log(tool + ': ' + e.message), logger.warn('ai.error', { tool, auction: id, error: e }), '');
-      if (!item.title_en) rec.title_en = await ai.translateTitle(fresh.title).catch(aiFail('DeepL'));
-      const en = await ai.summarize({ ...fresh, title_en: rec.title_en || item.title_en || '' }).catch(aiFail('Ollama')); // English title helps (v0.7.43)
-      if (en || !item.summary_en || isNew) rec.summary_en = en; // a failed repair keeps what was there
-      if (!isNew && en) logger.info('ai.repaired', { auction: id });
-      rec.summary_tries = (item.summary_tries || 0) + 1;
-      mustSave = true;
-    }
-
-    // Japanese 2 lines (v0.7.24), for the price archive. New items at once; items already watched
-    // catch up slowly (one every 30 s, only with more than 2 hours left) so alerts are never late.
-    const left = (fresh.endTime ? new Date(fresh.endTime).getTime() : 0) - nowMs();
-    if (ai.summarizeJa && !fresh.removed && !item.summary_ja && (jaTries.get(item.id) || 0) < 3 && (isNew || (left > 2 * 3600e3 && nowMs() - jaLastAt >= 30000))) {
-      jaLastAt = nowMs();
-      jaTries.set(item.id, (jaTries.get(item.id) || 0) + 1);
-      const ja = await ai.summarizeJa(fresh).catch((e) => (logger.warn('ai.error', { tool: 'Ollama ja', auction: id, error: e }), ''));
-      if (ja) {
-        rec.summary_ja = ja;
-        mustSave = true;
+    const neverAsked = !item.summary_en && !item.summary_ja && !(item.summary_tries > 0);
+    if (!fresh.removed && (isNew || (neverAsked && nowMs() >= aiDownUntil))) {
+      if (!item.title_en) rec.title_en = await ai.translateTitle(fresh.title).catch((e) => (log('DeepL: ' + e.message), logger.warn('ai.error', { tool: 'DeepL', auction: id, error: e }), ''));
+      try {
+        const both = await ai.summarizeBoth({ ...fresh, title_en: rec.title_en || item.title_en || '' });
+        rec.summary_en = both.en;
+        rec.summary_ja = both.ja;
+        rec.summary_tries = 1; // asked and answered: done for good, whatever came back
+      } catch (e) {
+        aiDownUntil = nowMs() + 30 * 60e3; // not reached: try later, without asking every read
+        log('Ollama: ' + e.message);
+        logger.warn('ai.error', { tool: 'Ollama', auction: id, error: e });
       }
+      mustSave = true;
     }
 
     // Alert emails (1 hour left, 5 min left, extended): same rules as before.

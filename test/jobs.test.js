@@ -7,8 +7,9 @@ const { createJobs } = require('../node-red/data/lib/jobs');
 const M = 60e3;
 const S = 1e3;
 
-function setup(items, { pages, now = new Date('2026-12-02T10:00:00Z'), mailFails = 0, listFailures = 0, title = 'Test item', archive = null } = {}) {
+function setup(items, { pages, now = new Date('2026-12-02T10:00:00Z'), mailFails = 0, listFailures = 0, title = 'Test item', archive = null, aiDown = false } = {}) {
   const clock = { t: now };
+  const aiCalls = { n: 0 };
   const updates = { n: 0 };
   const listFails = { n: listFailures };
   const db = { items: items.map((i) => ({ ...i })), history: [] };
@@ -36,14 +37,14 @@ function setup(items, { pages, now = new Date('2026-12-02T10:00:00Z'), mailFails
       if (p instanceof Error) throw p;
       return { title: 'テスト', price: 1000, bids: 0, status: 'running', imageUrls: [], ...p };
     },
-    ai: { translateTitle: async () => title, summarize: async () => 'Line 1\nLine 2', summarizeJa: async () => '1行\n2行' },
+    ai: { translateTitle: async () => title, summarizeBoth: async () => (aiCalls.n++, aiDown ? Promise.reject(new Error('connect ECONNREFUSED')) : { en: 'Line 1\nLine 2', ja: '1行\n2行' }) },
     mailer: { send: async (m) => { if (fails > 0) { fails--; throw new Error('Gmail down'); } sent.push(m); } },
     sleep: async () => {},
     now: () => clock.t,
     logger: { info: (ev, d) => logs.push({ ev, ...d }), warn: (ev, d) => logs.push({ ev, ...d }), error: (ev, d) => logs.push({ ev, ...d }) },
   });
   const advance = (ms) => (clock.t = new Date(clock.t.getTime() + ms));
-  return { jobs, db, reads, sent, logs, clock, advance, updates };
+  return { jobs, db, reads, sent, logs, clock, advance, updates, aiCalls };
 }
 
 const iso = (d) => new Date(d).toISOString();
@@ -449,21 +450,30 @@ test('evening rush (v0.7.42): 20 HTTP 500s in 5 minutes slow the reader down', a
   assert.ok(logs.some((l) => l.ev === 'yahoo.slow_down' && /busy/.test(String(l.why))), 'slowed down');
 });
 
-test('summary repair (v0.7.55): a Japanese "English" summary is made again, slowly, and kept if the retry fails', async () => {
+test('summaries (v0.7.56): one model call per new item, never repeated; Ollama off = try later, not every read', async () => {
   const end = '2026-12-02T20:00:00.000Z';
-  const { jobs, db, logs, advance } = setup([
-    { id: 'r1', auction_id: 'x1', status: 'running', price: 1000, bids: 0, end_time: end, next_check_at: '', title_en: 'A', summary_ja: 'ja', summary_en: '商品名と動作確認済み。', summary_tries: 1 },
-    { id: 'r2', auction_id: 'x2', status: 'running', price: 1000, bids: 0, end_time: end, next_check_at: '', title_en: 'B', summary_ja: 'ja', summary_en: '中文摘要', summary_tries: 1 },
-    { id: 'r3', auction_id: 'x3', status: 'running', price: 1000, bids: 0, end_time: end, next_check_at: '', title_en: 'C', summary_ja: 'ja', summary_en: 'Fine English.', summary_tries: 1 },
-  ], { pages: { x1: { endTime: end }, x2: { endTime: end }, x3: { endTime: end } } });
-  await jobs.tick();
-  await jobs.tick();
-  await jobs.tick();
-  assert.equal(db.items[0].summary_en, 'Line 1\nLine 2', 'repaired');
-  assert.equal(db.items[1].summary_en, '中文摘要', 'the next one waits 30 s');
-  assert.equal(db.items[2].summary_en, 'Fine English.', 'a good summary is never redone');
-  assert.equal(logs.filter((l) => l.ev === 'ai.repaired').length, 1);
-  advance(5 * M);
-  for (let k = 0; k < 3; k++) await jobs.tick();
-  assert.equal(db.items[1].summary_en, 'Line 1\nLine 2');
+  const page = { x1252813999: { endTime: end }, x2: { endTime: end } };
+  const ok = setup([{ id: 'r1', url: 'https://buyee.jp/item/jdirectitems/auction/x1252813999', auction_id: '', status: 'new' }], { pages: page });
+  await ok.jobs.tick();
+  assert.equal(ok.db.items[0].summary_en, 'Line 1\nLine 2');
+  assert.equal(ok.db.items[0].summary_ja, '1行\n2行');
+  assert.equal(ok.aiCalls.n, 1, 'English and Japanese from one call');
+  ok.advance(60 * M);
+  for (let k = 0; k < 5; k++) { await ok.jobs.tick(); ok.advance(10 * M); }
+  assert.equal(ok.aiCalls.n, 1, 'never again');
+
+  // An old item that was asked before but came back empty: not asked again.
+  const old = setup([{ id: 'r2', auction_id: 'x2', status: 'running', price: 1000, bids: 0, end_time: end, next_check_at: '', title_en: 'B', summary_en: '', summary_ja: '', summary_tries: 2 }], { pages: page });
+  await old.jobs.tick();
+  assert.equal(old.aiCalls.n, 0);
+
+  // Ollama off when the item is new: the item is still set up; asked again after 30 minutes, not every read.
+  const off = setup([{ id: 'r3', url: 'https://buyee.jp/item/jdirectitems/auction/x1252813999', auction_id: '', status: 'new' }], { pages: page, aiDown: true });
+  await off.jobs.tick();
+  assert.equal(off.db.items[0].status, 'running');
+  assert.ok(off.logs.some((l) => l.ev === 'ai.error' && l.tool === 'Ollama'));
+  const n = off.aiCalls.n;
+  off.advance(10 * M);
+  await off.jobs.tick();
+  assert.equal(off.aiCalls.n, n, 'not within 30 minutes');
 });
