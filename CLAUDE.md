@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.53)
+# Buyee Watch server (v0.7.54)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.54 8 Dec: master account chips add the email name when first names repeat. Live check 7 Dec 17:26 UTC: master = main account, 4 accounts (you 45 live, second Krengkrai account 29, Nicotine 21, Balor 26), 701 rows, 11 shared auctions.
 - v0.7.53 8 Dec (CEO 00:21 "page just for me ... access to all watched from across all users << MASTER"): home.js masters() from data/roles.json {master:[email|id]} (written on the PC with the CEO's main Google account); master data = all users' items, merged per auction (who = owner ids, own copy wins), accounts [{id, first, me, live}]; home.html MASTER badge, account chips (bw.who), owner name tags, priority buttons only on own items.
 - v0.7.52 8 Dec: late.m5 is ~always 0 bids (auto-extend: an auction ends only after 5 min without a bid), so console + Home show late.h1 (last hour; CEO's account: median 5 bids, +23% of final). Home money() keeps < ฿10 in yen. Verified Home with real data on the PC (327 items, 45 live).
 - v0.7.51 8 Dec (Sprint 2B story 2): lib/home.js createHome({pb, worth, archive, fx, secret: LINK_SECRET}) + home.html (from draft artifact 1f74c9d3, no account switcher; icon borrowed from monitor.html APP_ICON via __APP_ICON__). signFor = HMAC('home:'+user+':v1')[0:32]; homeLink(linkBase, secret, user). Routes /home, /home/data, /home/worth, POST /home/priority (own item only), /home/img/:month/:file (all signed). summary.homeButton in every digest when linkBase is https. public-links.ps1 adds Funnel /home; update-runner public-links status text. worth index includes category.

@@ -1,5 +1,8 @@
 # Changelog (watch server)
 
+## 0.7.54 (8 Dec 2026): MASTER chips tell same-name accounts apart
+- Two accounts with the same first name (like two Google accounts of one person) now show their email name too, so the account chips on the MASTER Home are clear.
+
 ## 0.7.53 (8 Dec 2026): MASTER view on Home
 - **Your main account's Home page shows every account's watched auctions** (CEO, 8 Dec 00:21). A MASTER badge at the top, and chips to switch: All accounts, or one account at a time (with how many each watches).
 - An auction watched by several accounts shows once, with a name tag for each account. Your own items keep their Low · Normal · High buttons; other people's show their names instead (their priorities stay theirs).

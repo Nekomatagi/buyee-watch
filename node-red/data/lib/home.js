@@ -150,7 +150,10 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
       })
       .sort((a, b) => b.median - a.median);
     const first = String(user.name || '').trim().split(/\s+/)[0] || String(user.email || '').split('@')[0] || 'there';
-    const accounts = master ? users.map((x) => ({ id: x.id, first: firstName(x), me: x.id === u, live: liveBy.get(x.id) || 0 })) : null;
+    // Two accounts with the same first name (two Google accounts of one person): add the email name.
+    const dupe = (x) => users.filter((y) => firstName(y) === firstName(x)).length > 1;
+    const label = (x) => (dupe(x) ? firstName(x) + ' · ' + String(x.email || '').split('@')[0] : firstName(x));
+    const accounts = master ? users.map((x) => ({ id: x.id, first: label(x), me: x.id === u, live: liveBy.get(x.id) || 0 })) : null;
     return { asOf: new Date(t).toISOString(), rate, user: { first, level: levelOf(user, defaultLevel), master }, accounts, items: rows, cats: catList };
   }
 

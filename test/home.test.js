@@ -138,6 +138,9 @@ test('home MASTER (v0.7.53): only the account in data/roles.json sees every acco
   assert.equal(a3.mine, false);
   assert.equal(a3.pr, 'high');
   assert.deepEqual(d.accounts.map((a) => [a.first, a.me, a.live]), [['Krit', true, 1], ['Dea', false, 2]]);
+  // Same first name on two accounts: the email name tells them apart.
+  const sameName = createHome({ pb: { ...pb, list: async (col, o) => (col === 'users' && !o.filter ? [{ id: U, name: 'Krit A', email: 'boss@example.com' }, { id: OTHER, name: 'Krit B', email: 'krit.two@example.com' }] : pb.list(col, o)) }, worth, archive, secret: SECRET, dataDir, now: () => NOW });
+  assert.deepEqual((await sameName.data(good)).accounts.map((a) => a.first), ['Krit · boss', 'Krit · krit.two']);
   // Still only own items for priority changes.
   await assert.rejects(home.setPriority(good, { i: 'item00000000003', p: 'low' }), (e) => e.status === 404);
   // The other account is not master: sees only its own.
