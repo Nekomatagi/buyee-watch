@@ -448,3 +448,22 @@ test('evening rush (v0.7.42): 20 HTTP 500s in 5 minutes slow the reader down', a
   await jobs.tick();
   assert.ok(logs.some((l) => l.ev === 'yahoo.slow_down' && /busy/.test(String(l.why))), 'slowed down');
 });
+
+test('summary repair (v0.7.55): a Japanese "English" summary is made again, slowly, and kept if the retry fails', async () => {
+  const end = '2026-12-02T20:00:00.000Z';
+  const { jobs, db, logs, advance } = setup([
+    { id: 'r1', auction_id: 'x1', status: 'running', price: 1000, bids: 0, end_time: end, next_check_at: '', title_en: 'A', summary_ja: 'ja', summary_en: '商品名と動作確認済み。', summary_tries: 1 },
+    { id: 'r2', auction_id: 'x2', status: 'running', price: 1000, bids: 0, end_time: end, next_check_at: '', title_en: 'B', summary_ja: 'ja', summary_en: '中文摘要', summary_tries: 1 },
+    { id: 'r3', auction_id: 'x3', status: 'running', price: 1000, bids: 0, end_time: end, next_check_at: '', title_en: 'C', summary_ja: 'ja', summary_en: 'Fine English.', summary_tries: 1 },
+  ], { pages: { x1: { endTime: end }, x2: { endTime: end }, x3: { endTime: end } } });
+  await jobs.tick();
+  await jobs.tick();
+  await jobs.tick();
+  assert.equal(db.items[0].summary_en, 'Line 1\nLine 2', 'repaired');
+  assert.equal(db.items[1].summary_en, '中文摘要', 'the next one waits 30 s');
+  assert.equal(db.items[2].summary_en, 'Fine English.', 'a good summary is never redone');
+  assert.equal(logs.filter((l) => l.ev === 'ai.repaired').length, 1);
+  advance(5 * M);
+  for (let k = 0; k < 3; k++) await jobs.tick();
+  assert.equal(db.items[1].summary_en, 'Line 1\nLine 2');
+});

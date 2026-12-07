@@ -10,6 +10,7 @@
 // - if Yahoo asks us to slow down, reads continue one at a time with longer gaps; never a full stop
 
 const { parseAuctionId } = require('./yahoo');
+const { CJK } = require('./ai');
 const { pathFrom, stepsFrom } = require('./archive');
 const alerts = require('./alerts');
 const schedule = require('./schedule');
@@ -42,6 +43,7 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
   let rushSlowAt = 0;
   const jaTries = new Map();
   let jaLastAt = 0;
+  let enLastAt = 0; // English summary repairs, one every 30 s (v0.7.55)
 
   const nowMs = () => now().getTime();
 
@@ -231,10 +233,16 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
 
     // New item (or a summary that failed before): English title and 2-line summary, once.
     if (isNew) rec.auction_id = id;
-    if (!fresh.removed && (isNew || (!item.summary_en && (item.summary_tries || 0) < 3))) {
+    // v0.7.55: also repair a summary that came out in Japanese or Chinese (before 4 Dec the small model
+    // often did, and those were kept as "done"). Slowly: one item every 30 s, so reads stay on time.
+    const badEn = !item.summary_en || CJK.test(item.summary_en);
+    if (!fresh.removed && (isNew || (badEn && (item.summary_tries || 0) < 3 && nowMs() - enLastAt >= 30000))) {
+      if (!isNew) enLastAt = nowMs();
       const aiFail = (tool) => (e) => (log(tool + ': ' + e.message), logger.warn('ai.error', { tool, auction: id, error: e }), '');
       if (!item.title_en) rec.title_en = await ai.translateTitle(fresh.title).catch(aiFail('DeepL'));
-      rec.summary_en = await ai.summarize({ ...fresh, title_en: rec.title_en || item.title_en || '' }).catch(aiFail('Ollama')); // English title helps (v0.7.43)
+      const en = await ai.summarize({ ...fresh, title_en: rec.title_en || item.title_en || '' }).catch(aiFail('Ollama')); // English title helps (v0.7.43)
+      if (en || !item.summary_en || isNew) rec.summary_en = en; // a failed repair keeps what was there
+      if (!isNew && en) logger.info('ai.repaired', { auction: id });
       rec.summary_tries = (item.summary_tries || 0) + 1;
       mustSave = true;
     }

@@ -1,5 +1,11 @@
 # Changelog (watch server)
 
+## 0.7.55 (8 Dec 2026): English summaries repaired
+- **Ollama is working** (checked 8 Dec 00:35: qwen2.5:3b answers in about 6 seconds, on the graphics card). The missing English lines came from before 4 Dec: the small model then often answered in Japanese or Chinese, and those answers were kept as "done", so they were never made again.
+- Now a summary in the wrong language is made again, one item every 30 seconds, so reads stay on time (up to 3 tries per item). If a retry fails, the old text stays. Each repair is logged as ai.repaired.
+- Auctions that already ended keep what they had: Yahoo closes their pages, so there is nothing to read again.
+- "Search again" words for a title written as a sentence: "This is a bundle of four Dragon Ball figures" now searches "Dragon Ball figures", not "This is a". (That title itself is right: the seller wrote it as a sentence in Japanese.)
+
 ## 0.7.54 (8 Dec 2026): MASTER chips tell same-name accounts apart
 - Two accounts with the same first name (like two Google accounts of one person) now show their email name too, so the account chips on the MASTER Home are clear.
 

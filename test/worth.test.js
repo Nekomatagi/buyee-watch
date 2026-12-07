@@ -87,3 +87,9 @@ test('worth: alert emails show "What it\'s worth" only when there is a similar p
   const ended = buildEmail('ended', { ...item, status: 'ended', final_price: 9000 }, { rate: 0.2, similar: sim, now: Date.parse('2026-12-08T14:00:00Z') });
   assert.doesNotMatch(ended.html, /Similar sold for/, 'not in the last email');
 });
+
+test('searchKeyword (v0.7.55): a title written as a sentence starts at the thing', () => {
+  const { searchKeyword } = require('../node-red/data/lib/mail');
+  assert.equal(searchKeyword('This is a bundle of four Dragon Ball figures. Goku, Super Saiyan, Gogeta, and Vegeta Set'), 'Dragon Ball figures');
+  assert.equal(searchKeyword('Canon IXY 650 Compact Digital Camera'), 'Canon IXY 650');
+});

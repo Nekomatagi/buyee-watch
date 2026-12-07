@@ -121,8 +121,10 @@ function productName(t) {
 // Search words to find the same product again: brand + model ("YAMAHA GB-100"), else the first
 // 3 words of the product name (v0.7.36, CEO: a library of unsold items to search again).
 function searchKeyword(t) {
-  const NOISE = /^(used|new|junk|shipping|information|immediate|sale|starting|tested|working|rare|vintage|retro|showa|set|bulk|lot)$/i;
-  const tok = productName(t).split(/[\s/|]+/).map((w) => w.replace(/^[\[\]【】()"'!*#:;,.]+|[\[\]【】()"'!*#:;,.]+$/g, '')).filter((w) => /[\p{L}\p{N}]/u.test(w));
+  const NOISE = /^(used|new|junk|shipping|information|immediate|sale|starting|tested|working|rare|vintage|retro|showa|set|bulk|lot|this|these|is|are|a|an|the|of|item|items|bundle)$/i;
+  // A title written as a sentence ("This is a bundle of four Dragon Ball figures"): start at the thing.
+  const plain = productName(t).replace(/^(this|these|it)\s+(is|are)\s+(an?\s+|the\s+)?((bundle|set|lot|collection|pair)\s+of\s+)?((\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+)?/i, '');
+  const tok = plain.split(/[\s/|]+/).map((w) => w.replace(/^[\[\]【】()"'!*#:;,.]+|[\[\]【】()"'!*#:;,.]+$/g, '')).filter((w) => /[\p{L}\p{N}]/u.test(w));
   const isBrand = (w, nx) => BRANDS.includes(w.toLowerCase()) || BRANDS.includes((w + ' ' + (nx || '')).toLowerCase()) || /^[A-Z][A-Z&-]{2,}$/.test(w);
   const isModel = (w, k) => /\d/.test(w) && !/^\d+-?[a-z]+$/i.test(w) && (/[A-Za-z]/.test(w) || k > 1); // "GB-100", "Q10"; not "61-Key"
   for (let i = 0; i < Math.min(tok.length, 8); i++) {

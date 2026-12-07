@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.54)
+# Buyee Watch server (v0.7.55)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.55 8 Dec (CEO 00:27 "is ollama broken?"): Ollama fine (qwen2.5:3b loaded on GPU, 6 s). 109/583 archived auctions lack summary_en: pre-4-Dec wrong-language answers kept as done (archive.summaries drops CJK en). jobs: badEn = empty or CJK → re-summarize, tries<3, one per 30 s (enLastAt), failed retry keeps old text, logs ai.repaired. mail.searchKeyword strips 'This is a bundle of N' and stopwords.
 - v0.7.54 8 Dec: master account chips add the email name when first names repeat. Live check 7 Dec 17:26 UTC: master = main account, 4 accounts (you 45 live, second Krengkrai account 29, Nicotine 21, Balor 26), 701 rows, 11 shared auctions.
 - v0.7.53 8 Dec (CEO 00:21 "page just for me ... access to all watched from across all users << MASTER"): home.js masters() from data/roles.json {master:[email|id]} (written on the PC with the CEO's main Google account); master data = all users' items, merged per auction (who = owner ids, own copy wins), accounts [{id, first, me, live}]; home.html MASTER badge, account chips (bw.who), owner name tags, priority buttons only on own items.
 - v0.7.52 8 Dec: late.m5 is ~always 0 bids (auto-extend: an auction ends only after 5 min without a bid), so console + Home show late.h1 (last hour; CEO's account: median 5 bids, +23% of final). Home money() keeps < ฿10 in yen. Verified Home with real data on the PC (327 items, 45 live).
