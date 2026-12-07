@@ -229,7 +229,7 @@ function metricsBlock(kind, m, rate) {
 
 // item: stored record merged with fresh data.
 // opts: rate (yen→baht), prevPrice (jumps), stopUrl (pause link), history (price rows), now, level.
-function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', priorityUrl = null, history = null, now = Date.now(), level = '' } = {}) {
+function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', priorityUrl = null, history = null, now = Date.now(), level = '', similar = null } = {}) {
   const title = cleanTitle(item.title_en || item.title_ja) || item.auction_id;
   const ended = kind === 'ended';
   const price = ended ? Number(item.final_price || item.price) || 0 : Number(item.price) || 0;
@@ -270,6 +270,7 @@ function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', p
         ? bidsText(item.bids) + (m && m.extensions.count ? ' · extended ' + m.extensions.count + '×' : '') + ' · ended ' + look.timePair(endMs) + (m && m.extensions.count ? ' <span style="color:' + MUTE + '">(planned ' + hm(m.extensions.planned) + ')</span>' : '')
         : bidsText(item.bids) + (prevPrice != null ? ' · was ' + yen(prevPrice) + (kind === 'move' ? ' before this bid' : ' an hour ago') : '')) +
       '</div>',
+    ended ? '' : worthBlock(similar, price, rate),
     ended
       ? ''
       : '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;background:' + SOFT + ';border-radius:14px"><tr><td style="padding:14px 16px">' +
@@ -307,6 +308,23 @@ function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', p
     '</div>',
   ];
   return { subject, html: html.filter(Boolean).join('\n'), preheader };
+}
+
+// "What it's worth" (v0.7.49): what the same brand + model sold for before, from the price archive.
+// Shown only with 2+ sold auctions that share the model number, so it is a real price, not a guess.
+function worthBlock(sim, price, rate) {
+  if (!sim || !sim.n || !sim.yen) return '';
+  const money = (v) => (rate ? '฿' + Math.round(v * rate).toLocaleString('en-US') : yen(v));
+  const now = Number(price) || 0;
+  const where = now < sim.yen.low ? 'Now below the usual range' : now > sim.yen.high ? 'Now above the usual range' : 'Now inside the usual range';
+  return (
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;border:1px solid ' + LINE + ';border-radius:14px"><tr><td style="padding:14px 16px">' +
+    '<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:' + MUTE + '">What it\'s worth</div>' +
+    '<div style="font-size:17px;line-height:24px;font-weight:700;margin-top:4px">Similar sold for ' + money(sim.yen.median) + '</div>' +
+    '<div style="font-size:14px;line-height:21px;color:' + MUTE + ';margin-top:2px">Usual range ' + money(sim.yen.low) + '–' + money(sim.yen.high) +
+    ' · ' + sim.n + ' sold · ' + esc(sim.q) + '<br>' + where + (sim.n < 5 ? ' (few sales so far)' : '') + '</div>' +
+    '</td></tr></table>'
+  );
 }
 
 function encodeHeader(s) {

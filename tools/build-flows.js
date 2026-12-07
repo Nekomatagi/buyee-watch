@@ -155,6 +155,24 @@ web({
 });
 
 web({
+  key: 'monitorWorth',
+  url: '/monitor/worth',
+  note: "What it's worth: search the price archive for a brand + model (v0.7.49)",
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    "  const q = String((msg.req.query && msg.req.query.q) || '');",
+    '  msg.payload = await watch.worth.lookup(q);',
+    "  msg.headers = { 'Cache-Control': 'no-store' };",
+    '} catch (e) {',
+    '  msg.statusCode = 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
   key: 'monitorStorage',
   url: '/monitor/storage',
   note: 'Storage budget card: sizes, growth per day, budget (v0.7.27)',

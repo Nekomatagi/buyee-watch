@@ -1,5 +1,11 @@
 # Changelog (watch server)
 
+## 0.7.49 (7 Dec 2026): What it's worth (Sprint 2B, story 1)
+- **New in the console: "What it's worth".** Type a brand and model (like "IXY 650" or "DMC-GF2") and see what it really sold for, from every ended auction we saved: the middle price, the usual range (middle half of sales), cheapest and highest, how many sold, and every sale with its photo. Taps on the brand + model chips narrow a broad search ("canon").
+- Finds the same model however the seller wrote it: "IXY650", "IXY 650", "ixy-650". Japanese words search the Japanese titles.
+- Baht at today's Buyee rate, so old and new sales compare fairly. Low-start sales (¥1–1,000) get their own middle price.
+- **Alert emails** (1 hour, 15 min, 5 min, extended, jumps) now show "Similar sold for ฿…" with the usual range and whether the price now is below, inside or above it. Only when 2 or more auctions with the same model number sold, so it is a real price, not a guess.
+
 ## 0.7.48 (5 Dec 2026): Friends can use the extension from their own PC · terms · install from the phone, take 3
 - **A door for the extension (/ext).** Through Tailscale Funnel, only the calls the extension needs reach the server: Google sign-in and the person's own items. PocketBase, the console and the Node-RED editor stay private. Anything else answers "Not available".
 - **Invited people only.** A Google account must be on the invite list (data/allowed-emails.json) to sign in. Everyone who was already a customer stays in.

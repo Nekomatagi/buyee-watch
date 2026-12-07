@@ -161,6 +161,14 @@
   #lb img { max-width: 100%; max-height: calc(100vh - 96px); object-fit: contain; border-radius: 12px; background: #fff; }
   #lb p { margin: 0; color: #fff; font-size: 14px; text-align: center; max-width: 70ch; }
   .ph.sm { width: 44px; height: 44px; border-radius: 10px; }
+  /* What it's worth (v0.7.49) */
+  .worth { display: flex; gap: 8px; max-width: 620px; margin: 0 0 14px; }
+  .worth input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 12px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); outline: none; }
+  .worth input:focus { border-color: var(--accent); }
+  .worth button { flex: none; border: 0; border-radius: 999px; padding: 0 22px; background: var(--accent-bg); color: var(--accent-ink); font-weight: 600; cursor: pointer; }
+  .kpi.rng .n { font-size: 26px; line-height: 1.25; }
+  .wNote { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+  .wNote b { color: var(--text); font-weight: 600; }
   .climb { margin: 10px 0 12px; font-size: 14px; color: var(--muted); }
   .climb b { color: var(--text); font-weight: 600; }
   .path { font-size: 12px; color: var(--muted); margin-top: 3px; }
@@ -325,6 +333,17 @@
       <div class="list" id="ending"></div>
     </div>
   </div>
+
+  <div class="head"><h2>What it’s worth <small id="wCount"></small></h2><small class="status">Real final prices from every ended auction we saved</small></div>
+  <form class="worth" id="wForm" role="search" autocomplete="off">
+    <input id="wq" type="search" placeholder="Brand + model, e.g. Canon IXY 650" aria-label="Brand and model" enterkeyhint="search">
+    <button type="submit">Look up</button>
+  </form>
+  <section class="kpis" id="wTop"></section>
+  <div class="wNote" id="wNote"></div>
+  <div class="seg" id="wKeys" style="margin:12px 0"></div>
+  <div class="list" id="wList" hidden></div>
+  <div class="wNote" id="wMore"></div>
 
   <div class="head"><div class="hl"><h2>Ended auctions <small id="arcCount"></small></h2>
     <div class="vt" role="group" aria-label="View">
@@ -657,6 +676,78 @@ function renderArc() {
   }).join('') : '<div class="empty">' + (all.length ? 'Nothing in this filter.' : 'No ended auctions saved yet. They appear here when auctions end.') + '</div>';
   more('arcMore', arc.show, list.length, 'arc', 24);
 }
+// ---- What it's worth (v0.7.49): search the price archive by brand + model ----
+const worth = { d: null, q: store.get('worthQ', ''), seq: 0, timer: 0 };
+function renderWorth() {
+  const d = worth.d;
+  if (!d || !d.q) {
+    $('wCount').textContent = '';
+    $('wTop').innerHTML = '';
+    $('wNote').innerHTML = 'Type a brand and model to see what it really sold for: the middle price, the usual range and every sale with its photo.';
+    $('wKeys').innerHTML = '';
+    $('wList').hidden = true;
+    $('wMore').textContent = '';
+    return;
+  }
+  const s = d.stats;
+  // Baht at the rate the lookup used (today's Buyee rate), else yen.
+  const rate = d.rate || (ui.data && ui.data.rate);
+  const yen = (n) => (cur === 'thb' && rate ? '฿' + Math.round((n || 0) * rate).toLocaleString('en-US') : yenText(n));
+  $('wCount').textContent = d.n ? d.n + ' found' : '';
+  $('wTop').innerHTML = s ? [
+    [yen(s.yen.median), 'middle price · half sold for less, half for more', 'main'],
+    [yen(s.yen.low) + '–' + yen(s.yen.high), 'usual range · the middle half of sales', 'rng'],
+    [d.sold + ' / ' + d.n, 'sold' + (d.unsold ? ' · ' + d.unsold + ' had no bids' : ''), ''],
+    [yen(s.yen.min) + '–' + yen(s.yen.max), 'cheapest and highest', 'rng'],
+  ].map(([n, l, c]) => '<div class="kpi ' + c + '"><div class="n">' + esc(n) + '</div><div class="l">' + l + '</div></div>').join('') : '';
+  const notes = [];
+  if (!d.n) notes.push('Nothing found for “' + esc(d.q) + '”. Try fewer words, or only the model (like “IXY 650”).');
+  else if (!s) notes.push('Found ' + d.n + ', but none of them sold. Nobody bid at the asked price.');
+  else if (s.n < 5) notes.push('Only ' + s.n + ' sold so far, so take the range as a first hint.');
+  if (d.lowStart && s) notes.push('Low starts (¥1–1,000): <b>' + d.lowStart.n + '</b> sold, middle price <b>' + esc(yen(d.lowStart.yen.median)) + '</b>.');
+  if (cur === 'thb' && d.rate) notes.push('Baht at today’s Buyee rate (¥1 = ฿' + d.rate.toFixed(5) + '), so old and new sales compare fairly.');
+  $('wNote').innerHTML = notes.join(' ');
+  $('wKeys').innerHTML = d.keywords && d.keywords.length > 1 ? d.keywords.map((k) => '<button data-wq="' + esc(k.k) + '">' + esc(k.k) + ' · ' + k.n + '</button>').join('') : '';
+  const items = d.items || [];
+  $('wList').hidden = !items.length;
+  $('wList').innerHTML = items.map((a) => {
+    const ph = a.img ? '<button class="phb" data-full="' + esc(a.img) + '" data-cap="' + esc(a.product) + '" aria-label="Show the full photo"><img class="ph" loading="lazy" alt="" src="' + esc(a.img) + '"></button>' : '<div class="ph">' + esc((a.category || '?').slice(0, 2)) + '</div>';
+    const price = a.sold ? '<div class="price">' + yen(a.final_yen) + '</div><div class="m">' + plural(a.bids, 'bid') + (a.start_yen ? ' · from ' + yenText(a.start_yen) : '') + '</div>'
+      : '<div class="ns">Not sold · no bids</div><div class="m">asked ' + yen(a.final_yen) + '</div>';
+    return '<div class="row">' + ph + '<div class="main">' + title(a.buyee_url, a.product) + '<div class="m one">' + esc(a.category || 'Other') + ' · ended ' + endedAt(a.ended_at) + '</div></div><div class="r">' + price + '</div></div>';
+  }).join('');
+  $('wMore').textContent = d.n > items.length ? 'Showing the newest ' + items.length + ' of ' + d.n + '. Add a word to narrow it down.' : '';
+}
+async function lookupWorth(q) {
+  worth.q = String(q || '').trim();
+  store.set('worthQ', worth.q);
+  const my = ++worth.seq;
+  if (!worth.q) { worth.d = null; renderWorth(); return; }
+  try {
+    const r = await fetch('/monitor/worth?q=' + encodeURIComponent(worth.q), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (my !== worth.seq) return; // a newer search is on its way
+    worth.d = d;
+  } catch (e) {
+    if (my !== worth.seq) return;
+    worth.d = { q: worth.q, n: 0, sold: 0, unsold: 0, stats: null, items: [], keywords: [] };
+    $('wNote').textContent = 'The lookup is not answering right now (' + e.message + ').';
+    return;
+  }
+  renderWorth();
+}
+$('wForm').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(worth.timer); lookupWorth($('wq').value); });
+$('wq').addEventListener('input', () => { clearTimeout(worth.timer); worth.timer = setTimeout(() => lookupWorth($('wq').value), 350); });
+document.addEventListener('click', (e) => {
+  const k = e.target.closest('[data-wq]');
+  if (!k) return;
+  $('wq').value = k.dataset.wq;
+  lookupWorth(k.dataset.wq);
+});
+$('wq').value = worth.q;
+lookupWorth(worth.q);
+
 async function loadArc() {
   try {
     const r = await fetch('/monitor/archive', { cache: 'no-store' });
@@ -675,6 +766,7 @@ function render() {
   const d = ui.data;
   if (!d) return;
   renderArc();
+  renderWorth();
   renderTop(d);
   renderCustomers(d);
   renderLists(d);

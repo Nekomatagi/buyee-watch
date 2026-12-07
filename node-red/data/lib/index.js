@@ -14,6 +14,7 @@ const { createPc } = require('./pc');
 const { createSentStore } = require('./sent');
 const { createSummary } = require('./summary');
 const { createArchive } = require('./archive');
+const { createWorth } = require('./worth');
 const { createStorage } = require('./storage');
 const { createUpdates } = require('./updates');
 const { createExtApi } = require('./extapi');
@@ -131,9 +132,12 @@ const archive = createArchive({ dir: ARCHIVE_DIR, fx, logger });
 setTimeout(() => archive.backfill(pb).catch((e) => logger.warn('archive.backfill_failed', { error: e })), 60 * 1000);
 // Price paths for auctions archived before v0.7.43 (one time; later ones get it when they end).
 setTimeout(() => archive.backfillPaths(pb).catch((e) => logger.warn('archive.paths_failed', { error: e })), 3 * 60 * 1000);
+// What it's worth (v0.7.49, Sprint 2B): search the archive; "similar items sold for" in alert emails.
+const worth = createWorth({ archive, fx });
 
 const jobs = createJobs({
   archive,
+  worth,
   sent,
   initialDay,
   links,
@@ -244,4 +248,4 @@ const updates = createUpdates({ root: ROOT, dataDir: DATA_DIR, logger });
 // The door for the extension from any PC (v0.7.48): /ext, public through Tailscale Funnel.
 const ext = createExtApi({ dataDir: DATA_DIR, pbUrl: env.PB_URL || 'http://pocketbase:8090', version, logger });
 
-module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, storage, profiles, fx: fxStore, updates, ext };
+module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, worth, storage, profiles, fx: fxStore, updates, ext };

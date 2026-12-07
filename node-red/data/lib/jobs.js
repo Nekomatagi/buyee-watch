@@ -21,7 +21,7 @@ const SAVE_QUIET_EVERY_MS = 30 * 60 * 1000;
 const thaiDay = (d) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
 const sameTime = (a, b) => (!a && !b) || (a && b && new Date(a).getTime() === new Date(b).getTime());
 
-function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, archive = null, config = {}, log = () => {}, logger = NO_LOG, sleep, now = () => new Date(), initialDay = null }) {
+function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, archive = null, worth = null, config = {}, log = () => {}, logger = NO_LOG, sleep, now = () => new Date(), initialDay = null }) {
   const pause = sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
   const rules = schedule.mergeRules(config.rules);
   const gapMs = (config.gapMs ?? rules.gapBetweenReads * 1000) | 0;
@@ -104,7 +104,9 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
       const history = merged.id
         ? await pb.list('history', { filter: 'item = "' + merged.id + '"', sort: 'checked_at', fields: 'checked_at,price,bids,end_time' }).catch(() => [])
         : [];
-      const mail = buildEmail(kind, merged, { rate, stopUrl, priorityUrl, history, now: nowMs(), level, ...extra });
+      // What the same brand + model sold for before (v0.7.49). Never blocks the email.
+      const similar = worth && kind !== 'ended' ? await worth.similar(merged).catch(() => null) : null;
+      const mail = buildEmail(kind, merged, { rate, stopUrl, priorityUrl, history, now: nowMs(), level, similar, ...extra });
       await mailer.send({ ...mail, to });
       try {
         if (sent) sent.save({ kind, owner: merged.owner || '', auction: merged.auction_id, subject: mail.subject, html: mail.html }); // copy for the monitor (v0.7.22)
