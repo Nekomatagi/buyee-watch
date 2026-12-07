@@ -604,7 +604,7 @@ function lateLine(a) {
   const l = a.late;
   if (!l || !a.sold) return '';
   const part = (w, label) => (w ? label + ' <b>+' + esc(yen(w.add)) + '</b>' + (w.bids != null ? ' · ' + plural(w.bids, 'bid') : '') : '');
-  const bits = [part(l.h1, 'last hour'), part(l.m5, 'last 5 min')].filter(Boolean);
+  const bits = [part(l.h1, 'last hour')].filter(Boolean); // not "last 5 min": auto-extend makes it 0
   if (!bits.length) return '';
   return '<div class="path late">' + spark(a) + '<span>Near the end: ' + bits.join(' &nbsp;·&nbsp; ') + '</span></div>';
 }
@@ -670,10 +670,11 @@ function renderArc() {
   // How low-start auctions climb (v0.7.43): share of the final price 1 day, 1 hour and 5 min before the end.
   const climbers = shown.filter((a) => a.sold && lowStart(a) && a.final_yen > 0 && a.price_1h_before != null);
   const share = (k) => { const v = climbers.filter((a) => a[k] != null).map((a) => a[k] / a.final_yen); return v.length ? Math.round(100 * median(v)) + '%' : '–'; };
-  // The last 5 minutes (v0.7.50): how many bids and how much of the price come at the very end.
-  const late5 = shown.filter((a) => a.sold && a.final_yen > 0 && a.late && a.late.m5 && a.late.m5.bids != null);
-  const lateTxt = late5.length >= 3
-    ? 'In the last 5 minutes (' + late5.length + ' auctions watched closely): the middle auction got <b>' + plural(Math.round(median(late5.map((a) => a.late.m5.bids))), 'bid') + '</b> and <b>+' + Math.round(100 * median(late5.map((a) => a.late.m5.add / a.final_yen))) + '%</b> of its final price.'
+  // The last hour (v0.7.52): how many bids and how much of the price come near the end. Not the last
+  // 5 minutes: with auto-extend an auction only ends after 5 minutes without a bid, so that is always 0.
+  const lateH = shown.filter((a) => a.sold && a.final_yen > 0 && a.late && a.late.h1 && a.late.h1.bids != null);
+  const lateTxt = lateH.length >= 3
+    ? 'In the last hour (' + lateH.length + ' auctions we saw then): the middle auction got <b>' + plural(Math.round(median(lateH.map((a) => a.late.h1.bids))), 'bid') + '</b> and <b>+' + Math.round(100 * median(lateH.map((a) => a.late.h1.add / a.final_yen))) + '%</b> of its final price.'
     : '';
   $('arcClimb').innerHTML = [climbers.length >= 3
     ? 'How low-start auctions climb (' + climbers.length + ' sold): <b>' + share('price_1d_before') + '</b> of the final price a day before · <b>' + share('price_1h_before') + '</b> an hour before · <b>' + share('price_5m_before') + '</b> 5 minutes before.'

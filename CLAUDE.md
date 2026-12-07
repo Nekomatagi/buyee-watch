@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.51)
+# Buyee Watch server (v0.7.52)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.52 8 Dec: late.m5 is ~always 0 bids (auto-extend: an auction ends only after 5 min without a bid), so console + Home show late.h1 (last hour; CEO's account: median 5 bids, +23% of final). Home money() keeps < ฿10 in yen. Verified Home with real data on the PC (327 items, 45 live).
 - v0.7.51 8 Dec (Sprint 2B story 2): lib/home.js createHome({pb, worth, archive, fx, secret: LINK_SECRET}) + home.html (from draft artifact 1f74c9d3, no account switcher; icon borrowed from monitor.html APP_ICON via __APP_ICON__). signFor = HMAC('home:'+user+':v1')[0:32]; homeLink(linkBase, secret, user). Routes /home, /home/data, /home/worth, POST /home/priority (own item only), /home/img/:month/:file (all signed). summary.homeButton in every digest when linkBase is https. public-links.ps1 adds Funnel /home; update-runner public-links status text. worth index includes category.
 - v0.7.50 8 Dec (Sprint 2B story 3): Yahoo /jp/show/ (bid_hist) is Disallow in robots.txt, so NOT read. Instead archive.stepsFrom(history) change-only [sec before end, price, bids] (2 days, ≤300) saved by jobs.keep into prices/YYYY/YYYY-MM.steps.jsonl (side file); list() adds late {steps, h1:{add,bids}, m5} + spark (≤40 pts); backfillSteps(pb) once at start +5 min (writes [] when nothing, so asked once). Console: lateLine + sqrt-time sparkline; arcClimb adds last-5-min median bids and % of final.
 - v0.7.49 7 Dec (Sprint 2B story 1, Notion page "Sprint 2B · Know the value"): lib/worth.js createWorth({archive, fx}) lookup(q) (tokens split on spaces, hyphens joined; record index = words + letter/digit splits + 2/3-word joins; Japanese = substring of title_ja; stats from sold only: median, p25–p75 'usual range', min/max, baht at today's rate) + similar(item) (searchKeyword with a digit, 2+ sold, excludes itself) → mail.worthBlock in live alert emails (jobs passes worth). GET /monitor/worth?q=. Console section before Ended auctions (wq remembered per browser). Chrome Web Store: draft saved 7 Dec, ID nofalncmkjkdghkppdohogpbghchmjhi (Privacy tab + contact email still to fill; Chrome blocks every extension and the in-app browser on the store pages, so the CEO clicks and Claude watches the screen read-only). Price-jump emails: kept as is.

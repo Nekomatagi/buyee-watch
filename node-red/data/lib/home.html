@@ -221,7 +221,8 @@ const buyee = (a) => 'https://buyee.jp/item/jdirectitems/auction/' + encodeURICo
 let D, NOW, cur = 'thb', wTab = 'today', wShow = 8, rTab = 'all', rShow = 12, pick = null, W = null, q = '';
 try { cur = localStorage.getItem('bw.cur') || 'thb'; } catch {}
 
-const money = (y) => (cur === 'thb' && D.rate ? '฿' + Math.round(y * D.rate).toLocaleString('en-US') : '¥' + Math.round(y).toLocaleString('en-US'));
+// Baht, except tiny amounts: a ¥1 start would show as "฿0", so those stay in yen.
+const money = (y) => (cur === 'thb' && D.rate && y * D.rate >= 10 ? '฿' + Math.round(y * D.rate).toLocaleString('en-US') : '¥' + Math.round(y).toLocaleString('en-US'));
 // PocketBase writes "2026-12-08 12:00:00.000Z": make it a date every browser reads (Safari too).
 const T = (s) => { const v = String(s || '').replace(' ', 'T'); return Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(v) ? v : v + 'Z'); };
 const fmt = (ms, o) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', ...o }).format(ms);
@@ -328,12 +329,13 @@ function results() {
   $('rTitle').textContent = E.length ? `${sold.length} of ${E.length} sold. Typical price ${money(m)}.` : 'No results yet';
   $('rTabs').innerHTML = E.length ? Object.keys(names).map((k) => `<button class="chip" data-r="${k}" aria-pressed="${k === rTab}">${names[k]}<small>${tabs[k].length}</small></button>`).join('') : '';
   const lows = tabs.low.filter((i) => i.pt[1] != null), share = lows.length ? Math.round(100 * med(lows.map((i) => i.pt[1] / i.f))) : null;
-  const late = sold.filter((i) => i.late && i.late.m5 && i.late.m5.bids != null);
+  // Last hour, not last 5 minutes: with auto-extend an auction ends only after 5 quiet minutes.
+  const late = sold.filter((i) => i.late && i.late.h1 && i.late.h1.bids != null);
   $('rFigs').innerHTML = E.length ? [
     [money(sold.reduce((a, i) => a + i.f, 0)), 'sold in total'],
     [money(m), 'middle sold price'],
     [sold.length ? Math.round(sold.reduce((a, i) => a + i.b, 0) / sold.length) : '–', 'bids per sold item'],
-    late.length >= 3 ? [Math.round(med(late.map((i) => i.late.m5.bids))), 'bids in the last 5 minutes (middle)'] : [share == null ? '–' : share + '%', 'of the final, 1 hour before the end (low starts)'],
+    late.length >= 3 ? [Math.round(med(late.map((i) => i.late.h1.bids))), 'bids in the last hour (middle auction)'] : [share == null ? '–' : share + '%', 'of the final, 1 hour before the end (low starts)'],
   ].map(([b, t]) => `<div class="f"><b class="num nw">${esc(b)}</b><span>${esc(t)}</span></div>`).join('') : '';
   const list = tabs[rTab] || [];
   $('rGrid').innerHTML = list.length ? list.slice(0, rShow).map((i) => {
@@ -343,7 +345,7 @@ function results() {
       const v = [...i.pt, i.f], top = i.f || 1;
       climb = `<div class="climb">${v.map((p, k) => `<i class="${k === 0 ? 'l' : k === 1 ? 'm' : ''}" style="height:${Math.max(4, Math.round(((p || 0) / top) * 100))}%"></i>`).join('')}</div><div class="cl"><span>1 day</span><span>1 h</span><span>5 min</span><span>final</span></div>`;
     }
-    const lt = s && i.late && i.late.m5 ? `<div class="lt">Last 5 min <b>+${esc(money(i.late.m5.add))}</b>${i.late.m5.bids != null ? ' · ' + i.late.m5.bids + ' bids' : ''}</div>` : '';
+    const lt = s && i.late && i.late.h1 ? `<div class="lt">Last hour <b>+${esc(money(i.late.h1.add))}</b>${i.late.h1.bids != null ? ' · ' + i.late.h1.bids + ' bids' : ''}</div>` : '';
     return `<article class="lot"><div class="ph">${photo(i)}</div><div class="bd"><a class="rn" href="${buyee(i.a)}" target="_blank" rel="noopener">${esc(i.n)}</a><div class="rs">${esc(dayName(T(i.e)))} · ${s ? i.b + ' bids' : 'no bids'}</div>${climb}${lt}
       <div class="fin">${s ? `<b class="num nw">${esc(money(i.f))}</b>${i.st <= 1 ? '<span class="rs nw">from ¥1</span>' : x >= 2 ? `<span class="x nw">×${x.toLocaleString('en-US')}</span>` : ''}` : `<span class="ns nw">Not sold</span><span class="rs nw">asked ${esc(money(i.p || i.st))}</span>`}</div>
       ${s ? '' : `<a class="again" href="https://buyee.jp/item/search/query/${encodeURIComponent(i.n.split(/\s+/).slice(0, 3).join(' '))}" target="_blank" rel="noopener"><img src="__APP_ICON__" alt="">Search again</a>`}</div></article>`;

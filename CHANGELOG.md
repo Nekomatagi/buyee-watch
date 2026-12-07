@@ -1,5 +1,9 @@
 # Changelog (watch server)
 
+## 0.7.52 (8 Dec 2026): Near-the-end numbers fixed
+- "Last 5 minutes" was nearly always 0 bids, and that is not a bug in the data: with auto-extend, an auction only ends after 5 minutes without a bid. So the console and Home now show **the last hour** instead (on your account today: the middle auction got 5 bids and +23% of its final price in its last hour).
+- Home: a ¥1 price showed as "฿0". Tiny amounts now stay in yen.
+
 ## 0.7.51 (8 Dec 2026): Home page for each account (Sprint 2B, story 2)
 - **Your own Home page**, built from the "Buyee Watch Home" draft: your next 24 hours as a board (each auction is a dot at the minute it ends, higher = pricier, blue = priority), the next auction with "Similar sold for", Watching (Today / Tomorrow / Later / Has bids / High) with Low · Normal · High buttons, your Results of the last 30 days (with the price climb and the last 5 minutes), and What it's worth (the price lookup, plus prices by kind).
 - **Opens from every digest email**: an orange "Open your Home page" button. It works on the phone too (public through Tailscale Funnel, like the email buttons).
