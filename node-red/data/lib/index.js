@@ -246,7 +246,7 @@ const summary = createSummary({
 });
 
 // Home page for each account (v0.7.51): personal signed link in every digest, public through Funnel (/home).
-const home = createHome({ pb, worth, archive, fx, secret: LINK_SECRET, defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low' });
+const home = createHome({ pb, worth, archive, fx, secret: LINK_SECRET, dataDir: DATA_DIR, defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low' });
 
 // Install updates from the console, also on the phone (v0.7.45). The Windows task does the work.
 const updates = createUpdates({ root: ROOT, dataDir: DATA_DIR, logger });

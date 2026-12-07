@@ -1,5 +1,10 @@
 # Changelog (watch server)
 
+## 0.7.53 (8 Dec 2026): MASTER view on Home
+- **Your main account's Home page shows every account's watched auctions** (CEO, 8 Dec 00:21). A MASTER badge at the top, and chips to switch: All accounts, or one account at a time (with how many each watches).
+- An auction watched by several accounts shows once, with a name tag for each account. Your own items keep their Low · Normal · High buttons; other people's show their names instead (their priorities stay theirs).
+- Only the account listed in data/roles.json on the server PC is master. Every other account still sees only its own items.
+
 ## 0.7.52 (8 Dec 2026): Near-the-end numbers fixed
 - "Last 5 minutes" was nearly always 0 bids, and that is not a bug in the data: with auto-extend, an auction only ends after 5 minutes without a bid. So the console and Home now show **the last hour** instead (on your account today: the middle auction got 5 bids and +23% of its final price in its last hour).
 - Home: a ¥1 price showed as "฿0". Tiny amounts now stay in yen.

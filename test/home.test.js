@@ -102,3 +102,47 @@ test('digest: "Open your Home page" button only with a public https address', ()
   const local = buildSummary({ slot: 'morning', user, items, t, times, linkBase: 'http://127.0.0.1:1880', secret: SECRET });
   assert.doesNotMatch(local.html, /Open your Home page/);
 });
+
+test('home MASTER (v0.7.53): only the account in data/roles.json sees every account, one row per auction', async () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'roles-'));
+  const pb = fakePb();
+  const all = [
+    { id: 'item00000000001', owner: U, auction_id: 'a1', status: 'running', title_en: 'Canon IXY 650', price: 7000, bids: 3, end_time: '2026-12-08 12:00:00.000Z' },
+    { id: 'item00000000003', owner: OTHER, auction_id: 'a3', status: 'running', priority: 'high', title_en: 'Seiko watch', price: 1, end_time: '2026-12-09 12:00:00.000Z' },
+    { id: 'item00000000004', owner: OTHER, auction_id: 'a1', status: 'running', title_en: 'Canon IXY 650', price: 7000, bids: 3, end_time: '2026-12-08 12:00:00.000Z' },
+  ];
+  pb.list = async (col, { filter = '' } = {}) => {
+    if (col === 'users') {
+      const us = [{ id: U, name: 'Krit Example', email: 'Boss@Example.com' }, { id: OTHER, name: 'Dea Ca', email: 'd@example.com' }];
+      return filter ? us.filter((x) => filter.includes(x.id)) : us;
+    }
+    const owner = /owner = "([a-z0-9]+)"/.exec(filter);
+    const id = /id = "([a-z0-9]+)"/.exec(filter);
+    return all.filter((i) => (!owner || i.owner === owner[1]) && (!id || i.id === id[1]));
+  };
+  const home = createHome({ pb, worth, archive, secret: SECRET, dataDir, now: () => NOW });
+  let d = await home.data(good);
+  assert.equal(d.user.master, false, 'no roles file: nobody is master');
+  assert.deepEqual(d.items.map((i) => i.a), ['a1']);
+  fs.writeFileSync(path.join(dataDir, 'roles.json'), JSON.stringify({ master: ['boss@example.com'] }));
+  d = await home.data(good);
+  assert.equal(d.user.master, true, 'email match, any case');
+  assert.deepEqual(d.items.map((i) => i.a).sort(), ['a1', 'a3'], 'a1 once, although 2 accounts watch it');
+  const a1 = d.items.find((i) => i.a === 'a1');
+  assert.equal(a1.mine, true, 'my own copy wins (my priority buttons)');
+  assert.deepEqual(a1.who, [U, OTHER]);
+  const a3 = d.items.find((i) => i.a === 'a3');
+  assert.equal(a3.mine, false);
+  assert.equal(a3.pr, 'high');
+  assert.deepEqual(d.accounts.map((a) => [a.first, a.me, a.live]), [['Krit', true, 1], ['Dea', false, 2]]);
+  // Still only own items for priority changes.
+  await assert.rejects(home.setPriority(good, { i: 'item00000000003', p: 'low' }), (e) => e.status === 404);
+  // The other account is not master: sees only its own.
+  const otherQ = { u: OTHER, s: signFor(SECRET, OTHER) };
+  d = await home.data(otherQ);
+  assert.equal(d.user.master, false);
+  assert.ok(d.items.every((i) => i.mine));
+});

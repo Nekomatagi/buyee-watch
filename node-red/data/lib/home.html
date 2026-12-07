@@ -141,18 +141,25 @@ a.rn:hover{color:var(--orInk)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:.2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .err{max-width:520px;margin:18vh auto;padding:0 20px;text-align:center}
+/* MASTER (v0.7.53): the owner's account sees every account */
+.mb{font-size:11px;font-weight:700;letter-spacing:.08em;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:999px}
+.own{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute);margin:0 4px 0 0;white-space:nowrap}
+.own.me{background:color-mix(in srgb,var(--or) 18%,transparent);color:var(--orInk)}
+#accts{margin-top:16px}
+#accts .chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
 </style></head><body>
 
 <header class="top"><div class="in">
   <a class="brand" href="#now"><img src="__APP_ICON__" alt="">Buyee Watch</a>
   <nav class="nav"><a href="#now">Now</a><a href="#watching">Watching</a><a href="#results">Results</a><a href="#worth">What it’s worth</a></nav>
-  <div class="right"><div class="seg" id="cur"><button data-c="thb" aria-pressed="true">฿</button><button data-c="jpy" aria-pressed="false">¥</button></div><div class="me"><div class="av" id="av">·</div><span id="meName"></span></div></div>
+  <div class="right"><div class="seg" id="cur"><button data-c="thb" aria-pressed="true">฿</button><button data-c="jpy" aria-pressed="false">¥</button></div><span class="mb" id="mb" hidden>MASTER</span><div class="me"><div class="av" id="av">·</div><span id="meName"></span></div></div>
 </div></header>
 
 <main id="app">
 <section class="band" id="now">
   <h1 id="hello">Loading your auctions…</h1>
   <p class="lead" id="lead"></p>
+  <div class="chips" id="accts" hidden></div>
   <div class="board">
     <div class="bh"><b id="bTitle">Your next 24 hours</b><div class="leg"><span><i style="background:var(--low);box-shadow:inset 0 0 0 1px #48cae4"></i>Low</span><span><i style="background:var(--nor)"></i>Normal</span><span><i style="background:var(--hi)"></i>High</span><span><i style="background:none;box-shadow:inset 0 0 0 2px var(--or)"></i>Has bids</span><span>Higher dot = higher price. Tap one.</span></div></div>
     <div class="fig"><svg id="plot" role="img" aria-label="When your auctions end in the next 24 hours"></svg></div>
@@ -218,8 +225,8 @@ const PR = { low: 'Low', normal: 'Normal', high: 'High' };
 const PC = { low: 'var(--low)', normal: 'var(--nor)', high: 'var(--hi)' };
 const buyee = (a) => 'https://buyee.jp/item/jdirectitems/auction/' + encodeURIComponent(a);
 
-let D, NOW, cur = 'thb', wTab = 'today', wShow = 8, rTab = 'all', rShow = 12, pick = null, W = null, q = '';
-try { cur = localStorage.getItem('bw.cur') || 'thb'; } catch {}
+let D, NOW, who = 'all', cur = 'thb', wTab = 'today', wShow = 8, rTab = 'all', rShow = 12, pick = null, W = null, q = '';
+try { cur = localStorage.getItem('bw.cur') || 'thb'; who = localStorage.getItem('bw.who') || 'all'; } catch {}
 
 // Baht, except tiny amounts: a ¥1 start would show as "฿0", so those stay in yen.
 const money = (y) => (cur === 'thb' && D.rate && y * D.rate >= 10 ? '฿' + Math.round(y * D.rate).toLocaleString('en-US') : '¥' + Math.round(y).toLocaleString('en-US'));
@@ -239,12 +246,28 @@ const estLine = (i) => {
   return `<div class="est">Similar sold for <b>${esc(money(i.est))}</b> · usual ${esc(money(i.lo))}–${esc(money(i.hi))} · ${i.en} sold${where}</div>`;
 };
 
-const live = () => D.items.filter((i) => i.s === 'r' && T(i.e) > NOW).sort((a, b) => T(a.e) - T(b.e));
-const ended = () => D.items.filter((i) => i.s === 'e').sort((a, b) => T(b.e) - T(a.e));
+// MASTER: everything, or one account's auctions. Everyone else: only their own (the server decides).
+const master = () => !!(D && D.user.master);
+const shown = () => (!master() || who === 'all' ? D.items : D.items.filter((i) => (i.who || []).includes(who)));
+const live = () => shown().filter((i) => i.s === 'r' && T(i.e) > NOW).sort((a, b) => T(a.e) - T(b.e));
+const ended = () => shown().filter((i) => i.s === 'e').sort((a, b) => T(b.e) - T(a.e));
+const nameOf = (id) => ((D.accounts || []).find((a) => a.id === id) || {}).first || '?';
+// Whose auction it is (MASTER only): a small name tag for each account that watches it.
+const owners = (i) => (master() && i.who ? i.who.map((id) => `<span class="own${(D.accounts || []).some((a) => a.id === id && a.me) ? ' me' : ''}">${esc(nameOf(id))}</span>`).join('') : '');
+// Priority buttons only on your own items; on someone else's, their name instead.
+const priOrWho = (i) => (i.mine === false ? `<div>${owners(i)}</div>` : priSeg(i));
 
 function me() {
   $('av').textContent = (D.user.first[0] || '·').toUpperCase();
   $('meName').textContent = D.user.first;
+  $('mb').hidden = !master();
+  if (master()) {
+    if (who !== 'all' && !(D.accounts || []).some((a) => a.id === who)) who = 'all';
+    const total = new Set(D.items.filter((i) => i.s === 'r').map((i) => i.a)).size;
+    $('accts').hidden = false;
+    $('accts').innerHTML = `<button class="chip" data-who="all" aria-pressed="${who === 'all'}">All accounts<small>${total}</small></button>` +
+      D.accounts.map((a) => `<button class="chip" data-who="${esc(a.id)}" aria-pressed="${who === a.id}">${esc(a.first)}${a.me ? ' (you)' : ''}<small>${a.live}</small></button>`).join('');
+  }
   document.querySelectorAll('#cur button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.c === cur));
 }
 
@@ -252,14 +275,15 @@ function hero() {
   const L = live(), today = L.filter((i) => day(T(i.e)) === day(NOW)), withBids = L.filter((i) => i.b > 0);
   const h = +fmt(NOW, { hour: 'numeric', hour12: false });
   const hi = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-  $('hello').textContent = `${hi}, ${D.user.first}. ` + (today.length ? `${today.length} of your auctions end today, the first at ${hm(T(today[0].e))}.` : L.length ? `Nothing ends today. Next: ${dayName(T(L[0].e))}, ${hm(T(L[0].e))}.` : 'You are not watching anything right now.');
+  $('hello').textContent = `${hi}, ${D.user.first}. ` + (today.length ? `${today.length} ${!master() ? 'of your auctions end' : who === 'all' ? 'auctions end' : 'of ' + nameOf(who) + '’s auctions end'} today, the first at ${hm(T(today[0].e))}.` : L.length ? `Nothing ends today. Next: ${dayName(T(L[0].e))}, ${hm(T(L[0].e))}.` : 'You are not watching anything right now.');
   const e = ended(), sold = e.filter((i) => i.b > 0 && i.f > 1);
-  $('lead').textContent = `You watch ${L.length} auctions; ${withBids.length} have bids so far.` + (e.length ? ` Of ${e.length} that ended in the last 30 days, ${sold.length} sold.` : '');
+  const whose = !master() ? 'You watch' : who === 'all' ? `Master view: all ${D.accounts.length} accounts watch` : `${nameOf(who)} watches`;
+  $('lead').textContent = `${whose} ${L.length} auctions; ${withBids.length} have bids so far.` + (e.length ? ` Of ${e.length} that ended in the last 30 days, ${sold.length} sold.` : '');
   $('figs').innerHTML = [
     [L.length, 'watching now'],
     [today.length, 'end today'],
     [withBids.length, 'have bids'],
-    [e.length ? Math.round((100 * sold.length) / e.length) + '%' : '–', 'of yours sold'],
+    [e.length ? Math.round((100 * sold.length) / e.length) + '%' : '–', master() && who === 'all' ? 'of these sold' : 'of yours sold'],
   ].map(([b, t]) => `<div class="f"><b class="num">${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
   card((pick && L.find((i) => i.a === pick)) || L[0], !!pick);
   draw();
@@ -273,8 +297,8 @@ function card(i, chosen) {
     <div class="cn">${esc(i.n)}</div>
     <div class="big num">${esc(money(i.p))}</div>
     <div class="facts"><span class="nw">${i.b ? i.b + (i.b === 1 ? ' bid' : ' bids') : '<span class="ns">No bids yet</span>'}</span><span class="when${soon ? ' soon' : ''} nw">${esc(rel(t))}</span><span class="mute nw">${esc(i.c)}</span></div>
-    ${estLine(i)}
-    <div class="acts">${priSeg(i)}<a class="go" href="${buyee(i.a)}" target="_blank" rel="noopener">Open on Buyee</a></div>
+    ${master() ? `<div style="margin:-4px 0 10px">${owners(i)}</div>` : ''}${estLine(i)}
+    <div class="acts">${i.mine === false ? '' : priSeg(i)}<a class="go" href="${buyee(i.a)}" target="_blank" rel="noopener">Open on Buyee</a></div>
   </div></div>`;
 }
 
@@ -314,8 +338,8 @@ function watching() {
   const list = groups[wTab];
   $('wList').innerHTML = list.length ? list.slice(0, wShow).map((i) => {
     const t = T(i.e);
-    return `<div class="row"><div class="ph">${photo(i)}</div><div><a class="rn" href="${buyee(i.a)}" target="_blank" rel="noopener">${esc(i.n)}</a><div class="rs">${i.est ? 'Similar sold ' + esc(money(i.est)) + ' · ' : ''}${esc(i.c)}</div></div>
-      <div class="rp"><b class="num nw">${esc(money(i.p))}</b><span class="rs nw">${i.b ? i.b + ' bids' : 'no bids'} · <span class="when${t - NOW < 3600e3 ? ' soon' : ''}">${esc(wTab === 'today' || wTab === 'tomorrow' ? hm(t) : dayName(t) + ' ' + hm(t))}</span></span></div>${priSeg(i)}</div>`;
+    return `<div class="row"><div class="ph">${photo(i)}</div><div><a class="rn" href="${buyee(i.a)}" target="_blank" rel="noopener">${esc(i.n)}</a><div class="rs">${master() ? owners(i) : ''}${i.est ? 'Similar sold ' + esc(money(i.est)) + ' · ' : ''}${esc(i.c)}</div></div>
+      <div class="rp"><b class="num nw">${esc(money(i.p))}</b><span class="rs nw">${i.b ? i.b + ' bids' : 'no bids'} · <span class="when${t - NOW < 3600e3 ? ' soon' : ''}">${esc(wTab === 'today' || wTab === 'tomorrow' ? hm(t) : dayName(t) + ' ' + hm(t))}</span></span></div>${priOrWho(i)}</div>`;
   }).join('') : '<div class="empty">Nothing here.</div>';
   $('wMore').hidden = list.length <= wShow;
   $('wMore').textContent = `Show all ${list.length}`;
@@ -346,7 +370,7 @@ function results() {
       climb = `<div class="climb">${v.map((p, k) => `<i class="${k === 0 ? 'l' : k === 1 ? 'm' : ''}" style="height:${Math.max(4, Math.round(((p || 0) / top) * 100))}%"></i>`).join('')}</div><div class="cl"><span>1 day</span><span>1 h</span><span>5 min</span><span>final</span></div>`;
     }
     const lt = s && i.late && i.late.h1 ? `<div class="lt">Last hour <b>+${esc(money(i.late.h1.add))}</b>${i.late.h1.bids != null ? ' · ' + i.late.h1.bids + ' bids' : ''}</div>` : '';
-    return `<article class="lot"><div class="ph">${photo(i)}</div><div class="bd"><a class="rn" href="${buyee(i.a)}" target="_blank" rel="noopener">${esc(i.n)}</a><div class="rs">${esc(dayName(T(i.e)))} · ${s ? i.b + ' bids' : 'no bids'}</div>${climb}${lt}
+    return `<article class="lot"><div class="ph">${photo(i)}</div><div class="bd"><a class="rn" href="${buyee(i.a)}" target="_blank" rel="noopener">${esc(i.n)}</a><div class="rs">${master() ? owners(i) : ''}${esc(dayName(T(i.e)))} · ${s ? i.b + ' bids' : 'no bids'}</div>${climb}${lt}
       <div class="fin">${s ? `<b class="num nw">${esc(money(i.f))}</b>${i.st <= 1 ? '<span class="rs nw">from ¥1</span>' : x >= 2 ? `<span class="x nw">×${x.toLocaleString('en-US')}</span>` : ''}` : `<span class="ns nw">Not sold</span><span class="rs nw">asked ${esc(money(i.p || i.st))}</span>`}</div>
       ${s ? '' : `<a class="again" href="https://buyee.jp/item/search/query/${encodeURIComponent(i.n.split(/\s+/).slice(0, 3).join(' '))}" target="_blank" rel="noopener"><img src="__APP_ICON__" alt="">Search again</a>`}</div></article>`;
   }).join('') : '<div class="empty">Auctions you watch appear here with their final price once they end.</div>';
@@ -416,6 +440,7 @@ async function setPrio(id, p) {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button,circle,.cat');
   if (!b || !D) return;
+  if (b.dataset.who) { who = b.dataset.who; pick = null; wTab = 'today'; wShow = 8; rShow = 12; try { localStorage.setItem('bw.who', who); } catch {} all(); return; }
   if (b.dataset.c) { cur = b.dataset.c; try { localStorage.setItem('bw.cur', cur); } catch {} all(); return; }
   if (b.dataset.p && b.dataset.i) { setPrio(b.dataset.i, b.dataset.p); return; }
   if (b.tagName === 'circle' && b.dataset.a) { pick = b.dataset.a; hero(); $('next').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }

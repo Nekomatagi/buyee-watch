@@ -23,8 +23,25 @@ function homeLink(linkBase, secret, user) {
 const pbDate = (ms) => new Date(ms).toISOString().replace('T', ' ');
 const notFound = () => Object.assign(new Error('This link is not valid. Open Home from your latest digest email.'), { status: 403 });
 
-function createHome({ pb, worth = null, archive = null, fx = null, secret, defaultLevel = 'low', dir = __dirname, now = () => new Date() }) {
+function createHome({ pb, worth = null, archive = null, fx = null, secret, defaultLevel = 'low', dir = __dirname, dataDir = null, now = () => new Date() }) {
   if (!secret) throw new Error('home needs the link secret');
+
+  // MASTER (v0.7.53, CEO 8 Dec): the owner's own account sees every account's watched auctions.
+  // Who is master lives in data/roles.json ({"master": ["email or user id"]}), on the server PC only.
+  function masters() {
+    if (!dataDir) return [];
+    try {
+      const r = JSON.parse(fs.readFileSync(path.join(dataDir, 'roles.json'), 'utf8').replace(/^\uFEFF/, ''));
+      return (Array.isArray(r.master) ? r.master : []).map((x) => String(x).trim().toLowerCase()).filter(Boolean);
+    } catch {
+      return [];
+    }
+  }
+  const isMaster = (user) => {
+    const m = masters();
+    return !!user && (m.includes(String(user.id || '').toLowerCase()) || m.includes(String(user.email || '').toLowerCase()));
+  };
+  const firstName = (x) => String((x && x.name) || '').trim().split(/\s+/)[0] || String((x && x.email) || '').split('@')[0] || 'Someone';
 
   // The signed link decides who this is. Nothing else is trusted.
   function who(q = {}) {
@@ -56,12 +73,16 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
   async function data(q) {
     const { u, auth } = who(q);
     const t = now().getTime();
+    const me = (await pb.list('users', { filter: 'id = "' + u + '"' }))[0];
+    if (!me) throw notFound();
+    const master = isMaster(me);
+    const recent = '(status = "new" || status = "running" || end_time >= "' + pbDate(t - 30 * 864e5) + '")';
     const [users, items] = await Promise.all([
-      pb.list('users', { filter: 'id = "' + u + '"' }),
-      pb.list('items', { filter: 'owner = "' + u + '" && (status = "new" || status = "running" || end_time >= "' + pbDate(t - 30 * 864e5) + '")', sort: 'end_time', fields: FIELDS }),
+      master ? pb.list('users', { sort: 'created' }) : [me],
+      pb.list('items', { filter: (master ? 'owner != "" && ' : 'owner = "' + u + '" && ') + recent, sort: 'end_time', fields: FIELDS }),
     ]);
-    const user = users[0];
-    if (!user) throw notFound();
+    const user = me;
+    const owners = new Map(users.map((x) => [x.id, x]));
     const rate = fx ? await fx().catch(() => null) : null;
     // The archive knows the price path, the bid steps and a saved photo of each ended auction.
     const arc = archive ? archive.list({ months: 3 }).items : [];
@@ -82,7 +103,8 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
         st: Number(i.start_price) || 0,
         n: name,
         c: (r && r.category) || guessCategory(i.title_en || i.title_ja || ''),
-        pr: levelOf(user, defaultLevel, i),
+        pr: levelOf(owners.get(i.owner) || user, defaultLevel, i),
+        mine: i.owner === u,
         img: (r && archImg(r.image_file, auth)) || i.image_url || (Array.isArray(i.image_urls) && i.image_urls[0]) || '',
       };
       if (r && r.price_1h_before != null) row.pt = [r.price_1d_before, r.price_1h_before, r.price_5m_before];
@@ -91,7 +113,26 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
         const sim = await worth.similar(i);
         if (sim) Object.assign(row, { est: sim.yen.median, lo: sim.yen.low, hi: sim.yen.high, en: sim.n, eb: sim.q });
       }
+      if (master) row.who = [i.owner]; // account ids; names come with `accounts`
       out.push(row);
+    }
+    // Master: one row per auction. When several accounts watch it, it shows once with all their names;
+    // your own item (with your priority buttons) wins.
+    const liveBy = new Map();
+    for (const r of out) if (r.s === 'r') liveBy.set(r.who ? r.who[0] : u, (liveBy.get(r.who ? r.who[0] : u) || 0) + 1);
+    let rows = out;
+    if (master) {
+      const by = new Map();
+      for (const r of out) {
+        const had = by.get(r.a);
+        if (!had) by.set(r.a, r);
+        else {
+          const keep = had.mine || !r.mine ? had : r;
+          keep.who = [...new Set([...(keep === had ? had.who : r.who), ...(keep === had ? r.who : had.who)])]; // the kept row's owner first
+          by.set(r.a, keep);
+        }
+      }
+      rows = [...by.values()];
     }
     // By category: what sold auctions of each kind went for (everyone's, prices only).
     const cats = {};
@@ -109,7 +150,8 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
       })
       .sort((a, b) => b.median - a.median);
     const first = String(user.name || '').trim().split(/\s+/)[0] || String(user.email || '').split('@')[0] || 'there';
-    return { asOf: new Date(t).toISOString(), rate, user: { first, level: levelOf(user, defaultLevel) }, items: out, cats: catList };
+    const accounts = master ? users.map((x) => ({ id: x.id, first: firstName(x), me: x.id === u, live: liveBy.get(x.id) || 0 })) : null;
+    return { asOf: new Date(t).toISOString(), rate, user: { first, level: levelOf(user, defaultLevel), master }, accounts, items: rows, cats: catList };
   }
 
   // The price lookup, with photos through this page's own signed path.
