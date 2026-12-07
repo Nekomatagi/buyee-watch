@@ -67,6 +67,55 @@ function pathFrom(history, endIso) {
   return p.p1d == null && p.p1h == null && p.p5m == null ? null : p;
 }
 
+// Bid steps as we saw them (v0.7.50, Sprint 2B story 3). Yahoo's own bid list is on /jp/show/, which
+// Yahoo's robots.txt asks visitors not to read, so we use our own change-only reads instead: in the last
+// hour we read every minute, in the last 5 minutes every 5 seconds (for Normal and High items).
+// Each step: [seconds before the end (negative), price, bids]. The last 2 days, at most 300 steps.
+function stepsFrom(history, endIso) {
+  const end = Date.parse(endIso);
+  if (!Array.isArray(history) || !history.length || isNaN(end)) return null;
+  const rows = history.filter((h) => h && h.checked_at && !isNaN(Date.parse(h.checked_at))).sort((a, b) => Date.parse(a.checked_at) - Date.parse(b.checked_at));
+  const out = [];
+  for (const r of rows) {
+    const t = Math.round((Date.parse(r.checked_at) - end) / 1000);
+    if (t < -2 * 86400 || t > 15 * 60) continue;
+    const price = Number(r.price) || 0;
+    const bids = r.bids == null || r.bids === '' ? null : Number(r.bids) || 0;
+    const last = out[out.length - 1];
+    if (last && last[1] === price && last[2] === bids) continue; // change-only
+    out.push([Math.min(t, 0), price, bids]);
+  }
+  return out.length ? out.slice(-300) : null;
+}
+
+// What happened near the end, from the steps: price added and bids in the last hour / last 5 minutes.
+// null for a window we did not see from its start (we started watching later).
+function lateFrom(steps, finalYen, finalBids) {
+  if (!Array.isArray(steps) || !steps.length) return null;
+  const at = (sec) => {
+    let v = null;
+    for (const s of steps) if (s[0] <= -sec) v = s;
+    return v;
+  };
+  const win = (sec) => {
+    const s = at(sec);
+    if (!s) return null;
+    return { add: Math.max(0, (Number(finalYen) || 0) - s[1]), bids: s[2] == null || finalBids == null ? null : Math.max(0, finalBids - s[2]) };
+  };
+  return { steps: steps.length, h1: win(3600), m5: win(300) };
+}
+
+// A small line for the console: at most 40 points over the last day, always ending at the final price.
+function sparkFrom(steps, finalYen) {
+  if (!Array.isArray(steps) || steps.length < 2) return null;
+  const day = steps.filter((s) => s[0] >= -86400);
+  const pts = (day.length >= 2 ? day : steps).map((s) => [s[0], s[1]]);
+  const step = Math.max(1, Math.ceil(pts.length / 40));
+  const out = pts.filter((p, i) => i % step === 0 || i === pts.length - 1);
+  if (finalYen && out[out.length - 1][1] !== Number(finalYen)) out.push([0, Number(finalYen)]);
+  return out;
+}
+
 const month = (iso) => {
   const d = new Date(iso);
   return isNaN(d) ? 'unknown' : d.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }).slice(0, 7);
@@ -163,6 +212,7 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
     fs.appendFileSync(csv, head.map((c) => csvCell(rec[c])).join(',') + '\r\n');
     fs.appendFileSync(idsFile, auction + '\n');
     done.add(auction);
+    if (Array.isArray(item.steps) && item.steps.length) saveSteps(auction, m, item.steps);
     logger.info('archive.saved', { auction, final_yen: finalYen, bids: rec.bids, source, image: !!rec.image_file });
     return rec;
   }
@@ -219,6 +269,58 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
     return added;
   }
 
+  // Bid steps (v0.7.50) live beside the month's prices: prices/2026/2026-12.steps.jsonl, one line per
+  // auction ({ auction_id, steps }). The price lines themselves are never changed.
+  const stepsFile = (m) => path.join(dir, 'prices', m.slice(0, 4), m + '.steps.jsonl');
+  function saveSteps(auction, m, steps) {
+    try {
+      fs.mkdirSync(path.dirname(stepsFile(m)), { recursive: true });
+      fs.appendFileSync(stepsFile(m), JSON.stringify({ auction_id: auction, steps }) + '\n');
+    } catch (e) {
+      logger.warn('archive.steps_failed', { auction, error: e });
+    }
+  }
+  function loadSteps(m) {
+    const map = {};
+    let text = '';
+    try {
+      text = fs.readFileSync(stepsFile(m), 'utf8');
+    } catch {
+      return map;
+    }
+    for (const line of text.split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      try {
+        const r = JSON.parse(line);
+        if (r && r.auction_id) map[r.auction_id] = r.steps;
+      } catch {}
+    }
+    return map;
+  }
+  // One time: steps for auctions archived before v0.7.50, while their reads are still in PocketBase.
+  async function backfillSteps(pb, { limit = 400 } = {}) {
+    const months = new Map();
+    for (const r of list({ months: 2 }).items) {
+      const m = month(r.ended_at);
+      if (!months.has(m)) months.set(m, loadSteps(m));
+    }
+    const todo = list({ months: 2 }).items.filter((r) => !(r.auction_id in (months.get(month(r.ended_at)) || {}))).slice(0, limit);
+    let added = 0;
+    for (const r of todo) {
+      try {
+        const it = (await pb.list('items', { filter: 'auction_id = "' + String(r.auction_id).replace(/"/g, '') + '"', fields: 'id,end_time' }))[0];
+        const hist = it ? await pb.list('history', { filter: 'item = "' + it.id + '"', sort: 'checked_at', fields: 'checked_at,price,bids' }) : [];
+        const steps = stepsFrom(hist, (it && it.end_time && Date.parse(it.end_time) <= now().getTime() ? it.end_time : r.ended_at));
+        saveSteps(r.auction_id, month(r.ended_at), steps || []); // [] = looked, nothing to keep (not asked again)
+        if (steps) added++;
+      } catch (e) {
+        logger.warn('archive.steps_failed', { auction: r.auction_id, error: e });
+      }
+    }
+    if (todo.length) logger.info('archive.steps', { looked: todo.length, added });
+    return added;
+  }
+
   // For the console's "Ended auctions" section (v0.7.25): the last few months, newest first.
   function list({ months = 3 } = {}) {
     const out = [];
@@ -232,6 +334,7 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
       } catch {
         continue;
       }
+      const steps = loadSteps(m);
       for (const line of text.split(/\r?\n/)) {
         if (!line.trim()) continue;
         try {
@@ -252,6 +355,12 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
             Object.assign(r, { price_1d_before: q.p1d, price_1h_before: q.p1h, price_5m_before: q.p5m });
           }
           if (String(r.product || '').replace(/[^\p{L}\p{N}]/gu, '').length < 3) r.product = productName(r.title_en || r.title_ja || '') || r.title_en || r.title_ja || '';
+          // Bid steps we saw (v0.7.50): the near-end summary and a small line, not every step.
+          const st = steps[r.auction_id];
+          if (st && st.length) {
+            r.late = lateFrom(st, r.final_yen, Number(r.bids));
+            r.spark = sparkFrom(st, r.final_yen);
+          }
           out.push(r);
         } catch {}
       }
@@ -277,7 +386,7 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
     }
   }
 
-  return { record, backfill, backfillPaths, list, image, dir };
+  return { record, backfill, backfillPaths, backfillSteps, list, image, dir };
 }
 
-module.exports = { createArchive, COLUMNS, summaries, guessCategory, pathFrom };
+module.exports = { createArchive, COLUMNS, summaries, guessCategory, pathFrom, stepsFrom, lateFrom, sparkFrom };

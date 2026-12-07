@@ -173,6 +173,9 @@
   .climb b { color: var(--text); font-weight: 600; }
   .path { font-size: 12px; color: var(--muted); margin-top: 3px; }
   .path b { color: var(--text); font-weight: 600; }
+  .path.late { display: flex; align-items: center; gap: 8px; }
+  .spk { flex: none; width: 96px; height: 24px; }
+  .spk path { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
   .again { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 6px 0 2px; padding: 3px 10px 3px 3px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 12px; font-weight: 600; text-decoration: none; }
   .again img { width: 20px; height: 20px; border-radius: 6px; flex: none; }
   .again span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -584,6 +587,27 @@ const APP_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM
 // One item's climb: "¥1 start · 1 day ¥3,200 → 1 h ¥7,800 → 5 min ¥9,000 → final ¥9,100" (v0.7.43).
 const pathLine = (a) => !a.sold || (a.start_yen || 0) > 1000 || a.price_1h_before == null ? '' :
   '<div class="path">' + esc(yenText(a.start_yen || 1)) + ' start · ' + [['1 day', a.price_1d_before], ['1 h', a.price_1h_before], ['5 min', a.price_5m_before]].filter(([, v]) => v != null).map(([l, v]) => l + ' ' + esc(yen(v))).join(' → ') + ' → final <b>' + esc(yen(a.final_yen)) + '</b></div>';
+// Bid steps we saw near the end (v0.7.50): a small step line and what the last hour / 5 minutes added.
+function spark(a) {
+  const p = a.spark;
+  if (!p || p.length < 2) return '';
+  const W = 96, H = 24, t0 = p[0][0];
+  const ys = p.map((x) => x[1]), lo = Math.min(...ys), hi = Math.max(...ys);
+  // Square-root time: the last hour gets as much room as the hours before it, where the bids are.
+  const X = (t) => (t0 === 0 ? W : (1 - Math.sqrt(t / t0)) * W).toFixed(1);
+  const Y = (v) => (hi === lo ? H / 2 : H - 2 - ((v - lo) / (hi - lo)) * (H - 4)).toFixed(1);
+  let d = 'M' + X(p[0][0]) + ' ' + Y(p[0][1]);
+  for (let i = 1; i < p.length; i++) d += ' H' + X(p[i][0]) + ' V' + Y(p[i][1]);
+  return '<svg class="spk" viewBox="0 0 96 24" aria-hidden="true"><path d="' + d + ' H' + W + '"/></svg>';
+}
+function lateLine(a) {
+  const l = a.late;
+  if (!l || !a.sold) return '';
+  const part = (w, label) => (w ? label + ' <b>+' + esc(yen(w.add)) + '</b>' + (w.bids != null ? ' · ' + plural(w.bids, 'bid') : '') : '');
+  const bits = [part(l.h1, 'last hour'), part(l.m5, 'last 5 min')].filter(Boolean);
+  if (!bits.length) return '';
+  return '<div class="path late">' + spark(a) + '<span>Near the end: ' + bits.join(' &nbsp;·&nbsp; ') + '</span></div>';
+}
 const again = (a) => a.sold || !a.keyword ? '' : '<a class="again" href="https://buyee.jp/item/search/query/' + encodeURIComponent(a.keyword) + '" target="_blank" rel="noopener" title="Search Buyee again for these words"><img alt="" src="' + APP_ICON + '"><span>' + esc(a.keyword) + '</span></a>';
 const median = (a) => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; };
 // ---- Storage budget (v0.7.27) ----
@@ -646,9 +670,14 @@ function renderArc() {
   // How low-start auctions climb (v0.7.43): share of the final price 1 day, 1 hour and 5 min before the end.
   const climbers = shown.filter((a) => a.sold && lowStart(a) && a.final_yen > 0 && a.price_1h_before != null);
   const share = (k) => { const v = climbers.filter((a) => a[k] != null).map((a) => a[k] / a.final_yen); return v.length ? Math.round(100 * median(v)) + '%' : '–'; };
-  $('arcClimb').innerHTML = climbers.length >= 3
-    ? 'How low-start auctions climb (' + climbers.length + ' sold): <b>' + share('price_1d_before') + '</b> of the final price a day before · <b>' + share('price_1h_before') + '</b> an hour before · <b>' + share('price_5m_before') + '</b> 5 minutes before.'
+  // The last 5 minutes (v0.7.50): how many bids and how much of the price come at the very end.
+  const late5 = shown.filter((a) => a.sold && a.final_yen > 0 && a.late && a.late.m5 && a.late.m5.bids != null);
+  const lateTxt = late5.length >= 3
+    ? 'In the last 5 minutes (' + late5.length + ' auctions watched closely): the middle auction got <b>' + plural(Math.round(median(late5.map((a) => a.late.m5.bids))), 'bid') + '</b> and <b>+' + Math.round(100 * median(late5.map((a) => a.late.m5.add / a.final_yen))) + '%</b> of its final price.'
     : '';
+  $('arcClimb').innerHTML = [climbers.length >= 3
+    ? 'How low-start auctions climb (' + climbers.length + ' sold): <b>' + share('price_1d_before') + '</b> of the final price a day before · <b>' + share('price_1h_before') + '</b> an hour before · <b>' + share('price_5m_before') + '</b> 5 minutes before.'
+    : '', lateTxt].filter(Boolean).join('<br>');
   document.querySelectorAll('[data-view]').forEach((b) => { b.classList.toggle('on', b.dataset.view === arc.view); b.setAttribute('aria-pressed', b.dataset.view === arc.view); });
   $('arc').className = arc.view === 'grid' && list.length ? 'grid' : 'list';
   const photo = (a) => {
@@ -659,7 +688,7 @@ function renderArc() {
     $('arc').innerHTML = list.slice(0, arc.show).map((a) => '<div class="tile">' + photo(a) + '<div class="body">'
       + title(buyee(a.auction_id), a.product || a.title_en || a.title_ja)
       + '<div class="m one">' + esc(a.category || 'Other') + ' · ' + endedAt(a.ended_at) + '</div>'
-      + pathLine(a) + again(a)
+      + pathLine(a) + lateLine(a) + again(a)
       + '<div class="foot">' + (a.sold ? '<span class="price">' + yen(a.final_yen) + '</span><span class="m">' + plural(a.bids, 'bid') + '</span>' : '<span class="ns">Not sold · no bids</span>') + '</div>'
       + '</div></div>').join('');
     return more('arcMore', arc.show, list.length, 'arc', 24);
@@ -671,7 +700,7 @@ function renderArc() {
     const price = a.sold ? '<div class="price">' + yen(a.final_yen) + '</div><div class="m">' + plural(a.bids, 'bid') + (a.start_yen ? ' · from ' + (yen(a.start_yen).replace(/[^\d]/g, '') === '0' ? '¥' + a.start_yen : yen(a.start_yen)) : '') + '</div>'
       : '<div class="ns">Not sold · no bids</div><div class="m">asked ' + yen(a.final_yen) + '</div>';
     return '<div class="row">' + ph + '<div class="main">' + title(buyee(a.auction_id), a.product || a.title_en || a.title_ja)
-      + sum + pathLine(a) + again(a) + '<div class="m one">' + esc(a.category || 'Other') + ' · ended ' + endedAt(a.ended_at) + (a.price_source === 'last seen' ? ' · last price seen' : '') + '</div></div>'
+      + sum + pathLine(a) + lateLine(a) + again(a) + '<div class="m one">' + esc(a.category || 'Other') + ' · ended ' + endedAt(a.ended_at) + (a.price_source === 'last seen' ? ' · last price seen' : '') + '</div></div>'
       + '<div class="r">' + price + '</div></div>';
   }).join('') : '<div class="empty">' + (all.length ? 'Nothing in this filter.' : 'No ended auctions saved yet. They appear here when auctions end.') + '</div>';
   more('arcMore', arc.show, list.length, 'arc', 24);

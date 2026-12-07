@@ -1,5 +1,11 @@
 # Changelog (watch server)
 
+## 0.7.50 (8 Dec 2026): Bid steps near the end (Sprint 2B, story 3)
+- **Ended auctions now show how the price moved near the end**: a small step line, and "Near the end: last hour +฿… · N bids · last 5 min +฿… · N bids".
+- A new summary line above the list: in the last 5 minutes, how many bids the middle auction got and how much of its final price came then. This tells you how much happens at the very end, before you decide when to bid.
+- The steps come from our own reads (every minute in the last hour, every 5 seconds in the last 5 minutes, for Normal and High items). Yahoo's own bid list page is on a path Yahoo's robots.txt asks visitors not to read, so we don't read it: the reader stays a good guest.
+- Kept beside each month's prices (prices/2026/2026-12.steps.jsonl); the price lines are never changed. Auctions that ended before this update get their steps once, from the reads still in the database.
+
 ## 0.7.49 (7 Dec 2026): What it's worth (Sprint 2B, story 1)
 - **New in the console: "What it's worth".** Type a brand and model (like "IXY 650" or "DMC-GF2") and see what it really sold for, from every ended auction we saved: the middle price, the usual range (middle half of sales), cheapest and highest, how many sold, and every sale with its photo. Taps on the brand + model chips narrow a broad search ("canon").
 - Finds the same model however the seller wrote it: "IXY650", "IXY 650", "ixy-650". Japanese words search the Japanese titles.

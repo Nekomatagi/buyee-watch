@@ -132,6 +132,8 @@ const archive = createArchive({ dir: ARCHIVE_DIR, fx, logger });
 setTimeout(() => archive.backfill(pb).catch((e) => logger.warn('archive.backfill_failed', { error: e })), 60 * 1000);
 // Price paths for auctions archived before v0.7.43 (one time; later ones get it when they end).
 setTimeout(() => archive.backfillPaths(pb).catch((e) => logger.warn('archive.paths_failed', { error: e })), 3 * 60 * 1000);
+// Bid steps for auctions archived before v0.7.50 (one time, while their reads are still in PocketBase).
+setTimeout(() => archive.backfillSteps(pb).catch((e) => logger.warn('archive.steps_failed', { error: e })), 5 * 60 * 1000);
 // What it's worth (v0.7.49, Sprint 2B): search the archive; "similar items sold for" in alert emails.
 const worth = createWorth({ archive, fx });
 

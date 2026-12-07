@@ -10,7 +10,7 @@
 // - if Yahoo asks us to slow down, reads continue one at a time with longer gaps; never a full stop
 
 const { parseAuctionId } = require('./yahoo');
-const { pathFrom } = require('./archive');
+const { pathFrom, stepsFrom } = require('./archive');
 const alerts = require('./alerts');
 const schedule = require('./schedule');
 const { buildEmail } = require('./mail');
@@ -127,8 +127,9 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
     if (!archive) return;
     try {
       // The price path (1 day / 1 hour / 5 min before the end) from the price history (v0.7.43).
-      const hist = item.id ? await pb.list('history', { filter: 'item = "' + item.id + '"', sort: 'checked_at', fields: 'checked_at,price' }).catch(() => []) : [];
-      await archive.record({ ...item, path: pathFrom(hist, item.end_time) }, { source });
+      const hist = item.id ? await pb.list('history', { filter: 'item = "' + item.id + '"', sort: 'checked_at', fields: 'checked_at,price,bids' }).catch(() => []) : [];
+      // ...and the bid steps we saw (v0.7.50), kept beside the price line.
+      await archive.record({ ...item, path: pathFrom(hist, item.end_time), steps: stepsFrom(hist, item.end_time) }, { source });
     } catch (e) {
       logger.warn('archive.failed', { auction: item.auction_id, error: e });
     }

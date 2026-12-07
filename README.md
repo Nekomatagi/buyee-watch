@@ -1,4 +1,4 @@
-# Watch server (v0.7.49)
+# Watch server (v0.7.50)
 
 Collects price history for the app's **Watch** tab and sends Gmail alerts.
 Private: keep this folder in the private repo only.
@@ -150,6 +150,7 @@ Open **`Open monitor.url`** in the server folder (or http://127.0.0.1:1880/monit
 ## Day to day
 
 - **Install an update from Claude:** Claude puts the new files in `update\`. Double-click **`install-update.cmd`** and click **Yes**: it takes a snapshot, copies the files in, restarts the server and checks it. A copy of each installed update stays in `updates-installed\`.
+- **Bid steps (v0.7.50):** each ended auction keeps the change-only steps we read (`prices/YYYY/YYYY-MM.steps.jsonl`, `[seconds before end, price, bids]`); Ended auctions shows a step line and what the last hour / 5 min added. Yahoo's bid list (`/jp/show/bid_hist`) is disallowed by robots.txt, so it is never read.
 - **What it's worth (v0.7.49):** console section that searches the price archive (`GET /monitor/worth?q=`, `lib/worth.js`): middle price, usual range, cheapest/highest, sold count, each sale with its photo. Alert emails get a "Similar sold for" box when 2+ auctions with the same model number sold.
 - **Friends on their own PC (v0.7.48):** the extension reaches the server through `/ext` (Tailscale Funnel; sign-in and own items only). Invite a Google account by adding its email to `data\allowed-emails.json` (`{"emails": ["friend@gmail.com"]}`); it must accept the terms (v1) in the extension before adding items. Acceptances: `data\terms-accepted.jsonl`. Store zip: `npm run pack-extension`.
 - **Install from your phone (v0.7.45):** once, at home, double-click **`remote-update.cmd`** and click **Yes**. From then on the console (Tailscale, also on the iPhone) shows **Update ready · Install** when Claude has put an update in `update\`. Tap it: within a minute the PC takes a snapshot, copies, restarts and checks. If the new version does not start, it goes back to the snapshot by itself. **Roll back** is under Server health > Updates. Remove with `remote-update.cmd undo`.

@@ -115,3 +115,44 @@ test('price path (v0.7.43): price 1 day, 1 hour and 5 min before the end; side f
   assert.equal(byId.new1.price_1h_before, 2);
   assert.equal(await a.backfillPaths(pb), 0, 'one time');
 });
+
+test('archive: bid steps we saw (v0.7.50): change-only, near-end summary, small line, kept beside the price', async () => {
+  const { stepsFrom, lateFrom, sparkFrom } = require('../node-red/data/lib/archive');
+  const end = '2026-12-03T12:00:00Z';
+  const h = (t, price, bids) => ({ checked_at: t, price, bids });
+  const hist = [
+    h('2026-12-01T08:00:00Z', 1, 0), // more than 2 days before: left out
+    h('2026-12-02T12:00:00Z', 3000, 5),
+    h('2026-12-02T18:00:00Z', 3000, 5), // no change: left out
+    h('2026-12-03T10:30:00Z', 6000, 12),
+    h('2026-12-03T11:56:00Z', 7000, 14),
+    h('2026-12-03T11:59:30Z', 9000, 19),
+    h('2026-12-03T12:00:04Z', 9500, 20), // a last-second bid seen just after the end
+  ];
+  const st = stepsFrom(hist, end);
+  assert.deepEqual(st, [[-86400, 3000, 5], [-5400, 6000, 12], [-240, 7000, 14], [-30, 9000, 19], [0, 9500, 20]]);
+  assert.deepEqual(lateFrom(st, 9500, 20), { steps: 5, h1: { add: 3500, bids: 8 }, m5: { add: 3500, bids: 8 } });
+  assert.deepEqual(lateFrom(st.slice(2), 9500, 20).h1, null, 'started watching in the last hour: no "last hour" number');
+  assert.deepEqual(sparkFrom(st, 9500)[0], [-86400, 3000]);
+  assert.equal(stepsFrom([], end), null);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arch-'));
+  const a = createArchive({ dir, fetchImpl: okImage, now: () => new Date('2026-12-03T13:00:00Z') });
+  await a.record({ ...item, auction_id: 's1', end_time: end, final_price: 9500, bids: 20, steps: st });
+  assert.ok(fs.existsSync(path.join(dir, 'prices/2026/2026-12.steps.jsonl')), 'side file, the price line is unchanged');
+  const line = JSON.parse(fs.readFileSync(path.join(dir, 'prices/2026/2026-12.jsonl'), 'utf8').trim());
+  assert.equal(line.steps, undefined);
+  const r = a.list().items[0];
+  assert.equal(r.late.m5.bids, 8);
+  assert.equal(r.spark.length, 5);
+
+  // One-time backfill for older lines, from PocketBase's reads; asks each auction once.
+  await a.record({ ...item, auction_id: 's2', end_time: end, final_price: 9500, bids: 20 });
+  let asked = 0;
+  const pb = { list: async (col) => { asked++; return col === 'items' ? [{ id: 'i2', end_time: end }] : hist; } };
+  assert.equal(await a.backfillSteps(pb), 1);
+  assert.equal(a.list().items.find((x) => x.auction_id === 's2').late.h1.add, 3500);
+  const before = asked;
+  assert.equal(await a.backfillSteps(pb), 0, 'one time');
+  assert.equal(asked, before);
+});
