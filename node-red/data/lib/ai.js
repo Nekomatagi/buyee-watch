@@ -42,16 +42,23 @@ function cleanDescription(text, max = 900) {
 // What the seller says about working and returns, found by plain keywords. Small models miss these in a
 // long Japanese text (a "不動" watch was called fine), so they are written out in English for the model.
 const FACTS = [
-  [/不動|動きません|動作しません|故障|壊れて|電源(が)?入りません|起動しません/, 'does not work'],
-  [/動作未確認|動作未チェック|未チェック|通電未確認|動作確認(が|は)?(でき|出来)(ません|ない)|動作確認(を)?して(い)?ません|(^|\n|\s)未確認/, 'not tested'],
-  [/ジャンク/, 'sold as junk'],
-  [/動作確認済|動作品|正常に動作|動作良好|動作OK|動作ok/, 'works (seller checked)'],
-  [/通電確認済|起動確認済|通電OK|通電ok|電源(が)?入ります/, 'powers on (seller checked)'],
-  [/ノークレーム|ノーリターン|NCNR|返品(は)?(不可|できません|お受けできません)|返品返金が不可/, 'no returns'],
+  [/不動|動きません|動作しません|故障|壊れて|電源(が)?入りません|起動しません/, 'does not work', '不動'],
+  [/動作未確認|動作未チェック|未チェック|通電未確認|動作確認(が|は)?(でき|出来)(ません|ない)|動作確認(を)?して(い)?ません|(^|\n|\s)未確認/, 'not tested', '動作未確認'],
+  [/ジャンク/, 'sold as junk', 'ジャンク'],
+  [/動作確認済|動作品|正常に動作|動作良好|動作OK|動作ok/, 'works (seller checked)', '動作確認済'],
+  [/通電確認済|起動確認済|通電OK|通電ok|電源(が)?入ります/, 'powers on (seller checked)', '通電確認済'],
+  [/ノークレーム|ノーリターン|NCNR|返品(は)?(不可|できません|お受けできません)|返品返金が不可/, 'no returns', '返品不可'],
 ];
-function factsFrom(text) {
+function factsFrom(text, lang = 'en') {
   const t = String(text || '');
-  return FACTS.filter(([re]) => re.test(t)).map(([, f]) => f);
+  return FACTS.filter(([re]) => re.test(t)).map(([, en, ja]) => (lang === 'ja' ? ja : en));
+}
+// The same facts as tags at the end of the summary (CEO 8 Dec): "… [does not work · no returns]".
+// From the keywords, not from the model, so they are always there and always right.
+function withTags(lines, tags) {
+  if (!tags.length) return lines;
+  const tag = '[' + tags.join(' · ') + ']';
+  return lines ? lines + ' ' + tag : tag;
 }
 
 const BOTH_SYSTEM =
@@ -125,7 +132,11 @@ async function summarizeBoth(item, { url, model, fetchImpl = fetch }) {
   }
   const en = [oneLine(j.en1), oneLine(j.en2)].filter(Boolean).join('\n');
   const ja = [oneLine(j.ja1), oneLine(j.ja2)].filter(Boolean).join('\n');
-  return { en: en && !CJK.test(en) ? en : '', ja: ja && CJK.test(ja) ? ja : '' };
+  const facts = String(item.title || '') + '\n' + cleanDescription(item.description);
+  return {
+    en: withTags(en && !CJK.test(en) ? en : '', factsFrom(facts, 'en').map((f) => f.replace(' (seller checked)', ''))),
+    ja: withTags(ja && CJK.test(ja) ? ja : '', factsFrom(facts, 'ja')),
+  };
 }
 
 function cleanSummary(text) {
@@ -140,4 +151,4 @@ function cleanSummary(text) {
 
 const CJK = /[\u3040-\u30ff\u3400-\u9fff]/;
 const KANA = /[\u3040-\u30ff]/;
-module.exports = { translateTitle, summarizeBoth, cleanDescription, factsFrom, listingText, cleanSummary, CJK, KANA, BOTH_SYSTEM, BOTH_SCHEMA, EXAMPLE_IN, EXAMPLE_OUT };
+module.exports = { translateTitle, summarizeBoth, cleanDescription, factsFrom, withTags, listingText, cleanSummary, CJK, KANA, BOTH_SYSTEM, BOTH_SCHEMA, EXAMPLE_IN, EXAMPLE_OUT };

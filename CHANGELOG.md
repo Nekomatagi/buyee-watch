@@ -1,5 +1,9 @@
 # Changelog (watch server)
 
+## 0.7.57 (8 Dec 2026): Seller facts as tags
+- Every new summary ends with the seller's facts in brackets, easy to scan: "… [does not work · no returns]", "… [not tested · sold as junk]", "… [powers on · no returns]". The Japanese lines get the same in Japanese: "[不動 · 返品不可]".
+- The tags come from the seller's own keywords, not from the model, so they are always there and always right. Still one model call per item.
+
 ## 0.7.56 (8 Dec 2026): One good summary, one model call
 - **Ollama is asked once per item**, and that one answer gives both the English lines (for buyers) and the Japanese lines (for the price archive). Before, it was 2 calls (English, Japanese) plus retries.
 - **Better answers from that one call**, tested on 8 real listings on your PC (8 of 8 right language, about 2 seconds each):

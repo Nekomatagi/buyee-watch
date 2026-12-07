@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.56)
+# Buyee Watch server (v0.7.57)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (2 Dec 2026)
+- v0.7.57 8 Dec (CEO 06:14 "in the end you can put brackets" → picked 'Seller facts as tags'): ai.withTags appends [facts] from factsFrom (keywords, not the model) to summary_en (short labels) and summary_ja (不動/動作未確認/ジャンク/動作確認済/通電確認済/返品不可). Only new items (one call, never redone).
 - v0.7.56 8 Dec (CEO 05:47 "make a good one very good and call the model only once"): ai.js old summarize/buildPrompt/SYSTEM/rightLanguage removed; summarizeBoth + cleanDescription (DROP/KEEP lines, 900 chars) + factsFrom (不動/未確認/ジャンク/確認済/返品不可 → English facts) + listingText; jobs: one call at isNew (summary_tries=1 = done), no repair/ja catch-up. Tested live on the PC with 8 real listings (test/fixtures/listings.json): 8/8 languages right, ~2 s each.
 - v0.7.55 8 Dec (CEO 00:27 "is ollama broken?"): Ollama fine (qwen2.5:3b loaded on GPU, 6 s). 109/583 archived auctions lack summary_en: pre-4-Dec wrong-language answers kept as done (archive.summaries drops CJK en). jobs: badEn = empty or CJK → re-summarize, tries<3, one per 30 s (enLastAt), failed retry keeps old text, logs ai.repaired. mail.searchKeyword strips 'This is a bundle of N' and stopwords.
 - v0.7.54 8 Dec: master account chips add the email name when first names repeat. Live check 7 Dec 17:26 UTC: master = main account, 4 accounts (you 45 live, second Krengkrai account 29, Nicotine 21, Balor 26), 701 rows, 11 shared auctions.

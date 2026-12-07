@@ -266,7 +266,10 @@ test('Ollama (v0.7.56): ONE call gives English and Japanese; the listing is clea
   const answer = { en1: 'Seiko Chronos watch; does not work.', en2: 'Scratches; no returns.', ja1: 'セイコーの腕時計。動きません。', ja2: '傷あり、返品不可。' };
   const fetchImpl = async (u, o) => (bodies.push({ u, b: JSON.parse(o.body) }), { ok: true, json: async () => ({ message: { content: JSON.stringify(answer) } }) });
   const out = await ai.summarizeBoth(L[7], { url: 'http://o', model: 'm', fetchImpl });
-  assert.deepEqual(out, { en: 'Seiko Chronos watch; does not work.\nScratches; no returns.', ja: 'セイコーの腕時計。動きません。\n傷あり、返品不可。' });
+  assert.deepEqual(out, {
+    en: 'Seiko Chronos watch; does not work.\nScratches; no returns. [does not work · no returns]',
+    ja: 'セイコーの腕時計。動きません。\n傷あり、返品不可。 [不動 · 返品不可]',
+  }, 'seller facts as tags at the end, from keywords');
   assert.equal(bodies.length, 1, 'one call');
   assert.equal(bodies[0].u, 'http://o/api/chat');
   assert.equal(bodies[0].b.options.temperature, 0);
@@ -274,6 +277,7 @@ test('Ollama (v0.7.56): ONE call gives English and Japanese; the listing is clea
   assert.equal(bodies[0].b.messages[2].role, 'assistant', 'a worked example first');
   // Wrong language: that part stays empty, and nobody asks again.
   const bad = async () => ({ ok: true, json: async () => ({ message: { content: JSON.stringify({ ...answer, en1: '腕時計です。' }) } }) });
-  assert.equal((await ai.summarizeBoth(L[7], { url: 'http://o', model: 'm', fetchImpl: bad })).en, '');
+  assert.equal((await ai.summarizeBoth(L[7], { url: 'http://o', model: 'm', fetchImpl: bad })).en, '[does not work · no returns]', 'wrong language: only the tags');
+  assert.equal(ai.withTags('A doll.', []), 'A doll.', 'no facts: no brackets');
   await assert.rejects(ai.summarizeBoth(L[7], { url: 'http://o', model: 'm', fetchImpl: async () => ({ ok: false, status: 500 }) }), /Ollama HTTP 500/);
 });
