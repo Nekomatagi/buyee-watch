@@ -23,7 +23,7 @@ function tokens(q) {
 
 // Everything one archive line can be found by.
 function index(rec) {
-  const latin = [rec.product, rec.keyword, rec.title_en].join(' ');
+  const latin = [rec.product, rec.keyword, rec.title_en, rec.category].join(' '); // category too: "cameras"
   const words = wordsOf(latin);
   const set = new Set(words);
   // ...and "IXY650" is also found as "ixy 650" (letters and digits split apart).

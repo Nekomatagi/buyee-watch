@@ -76,7 +76,7 @@ try {
   } elseif ($req.action -eq 'public-links') {
     Set-UpdateStatus 'running' 'Putting the public paths online' @{ action = 'public-links'; requested = "$($req.at)"; started = $started; from = $old; to = $old; step = 1 }
     & "$PSScriptRoot\public-links.ps1" -NoPrompt | Out-Null
-    if ($LASTEXITCODE -eq 0 -or $LASTEXITCODE -eq $null) { Set-UpdateStatus 'done' 'Public paths are online (/alerts and /ext).' }
+    if ($LASTEXITCODE -eq 0 -or $LASTEXITCODE -eq $null) { Set-UpdateStatus 'done' 'Public paths are online (/alerts, /ext and /home).' }
     else { Set-UpdateStatus 'failed' "public-links stopped (code $LASTEXITCODE). Tailscale may ask to allow Funnel; tell Claude." }
   } elseif ($req.action -eq 'rollback') {
     $snap = Get-Snapshots (Get-SnapSettings).folder | Where-Object { $_.Name -like "*_before-$old" } | Select-Object -First 1

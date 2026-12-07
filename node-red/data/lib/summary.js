@@ -243,6 +243,15 @@ const ends = (n) => (n === 1 ? '1 auction ends' : n + ' auctions end');
 // One customer's summary, or null when there is nothing to say.
 // Morning: results first (what ended overnight), then what ends today.
 // Evening: what ends tonight first, then what ended today.
+// "Open Home" in every digest (v0.7.51): the person's own page, with a signed link. Only when the
+// server has a public address (PUBLIC_URL), so the button works on the phone too.
+function homeButton(linkBase, secret, user) {
+  if (!secret || !user || !user.id || !/^https:\/\//.test(String(linkBase || ''))) return '';
+  const url = require('./home').homeLink(linkBase, secret, user.id);
+  return '<a href="' + esc(url) + '" style="display:block;margin-top:18px;text-align:center;background:#f39200;color:#141414;text-decoration:none;font-weight:700;font-size:16px;line-height:48px;border-radius:999px">Open your Home page ↗</a>' +
+    '<div style="text-align:center;font-size:12px;line-height:17px;color:' + GRAY + ';margin-top:6px">Your next 24 hours, all you watch, your results and what things are worth.</div>';
+}
+
 function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secret, defaultLevel = 'low', history = [] }) {
   const day = thaiDay(t);
   const win = windowFor(slot, day, times);
@@ -307,6 +316,7 @@ function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secr
     '<div style="font-size:30px;line-height:36px;font-weight:700;letter-spacing:-0.6px;margin:14px 0 4px">' + esc(hello) + '</div>',
     '<div style="font-size:17px;line-height:24px;color:' + GRAY + '">' + esc(leadAll) + '</div>',
     tiles(tileList),
+    homeButton(linkBase, secret, user),
     endingPart + moversPart + endedPart, // what you can still do comes first (CEO, 2 Dec)
     alertBox(user, level, linkBase, secret),
     '<p style="color:' + GRAY + ';font-size:12px;line-height:17px;margin:24px 0 0">Digests at ' + SLOT_KEYS.map((k) => times[k]).join(', ') + ' Thai time, for the items on your Buyee watch list.' + (rate ? ' ' + rateLine(rate) : '') + '</p>',

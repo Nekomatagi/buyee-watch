@@ -15,6 +15,7 @@ const { createSentStore } = require('./sent');
 const { createSummary } = require('./summary');
 const { createArchive } = require('./archive');
 const { createWorth } = require('./worth');
+const { createHome } = require('./home');
 const { createStorage } = require('./storage');
 const { createUpdates } = require('./updates');
 const { createExtApi } = require('./extapi');
@@ -244,10 +245,13 @@ const summary = createSummary({
   defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low',
 });
 
+// Home page for each account (v0.7.51): personal signed link in every digest, public through Funnel (/home).
+const home = createHome({ pb, worth, archive, fx, secret: LINK_SECRET, defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low' });
+
 // Install updates from the console, also on the phone (v0.7.45). The Windows task does the work.
 const updates = createUpdates({ root: ROOT, dataDir: DATA_DIR, logger });
 
 // The door for the extension from any PC (v0.7.48): /ext, public through Tailscale Funnel.
 const ext = createExtApi({ dataDir: DATA_DIR, pbUrl: env.PB_URL || 'http://pocketbase:8090', version, logger });
 
-module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, worth, storage, profiles, fx: fxStore, updates, ext };
+module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, worth, home, storage, profiles, fx: fxStore, updates, ext };

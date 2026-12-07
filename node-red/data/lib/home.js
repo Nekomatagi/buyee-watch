@@ -1,0 +1,145 @@
+'use strict';
+// Home page for each account (v0.7.51, Sprint 2B story 2). One page per person, opened from a personal
+// signed link in every digest email: Now (the next 24 hours), Watching, Results, What it's worth.
+// Public through Tailscale Funnel (/home), like the email buttons. The link is the key: it shows only
+// that person's own items, and the price lookup (prices only, no names).
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const { levelOf } = require('./alerts');
+const { productName } = require('./mail');
+const { guessCategory } = require('./archive');
+
+const ID_RE = /^[a-z0-9]{15}$/;
+const PRIOS = ['low', 'normal', 'high'];
+const FIELDS = 'id,owner,auction_id,status,priority,title_en,title_ja,price,final_price,bids,start_price,end_time,image_url,image_urls';
+
+const signFor = (secret, user) => crypto.createHmac('sha256', secret).update('home:' + user + ':v1').digest('hex').slice(0, 32);
+function homeLink(linkBase, secret, user) {
+  return linkBase + '/home?u=' + encodeURIComponent(user) + '&s=' + signFor(secret, user);
+}
+
+const pbDate = (ms) => new Date(ms).toISOString().replace('T', ' ');
+const notFound = () => Object.assign(new Error('This link is not valid. Open Home from your latest digest email.'), { status: 403 });
+
+function createHome({ pb, worth = null, archive = null, fx = null, secret, defaultLevel = 'low', dir = __dirname, now = () => new Date() }) {
+  if (!secret) throw new Error('home needs the link secret');
+
+  // The signed link decides who this is. Nothing else is trusted.
+  function who(q = {}) {
+    const u = String(q.u || '');
+    const s = String(q.s || '');
+    if (!ID_RE.test(u) || !/^[a-f0-9]{32}$/.test(s)) throw notFound();
+    if (!crypto.timingSafeEqual(Buffer.from(s), Buffer.from(signFor(secret, u)))) throw notFound();
+    return { u, auth: 'u=' + u + '&s=' + s };
+  }
+
+  // The app icon is kept once, in the console page; Home borrows it.
+  let icon = null;
+  function page() {
+    if (icon == null) {
+      try {
+        icon = (/const APP_ICON = '(data:image\/png;base64,[A-Za-z0-9+/=]+)'/.exec(fs.readFileSync(path.join(dir, 'monitor.html'), 'utf8')) || [])[1] || '';
+      } catch {
+        icon = '';
+      }
+    }
+    return fs.readFileSync(path.join(dir, 'home.html'), 'utf8').split('__APP_ICON__').join(icon);
+  }
+
+  const archImg = (file, auth) => {
+    const m = /^images\/(\d{4}-\d{2})\/([A-Za-z0-9_-]{1,40}\.(?:jpg|png))$/.exec(String(file || ''));
+    return m ? '/home/img/' + m[1] + '/' + m[2] + '?' + auth : '';
+  };
+
+  async function data(q) {
+    const { u, auth } = who(q);
+    const t = now().getTime();
+    const [users, items] = await Promise.all([
+      pb.list('users', { filter: 'id = "' + u + '"' }),
+      pb.list('items', { filter: 'owner = "' + u + '" && (status = "new" || status = "running" || end_time >= "' + pbDate(t - 30 * 864e5) + '")', sort: 'end_time', fields: FIELDS }),
+    ]);
+    const user = users[0];
+    if (!user) throw notFound();
+    const rate = fx ? await fx().catch(() => null) : null;
+    // The archive knows the price path, the bid steps and a saved photo of each ended auction.
+    const arc = archive ? archive.list({ months: 3 }).items : [];
+    const byId = new Map(arc.map((r) => [r.auction_id, r]));
+    const out = [];
+    for (const i of items) {
+      const ended = i.status === 'ended';
+      const r = byId.get(i.auction_id);
+      const name = productName(i.title_en || i.title_ja || '') || i.title_en || i.title_ja || i.auction_id;
+      const row = {
+        id: i.id,
+        a: i.auction_id,
+        s: ended ? 'e' : 'r',
+        e: i.end_time || '',
+        p: Number(i.price) || 0,
+        b: Number(i.bids) || 0,
+        f: Number(i.final_price || (ended ? i.price : 0)) || 0,
+        st: Number(i.start_price) || 0,
+        n: name,
+        c: (r && r.category) || guessCategory(i.title_en || i.title_ja || ''),
+        pr: levelOf(user, defaultLevel, i),
+        img: (r && archImg(r.image_file, auth)) || i.image_url || (Array.isArray(i.image_urls) && i.image_urls[0]) || '',
+      };
+      if (r && r.price_1h_before != null) row.pt = [r.price_1d_before, r.price_1h_before, r.price_5m_before];
+      if (r && r.late) row.late = r.late;
+      if (!ended && worth) {
+        const sim = await worth.similar(i);
+        if (sim) Object.assign(row, { est: sim.yen.median, lo: sim.yen.low, hi: sim.yen.high, en: sim.n, eb: sim.q });
+      }
+      out.push(row);
+    }
+    // By category: what sold auctions of each kind went for (everyone's, prices only).
+    const cats = {};
+    for (const r of arc) {
+      const c = r.category || 'Other';
+      (cats[c] = cats[c] || { c, all: 0, sold: [] }).all++;
+      if (r.sold && r.final_yen > 0) cats[c].sold.push(Number(r.final_yen));
+    }
+    const med = (s) => (s.length % 2 ? s[(s.length - 1) / 2] : Math.round((s[s.length / 2 - 1] + s[s.length / 2]) / 2));
+    const catList = Object.values(cats)
+      .filter((x) => x.sold.length)
+      .map((x) => {
+        const s = x.sold.sort((a, b) => a - b);
+        return { c: x.c, all: x.all, n: s.length, median: med(s), min: s[0], max: s[s.length - 1] };
+      })
+      .sort((a, b) => b.median - a.median);
+    const first = String(user.name || '').trim().split(/\s+/)[0] || String(user.email || '').split('@')[0] || 'there';
+    return { asOf: new Date(t).toISOString(), rate, user: { first, level: levelOf(user, defaultLevel) }, items: out, cats: catList };
+  }
+
+  // The price lookup, with photos through this page's own signed path.
+  async function lookup(q) {
+    const { auth } = who(q);
+    if (!worth) return { q: '', n: 0, items: [] };
+    const d = await worth.lookup(String(q.q || ''), { limit: 24 });
+    for (const it of d.items) it.img = it.img ? it.img.replace(/^\/monitor\/archive\/img\//, '/home/img/') + '?' + auth : '';
+    return d;
+  }
+
+  // Low / Normal / High for one of this person's own items.
+  async function setPriority(q, body = {}) {
+    const { u } = who(q);
+    const id = String(body.i || '');
+    const p = String(body.p || '');
+    if (!ID_RE.test(id) || !PRIOS.includes(p)) throw Object.assign(new Error('Unknown item or priority'), { status: 400 });
+    const mine = await pb.list('items', { filter: 'id = "' + id + '" && owner = "' + u + '"', fields: 'id' });
+    if (!mine.length) throw Object.assign(new Error('Not your item'), { status: 404 });
+    await pb.update('items', id, { priority: p, alert_1h: true, alert_5m: true, alert_jump: true });
+    return { ok: true, id, p };
+  }
+
+  function image(q, month, file) {
+    who(q);
+    if (!archive) throw Object.assign(new Error('Unknown photo'), { status: 404 });
+    return archive.image(month, file);
+  }
+
+  return { page, data, lookup, setPriority, image, link: (linkBase, user) => homeLink(linkBase, secret, user) };
+}
+
+module.exports = { createHome, homeLink, signFor };

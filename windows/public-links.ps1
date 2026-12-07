@@ -1,6 +1,7 @@
 # Public links for the email buttons (v0.7.35, CEO 3 Dec 00:58: buttons don't work from the iPhone).
 # Tailscale Funnel gives this PC one HTTPS address. Only the /alerts pages (the signed email buttons)
-# are put on it, and (v0.7.48) /ext, the extension's door (sign-in and own items only).
+# are put on it, and (v0.7.48) /ext, the extension's door (sign-in and own items only),
+# and (v0.7.51) /home, each person's Home page (signed link from the digest email).
 # The console, PocketBase and the Node-RED editor stay private on this PC.
 # -NoPrompt (v0.7.48): run by the update task for a remote "put /ext online" request; no clipboard.
 param([switch]$NoPrompt)
@@ -39,6 +40,11 @@ if ($LASTEXITCODE -eq 0) {
   # v0.7.48: the extension's door, so friends can use the extension from their own PC.
   Say "Putting the extension's door online (/ext)..." Cyan
   & $exe funnel --bg --https=443 --set-path=/ext http://127.0.0.1:1880/ext
+}
+if ($LASTEXITCODE -eq 0) {
+  # v0.7.51: each person's Home page, opened from the signed link in their digest email.
+  Say "Putting the Home pages online (/home)..." Cyan
+  & $exe funnel --bg --https=443 --set-path=/home http://127.0.0.1:1880/home
 }
 if ($LASTEXITCODE -ne 0) {
   Say "Funnel did not start. Tailscale may ask you to allow Funnel for this PC in its admin page (a link is shown above). Allow it, then run this again." Yellow

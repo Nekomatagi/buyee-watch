@@ -280,6 +280,57 @@ web({
   ],
 });
 
+// Home page for each account (v0.7.51). Public through Tailscale Funnel (/home); the signed ?u=&s= in the
+// link from the digest email decides whose page it is.
+const homeJson = (call) => [
+  "const watch = global.get('watch');",
+  'try {',
+  '  msg.payload = await ' + call + ';',
+  "  msg.headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };",
+  '} catch (e) {',
+  '  msg.statusCode = e.status || 500;',
+  '  msg.payload = { error: e.message };',
+  '}',
+  'return msg;',
+];
+web({
+  key: 'home_page',
+  url: '/home',
+  note: 'Home page for each account (v0.7.51), opened from the digest email',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = watch.home.page();',
+    "  msg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' };",
+    '} catch (e) {',
+    '  msg.statusCode = 500;',
+    "  msg.payload = 'Home page missing: ' + e.message;",
+    '}',
+    'return msg;',
+  ],
+});
+web({ key: 'home_data', url: '/home/data', note: "Home: this person's items, prices by kind (signed)", func: homeJson('watch.home.data(msg.req.query)') });
+web({ key: 'home_worth', url: '/home/worth', note: "Home: What it's worth lookup (signed, prices only)", func: homeJson('watch.home.lookup(msg.req.query)') });
+web({ key: 'home_priority', url: '/home/priority', method: 'post', note: 'Home: Low / Normal / High for one own item (signed)', func: homeJson('watch.home.setPriority(msg.req.query, msg.payload)') });
+web({
+  key: 'home_img',
+  url: '/home/img/:month/:file',
+  note: 'Home: a saved product photo from the price archive (signed)',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  const img = watch.home.image(msg.req.query, msg.req.params.month, msg.req.params.file);',
+    '  msg.payload = img.body;',
+    "  msg.headers = { 'Content-Type': img.type, 'Cache-Control': 'private, max-age=86400' };",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    "  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8' };",
+    '  msg.payload = e.message;',
+    '}',
+    'return msg;',
+  ],
+});
+
 web({
   key: 'alerts_level',
   url: '/alerts',

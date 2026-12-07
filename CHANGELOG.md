@@ -1,5 +1,12 @@
 # Changelog (watch server)
 
+## 0.7.51 (8 Dec 2026): Home page for each account (Sprint 2B, story 2)
+- **Your own Home page**, built from the "Buyee Watch Home" draft: your next 24 hours as a board (each auction is a dot at the minute it ends, higher = pricier, blue = priority), the next auction with "Similar sold for", Watching (Today / Tomorrow / Later / Has bids / High) with Low · Normal · High buttons, your Results of the last 30 days (with the price climb and the last 5 minutes), and What it's worth (the price lookup, plus prices by kind).
+- **Opens from every digest email**: an orange "Open your Home page" button. It works on the phone too (public through Tailscale Funnel, like the email buttons).
+- **The link is the key**: it is signed for one person and shows only their own items. The price lookup shows prices and photos only, no names. Keep the link to yourself.
+- Updates itself every minute while open. Baht or yen, light or dark (follows the phone).
+- What it's worth also finds a kind of item by name ("cameras", "watches").
+
 ## 0.7.50 (8 Dec 2026): Bid steps near the end (Sprint 2B, story 3)
 - **Ended auctions now show how the price moved near the end**: a small step line, and "Near the end: last hour +฿… · N bids · last 5 min +฿… · N bids".
 - A new summary line above the list: in the last 5 minutes, how many bids the middle auction got and how much of its final price came then. This tells you how much happens at the very end, before you decide when to bid.

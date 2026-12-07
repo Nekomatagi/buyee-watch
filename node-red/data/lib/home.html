@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Buyee Watch · Home</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="__APP_ICON__">
+<link rel="apple-touch-icon" href="__APP_ICON__">
+<style>
+/* Home for one account (v0.7.51, from the "Buyee Watch Home" draft the CEO approved on 5 Dec).
+   White and ink; Buyee Watch orange #f39200 for actions and sold; ocean blues for Low / Normal / High. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f10);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#e9e9e9,#2a2a2d);--soft:light-dark(#f6f6f4,#1a1a1c);--or:#f39200;--orInk:light-dark(#b86e00,#ffb347);--red:light-dark(#9b1c1c,#ff6b6b);--low:#ade8f4;--nor:#48cae4;--hi:#0077b6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4.6vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(23px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.mute{color:var(--mute)}.nw{white-space:nowrap}.num{font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:8px}
+.nav{display:flex;gap:4px;margin-left:8px}
+.nav a{text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:500;font-size:15px}
+.nav a:hover{background:var(--soft)}
+.right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.seg button{border:0;background:none;height:36px;padding:0 12px;cursor:pointer;font-weight:500;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--or);color:#fff}
+.me{display:flex;align-items:center;gap:8px;font-weight:500}
+.av{width:34px;height:34px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+@media(max-width:720px){.nav{display:none}.me span{display:none}}
+
+.lead{margin-top:10px;font-size:17px;color:var(--mute);max-width:70ch}
+.board{margin-top:22px;border-top:2px solid var(--ink);padding-top:10px}
+.bh{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between}
+.bh b{font-size:15px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.fig{position:relative;height:clamp(210px,26vw,300px);margin-top:6px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig circle{cursor:pointer;transition:r .15s}
+.pair{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;margin-top:22px}
+@media(max-width:820px){.pair{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--soft);border-radius:20px;padding:18px;display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:480px){.card{grid-template-columns:88px minmax(0,1fr);gap:14px}}
+.ph{aspect-ratio:1;border-radius:14px;background:var(--bg);display:grid;place-items:center;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph svg{width:44%;height:44%;stroke:var(--or);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tag{font-size:13px;font-weight:600;color:var(--orInk)}
+.cn{font-weight:600;font-size:18px;line-height:1.3;margin:2px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.big{font-size:clamp(30px,4vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 12px;font-size:15px}
+.est{font-size:14px;color:var(--mute);margin-bottom:12px}
+.est b{color:var(--ink);font-weight:600}
+.est .below{color:var(--orInk);font-weight:600}
+.pri{display:inline-flex;border-radius:999px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.pri button{border:0;background:none;height:40px;padding:0 14px;cursor:pointer;font-size:14px;font-weight:500}
+.pri button[aria-pressed=true][data-p=low]{background:var(--low);color:#063a4a}
+.pri button[aria-pressed=true][data-p=normal]{background:var(--nor);color:#05313d}
+.pri button[aria-pressed=true][data-p=high]{background:var(--hi);color:#fff}
+.go{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;background:var(--or);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f{border-top:1px solid var(--line);padding-top:10px}
+.f b{display:block;font-size:clamp(26px,3vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.f span{font-size:14px;color:var(--mute)}
+
+.hd{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:40px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 14px;cursor:pointer;font-weight:500;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{color:inherit;opacity:.6;margin-left:4px;font-size:13px}
+.list{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row .ph{border-radius:12px;background:var(--soft)}
+.rn{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;text-decoration:none}
+a.rn:hover{color:var(--orInk)}
+.rs{font-size:13px;color:var(--mute)}
+.rp{text-align:right}
+.rp b{font-size:18px;display:block}
+.when{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft)}
+.when.soon{background:var(--or);color:#fff}
+.row .pri button{height:36px;padding:0 10px;font-size:13px}
+@media(max-width:640px){.row{grid-template-columns:56px minmax(0,1fr) auto}.row .pri{grid-column:2/4;justify-self:start}}
+.more{margin-top:14px;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 18px;cursor:pointer;font-weight:600}
+.empty{padding:28px 0;color:var(--mute)}
+
+.res{background:var(--soft)}
+.res .band{padding-bottom:clamp(28px,4vw,56px)}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 22px}
+@media(max-width:640px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,45%),1fr));gap:14px}
+.lot{background:var(--bg);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.lot .ph{border-radius:0;aspect-ratio:4/3;background:var(--line)}
+.lot .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.lot .rn{font-size:15px}
+.fin{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
+.fin b{font-size:22px;letter-spacing:-.01em}
+.ns{color:var(--red);font-weight:600}
+.x{font-weight:700;color:var(--orInk)}
+.climb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:end;height:34px;margin-top:6px}
+.climb i{display:block;background:var(--or);border-radius:3px 3px 0 0;min-height:2px}
+.climb i.l{opacity:.35}.climb i.m{opacity:.6}
+.cl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;font-size:11px;color:var(--mute);text-align:center}
+.lt{font-size:12px;color:var(--mute)}
+.lt b{color:var(--ink);font-weight:600}
+.again{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 4px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-size:13px;font-weight:600;align-self:flex-start;margin-top:4px}
+.again img{width:24px;height:24px;border-radius:6px}
+
+.wk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;margin-top:18px}
+@media(max-width:860px){.wk{grid-template-columns:minmax(0,1fr)}}
+.q{display:flex;gap:8px;align-items:center;border:1.5px solid var(--ink);border-radius:999px;padding:0 6px 0 18px;height:52px;background:var(--bg)}
+.q input{flex:1;border:0;background:none;font-size:17px;height:48px;outline:none}
+.q button{height:40px;border:0;border-radius:999px;background:var(--or);color:#fff;padding:0 16px;font-weight:600;cursor:pointer}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sug button{height:36px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 12px;cursor:pointer;font-size:14px}
+.ans{margin-top:20px}
+.ans .big{font-size:clamp(40px,6vw,64px)}
+.strip{position:relative;height:56px;margin:16px 0 4px}
+.strip svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mini{margin-top:12px}
+.mini .row{grid-template-columns:44px minmax(0,1fr) auto;padding:8px 0}
+.cat{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.cat:hover{background:var(--soft)}
+.rg{position:relative;height:8px;background:var(--line);border-radius:4px}
+.rg i{position:absolute;top:0;height:8px;background:var(--or);border-radius:4px;opacity:.55}
+.rg em{position:absolute;top:-5px;width:3px;height:18px;background:var(--ink);border-radius:2px}
+.cat b{font-size:17px;text-align:right}
+
+.foot{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.foot .band{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-block:28px}
+@media(max-width:720px){.foot .band{grid-template-columns:minmax(0,1fr)}}
+.foot b{color:var(--ink);display:block;margin-bottom:2px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.err{max-width:520px;margin:18vh auto;padding:0 20px;text-align:center}
+</style></head><body>
+
+<header class="top"><div class="in">
+  <a class="brand" href="#now"><img src="__APP_ICON__" alt="">Buyee Watch</a>
+  <nav class="nav"><a href="#now">Now</a><a href="#watching">Watching</a><a href="#results">Results</a><a href="#worth">What it’s worth</a></nav>
+  <div class="right"><div class="seg" id="cur"><button data-c="thb" aria-pressed="true">฿</button><button data-c="jpy" aria-pressed="false">¥</button></div><div class="me"><div class="av" id="av">·</div><span id="meName"></span></div></div>
+</div></header>
+
+<main id="app">
+<section class="band" id="now">
+  <h1 id="hello">Loading your auctions…</h1>
+  <p class="lead" id="lead"></p>
+  <div class="board">
+    <div class="bh"><b id="bTitle">Your next 24 hours</b><div class="leg"><span><i style="background:var(--low);box-shadow:inset 0 0 0 1px #48cae4"></i>Low</span><span><i style="background:var(--nor)"></i>Normal</span><span><i style="background:var(--hi)"></i>High</span><span><i style="background:none;box-shadow:inset 0 0 0 2px var(--or)"></i>Has bids</span><span>Higher dot = higher price. Tap one.</span></div></div>
+    <div class="fig"><svg id="plot" role="img" aria-label="When your auctions end in the next 24 hours"></svg></div>
+  </div>
+  <div class="pair"><div id="next"></div><div class="figs" id="figs"></div></div>
+</section>
+
+<section class="band" id="watching">
+  <div class="hd"><h2 id="wTitle">Watching</h2><div class="chips" id="wTabs"></div></div>
+  <div class="list" id="wList"></div>
+  <button class="more" id="wMore" hidden></button>
+</section>
+
+<div class="res"><section class="band" id="results">
+  <div class="hd"><h2 id="rTitle">Results</h2><div class="chips" id="rTabs"></div></div>
+  <div class="kp" id="rFigs"></div>
+  <div class="grid" id="rGrid"></div>
+  <button class="more" id="rMore" hidden></button>
+</section></div>
+
+<section class="band" id="worth">
+  <h2>What it’s worth</h2>
+  <p class="lead">Real final prices of every auction anyone watched, once it ended. Prices only, no names. Type a brand and a model.</p>
+  <div class="wk">
+    <div>
+      <form class="q" id="qf" autocomplete="off"><input id="q" type="search" placeholder="IXY 650, 3DS, Coach…" aria-label="Look up a price" enterkeyhint="search"><button>Look up</button></form>
+      <div class="sug" id="sug"></div>
+      <div class="ans" id="ans"></div>
+    </div>
+    <div><div class="mute" style="font-size:14px;margin-bottom:4px">By kind · middle sold price, cheapest to dearest sale. Tap one.</div><div id="cats"></div></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="band">
+  <div><b>Your emails</b><span id="fPri"></span></div>
+  <div><b>Baht like Buyee</b><span id="fRate"></span></div>
+  <div><b>This page is yours</b>The link in your digest email opens it, from any phone or computer. Anyone with the link sees your watch list, so keep it to yourself.</div>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AUTH = location.search; // ?u=…&s=… : the signed key from the email link
+const ICON = {
+  'Cameras': 'M3 8h4l2-3h6l2 3h4v11H3z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  'Watches': 'M9 2h6l1 4H8z M8 18l1 4h6l1-4 M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M12 9v3l2 1',
+  'Game consoles': 'M6 3h12v18H6z M9 6h6v6H9z M9 16h2 M10 15v2 M14 15.5h.01 M15.5 17h.01',
+  'Music gear': 'M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+  'Bags': 'M5 8h14l-1 13H6z M9 8V6a3 3 0 0 1 6 0v2',
+  'Kimono & books': 'M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1z M20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z',
+  'Toys & cards': 'M4 6l9-3 4 13-9 3z M13 3l6 2-1 14',
+  'Fishing': 'M12 2v12a4 4 0 1 1-8 0 M12 2l3 3',
+  'Pottery & craft': 'M9 3h6 M10 3c0 3-4 4-4 9a6 6 0 0 0 12 0c0-5-4-6-4-9',
+  'Other': 'M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10',
+};
+const mark = (c) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[c] || ICON.Other}"/></svg>`;
+const photo = (i) => (i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createRange().createContextualFragment(window.__mark('${esc(i.c)}')))">` : mark(i.c));
+window.__mark = mark;
+const PR = { low: 'Low', normal: 'Normal', high: 'High' };
+const PC = { low: 'var(--low)', normal: 'var(--nor)', high: 'var(--hi)' };
+const buyee = (a) => 'https://buyee.jp/item/jdirectitems/auction/' + encodeURIComponent(a);
+
+let D, NOW, cur = 'thb', wTab = 'today', wShow = 8, rTab = 'all', rShow = 12, pick = null, W = null, q = '';
+try { cur = localStorage.getItem('bw.cur') || 'thb'; } catch {}
+
+const money = (y) => (cur === 'thb' && D.rate ? '฿' + Math.round(y * D.rate).toLocaleString('en-US') : '¥' + Math.round(y).toLocaleString('en-US'));
+// PocketBase writes "2026-12-08 12:00:00.000Z": make it a date every browser reads (Safari too).
+const T = (s) => { const v = String(s || '').replace(' ', 'T'); return Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(v) ? v : v + 'Z'); };
+const fmt = (ms, o) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', ...o }).format(ms);
+const hm = (ms) => fmt(ms, { hour: '2-digit', minute: '2-digit', hour12: false });
+const day = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
+const dayName = (ms) => fmt(ms, { weekday: 'short', day: 'numeric', month: 'short' });
+const rel = (ms) => { const m = Math.round((ms - NOW) / 60000); if (m < 60) return 'in ' + Math.max(0, m) + ' min'; const h = Math.floor(m / 60); if (h < 24) return 'in ' + h + ' h ' + (m % 60) + ' min'; return 'in ' + Math.round(h / 24) + ' days'; };
+const med = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; };
+const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); };
+const priSeg = (i) => `<div class="pri" role="group" aria-label="Priority">${['low', 'normal', 'high'].map((p) => `<button data-i="${esc(i.id)}" data-p="${p}" aria-pressed="${i.pr === p}">${PR[p]}</button>`).join('')}</div>`;
+const estLine = (i) => {
+  if (!i.est) return '';
+  const where = i.p < i.lo ? ' · <span class="below">below the usual range now</span>' : i.p > i.hi ? ' · above the usual range now' : '';
+  return `<div class="est">Similar sold for <b>${esc(money(i.est))}</b> · usual ${esc(money(i.lo))}–${esc(money(i.hi))} · ${i.en} sold${where}</div>`;
+};
+
+const live = () => D.items.filter((i) => i.s === 'r' && T(i.e) > NOW).sort((a, b) => T(a.e) - T(b.e));
+const ended = () => D.items.filter((i) => i.s === 'e').sort((a, b) => T(b.e) - T(a.e));
+
+function me() {
+  $('av').textContent = (D.user.first[0] || '·').toUpperCase();
+  $('meName').textContent = D.user.first;
+  document.querySelectorAll('#cur button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.c === cur));
+}
+
+function hero() {
+  const L = live(), today = L.filter((i) => day(T(i.e)) === day(NOW)), withBids = L.filter((i) => i.b > 0);
+  const h = +fmt(NOW, { hour: 'numeric', hour12: false });
+  const hi = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  $('hello').textContent = `${hi}, ${D.user.first}. ` + (today.length ? `${today.length} of your auctions end today, the first at ${hm(T(today[0].e))}.` : L.length ? `Nothing ends today. Next: ${dayName(T(L[0].e))}, ${hm(T(L[0].e))}.` : 'You are not watching anything right now.');
+  const e = ended(), sold = e.filter((i) => i.b > 0 && i.f > 1);
+  $('lead').textContent = `You watch ${L.length} auctions; ${withBids.length} have bids so far.` + (e.length ? ` Of ${e.length} that ended in the last 30 days, ${sold.length} sold.` : '');
+  $('figs').innerHTML = [
+    [L.length, 'watching now'],
+    [today.length, 'end today'],
+    [withBids.length, 'have bids'],
+    [e.length ? Math.round((100 * sold.length) / e.length) + '%' : '–', 'of yours sold'],
+  ].map(([b, t]) => `<div class="f"><b class="num">${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
+  card((pick && L.find((i) => i.a === pick)) || L[0], !!pick);
+  draw();
+}
+
+function card(i, chosen) {
+  if (!i) { $('next').innerHTML = '<div class="card"><div class="ph">' + mark('Other') + '</div><div><div class="tag">Next up</div><div class="cn">Nothing to watch yet</div><p class="mute">Press Watch on a Buyee auction page and it appears here.</p></div></div>'; return; }
+  const t = T(i.e), soon = t - NOW < 3600e3;
+  $('next').innerHTML = `<div class="card"><div class="ph">${photo(i)}</div><div>
+    <div class="tag">${chosen ? 'Selected' : 'Next up'} · ends ${esc(day(t) === day(NOW) ? 'today' : dayName(t))} ${esc(hm(t))}</div>
+    <div class="cn">${esc(i.n)}</div>
+    <div class="big num">${esc(money(i.p))}</div>
+    <div class="facts"><span class="nw">${i.b ? i.b + (i.b === 1 ? ' bid' : ' bids') : '<span class="ns">No bids yet</span>'}</span><span class="when${soon ? ' soon' : ''} nw">${esc(rel(t))}</span><span class="mute nw">${esc(i.c)}</span></div>
+    ${estLine(i)}
+    <div class="acts">${priSeg(i)}<a class="go" href="${buyee(i.a)}" target="_blank" rel="noopener">Open on Buyee</a></div>
+  </div></div>`;
+}
+
+const plot = $('plot');
+function draw() {
+  if (!D) return;
+  const W = plot.clientWidth, H = plot.clientHeight, narrow = W < 520, L0 = 8, R = 10, Tp = 30, B = 26;
+  const end = NOW + 24 * 3600e3, items = live().filter((i) => T(i.e) <= end);
+  $('bTitle').textContent = `Your next 24 hours · ${items.length} ${items.length === 1 ? 'auction ends' : 'auctions end'}`;
+  const ps = items.map((i) => Math.max(500, i.p)), lo = Math.log10(Math.min(1000, ...ps)), hi = Math.log10(Math.max(20000, ...ps)) + 0.05;
+  const x = (t) => L0 + ((t - NOW) / (end - NOW)) * (W - L0 - R);
+  const y = (p) => H - B - ((Math.log10(Math.max(500, p)) - lo) / (hi - lo)) * (H - B - Tp);
+  let g = '';
+  // Japan's evening: 20:00–24:00 in Japan = 18:00–22:00 in Thailand. Most endings and bids land here.
+  for (let d = -1; d <= 1; d++) {
+    const base = Date.parse(day(NOW) + 'T18:00:00+07:00') + d * 864e5;
+    const a = Math.max(NOW, base), b = Math.min(end, base + 4 * 3600e3);
+    if (b > a) g += `<rect x="${x(a)}" y="${Tp - 10}" width="${x(b) - x(a)}" height="${H - B - Tp + 10}" fill="var(--or)" fill-opacity=".09" rx="6"/><text x="${(x(a) + x(b)) / 2}" y="12" text-anchor="middle" font-size="12" font-weight="600" fill="var(--orInk)">${narrow ? 'Japan evening' : 'Japan evening · 20:00–24:00 there'}</text>`;
+  }
+  const step = narrow ? 6 : 3, first = Math.ceil((NOW + 1) / (step * 3600e3)) * step * 3600e3;
+  for (let t = first; t < end; t += step * 3600e3) if (x(t) - L0 > 44) g += `<line x1="${x(t)}" x2="${x(t)}" y1="${Tp}" y2="${H - B}" stroke="var(--line)"/><text x="${x(t)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mute)">${hm(t)}</text>`;
+  g += `<line x1="${L0}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--ink)"/><line x1="${L0}" x2="${L0}" y1="${Tp - 10}" y2="${H - B}" stroke="var(--ink)" stroke-dasharray="2 3"/><text x="${L0 + 2}" y="${H - 6}" font-size="12" font-weight="600" fill="var(--ink)">now ${hm(NOW)}</text>`;
+  const sel = pick || (items[0] && items[0].a);
+  g += items.map((i) => `<circle cx="${x(T(i.e)).toFixed(1)}" cy="${y(i.p).toFixed(1)}" r="${i.a === sel ? 10 : 7}" fill="${PC[i.pr] || PC.low}" stroke="${i.b ? 'var(--or)' : i.pr === 'low' ? '#48cae4' : 'var(--bg)'}" stroke-width="${i.b ? 3 : 1.5}" data-a="${esc(i.a)}"><title>${esc(hm(T(i.e)) + ' · ' + money(i.p) + ' · ' + i.n)}</title></circle>`).join('');
+  if (!items.length) g += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="15" fill="var(--mute)">Nothing ends in the next 24 hours.</text>`;
+  plot.innerHTML = g;
+}
+new ResizeObserver(draw).observe(plot);
+
+function watching() {
+  const L = live(), dN = day(NOW), dT = day(NOW + 864e5);
+  const groups = { today: L.filter((i) => day(T(i.e)) === dN), tomorrow: L.filter((i) => day(T(i.e)) === dT), later: L.filter((i) => day(T(i.e)) > dT), bids: L.filter((i) => i.b > 0), high: L.filter((i) => i.pr === 'high') };
+  const names = { today: 'Today', tomorrow: 'Tomorrow', later: 'Later', bids: 'Has bids', high: 'High' };
+  if (!groups[wTab].length && wTab === 'today') wTab = groups.tomorrow.length ? 'tomorrow' : 'later';
+  $('wTitle').textContent = `Watching ${L.length}`;
+  $('wTabs').innerHTML = Object.keys(names).map((k) => `<button class="chip" data-w="${k}" aria-pressed="${k === wTab}">${names[k]}<small>${groups[k].length}</small></button>`).join('');
+  const list = groups[wTab];
+  $('wList').innerHTML = list.length ? list.slice(0, wShow).map((i) => {
+    const t = T(i.e);
+    return `<div class="row"><div class="ph">${photo(i)}</div><div><a class="rn" href="${buyee(i.a)}" target="_blank" rel="noopener">${esc(i.n)}</a><div class="rs">${i.est ? 'Similar sold ' + esc(money(i.est)) + ' · ' : ''}${esc(i.c)}</div></div>
+      <div class="rp"><b class="num nw">${esc(money(i.p))}</b><span class="rs nw">${i.b ? i.b + ' bids' : 'no bids'} · <span class="when${t - NOW < 3600e3 ? ' soon' : ''}">${esc(wTab === 'today' || wTab === 'tomorrow' ? hm(t) : dayName(t) + ' ' + hm(t))}</span></span></div>${priSeg(i)}</div>`;
+  }).join('') : '<div class="empty">Nothing here.</div>';
+  $('wMore').hidden = list.length <= wShow;
+  $('wMore').textContent = `Show all ${list.length}`;
+}
+
+function results() {
+  const E = ended(), sold = E.filter((i) => i.b > 0 && i.f > 1);
+  const tabs = { all: E, sold, unsold: E.filter((i) => !i.b), low: sold.filter((i) => i.st <= 1000 && i.pt) };
+  const names = { all: 'All', sold: 'Sold', unsold: 'Not sold', low: 'Low start · climb' };
+  const m = med(sold.map((i) => i.f));
+  $('rTitle').textContent = E.length ? `${sold.length} of ${E.length} sold. Typical price ${money(m)}.` : 'No results yet';
+  $('rTabs').innerHTML = E.length ? Object.keys(names).map((k) => `<button class="chip" data-r="${k}" aria-pressed="${k === rTab}">${names[k]}<small>${tabs[k].length}</small></button>`).join('') : '';
+  const lows = tabs.low.filter((i) => i.pt[1] != null), share = lows.length ? Math.round(100 * med(lows.map((i) => i.pt[1] / i.f))) : null;
+  const late = sold.filter((i) => i.late && i.late.m5 && i.late.m5.bids != null);
+  $('rFigs').innerHTML = E.length ? [
+    [money(sold.reduce((a, i) => a + i.f, 0)), 'sold in total'],
+    [money(m), 'middle sold price'],
+    [sold.length ? Math.round(sold.reduce((a, i) => a + i.b, 0) / sold.length) : '–', 'bids per sold item'],
+    late.length >= 3 ? [Math.round(med(late.map((i) => i.late.m5.bids))), 'bids in the last 5 minutes (middle)'] : [share == null ? '–' : share + '%', 'of the final, 1 hour before the end (low starts)'],
+  ].map(([b, t]) => `<div class="f"><b class="num nw">${esc(b)}</b><span>${esc(t)}</span></div>`).join('') : '';
+  const list = tabs[rTab] || [];
+  $('rGrid').innerHTML = list.length ? list.slice(0, rShow).map((i) => {
+    const s = i.b > 0 && i.f > 1, x = s && i.st > 1 ? Math.round(i.f / i.st) : 0;
+    let climb = '';
+    if (s && i.st <= 1000 && i.pt) {
+      const v = [...i.pt, i.f], top = i.f || 1;
+      climb = `<div class="climb">${v.map((p, k) => `<i class="${k === 0 ? 'l' : k === 1 ? 'm' : ''}" style="height:${Math.max(4, Math.round(((p || 0) / top) * 100))}%"></i>`).join('')}</div><div class="cl"><span>1 day</span><span>1 h</span><span>5 min</span><span>final</span></div>`;
+    }
+    const lt = s && i.late && i.late.m5 ? `<div class="lt">Last 5 min <b>+${esc(money(i.late.m5.add))}</b>${i.late.m5.bids != null ? ' · ' + i.late.m5.bids + ' bids' : ''}</div>` : '';
+    return `<article class="lot"><div class="ph">${photo(i)}</div><div class="bd"><a class="rn" href="${buyee(i.a)}" target="_blank" rel="noopener">${esc(i.n)}</a><div class="rs">${esc(dayName(T(i.e)))} · ${s ? i.b + ' bids' : 'no bids'}</div>${climb}${lt}
+      <div class="fin">${s ? `<b class="num nw">${esc(money(i.f))}</b>${i.st <= 1 ? '<span class="rs nw">from ¥1</span>' : x >= 2 ? `<span class="x nw">×${x.toLocaleString('en-US')}</span>` : ''}` : `<span class="ns nw">Not sold</span><span class="rs nw">asked ${esc(money(i.p || i.st))}</span>`}</div>
+      ${s ? '' : `<a class="again" href="https://buyee.jp/item/search/query/${encodeURIComponent(i.n.split(/\s+/).slice(0, 3).join(' '))}" target="_blank" rel="noopener"><img src="__APP_ICON__" alt="">Search again</a>`}</div></article>`;
+  }).join('') : '<div class="empty">Auctions you watch appear here with their final price once they end.</div>';
+  $('rMore').hidden = list.length <= rShow;
+  $('rMore').textContent = `Show all ${list.length}`;
+}
+
+// "What it's worth": the server searches every ended auction (prices only).
+function worth() {
+  const sugg = [...new Set(live().map((i) => i.eb).filter(Boolean))].slice(0, 6);
+  if (sugg.length < 6) for (const c of D.cats) if (sugg.length < 6) sugg.push(c.c);
+  $('sug').innerHTML = sugg.map((w) => `<button data-q="${esc(w)}">${esc(w)}</button>`).join('');
+  const lo = Math.log10(300), hi = Math.log10(150000), p = (y) => Math.max(0, Math.min(100, (100 * (Math.log10(Math.max(300, y)) - lo)) / (hi - lo)));
+  $('cats').innerHTML = D.cats.map((r) => `<div class="cat" data-q="${esc(r.c)}" role="button" tabindex="0"><div><div style="font-weight:600">${esc(r.c)}</div><div class="rs">${r.n} of ${r.all} sold</div></div><div class="rg"><i style="left:${p(r.min)}%;width:${Math.max(1, p(r.max) - p(r.min))}%"></i><em style="left:${p(r.median)}%"></em></div><b class="num nw">${esc(money(r.median))}</b></div>`).join('');
+  answer();
+}
+let seq = 0;
+async function lookup(text) {
+  q = String(text || '').trim();
+  try { localStorage.setItem('bw.q', q); } catch {}
+  const my = ++seq;
+  if (!q) { W = null; answer(); return; }
+  try {
+    const r = await fetch('/home/worth' + AUTH + '&q=' + encodeURIComponent(q), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (my === seq) { W = d; answer(); }
+  } catch (e) { if (my === seq) $('ans').innerHTML = '<p class="mute">The lookup is not answering right now. Try again in a minute.</p>'; }
+}
+function answer() {
+  if (!W || !W.q) { $('ans').innerHTML = '<p class="mute">Type a brand and model, or tap a suggestion.</p>'; return; }
+  const s = W.stats;
+  if (!s) { $('ans').innerHTML = `<p class="mute">${W.n ? `${W.n} ended, none sold yet. No price to show.` : 'No ended auctions match yet. Try fewer words, or only the model.'}</p>`; return; }
+  const sold = W.items.filter((i) => i.sold && i.final_yen > 0);
+  $('ans').innerHTML = `<div class="mute" style="font-size:15px">“${esc(W.q)}” · ${W.sold} sold of ${W.n}</div>
+    <div class="big num">${esc(money(s.yen.median))}</div><div class="mute">middle price · usually ${esc(money(s.yen.low))}–${esc(money(s.yen.high))} · from ${esc(money(s.yen.min))} to ${esc(money(s.yen.max))}</div>
+    <div class="strip"><svg id="strip" role="img" aria-label="Each sale as a dot"></svg></div>
+    <div class="mini">${sold.slice(0, 6).map((i) => `<div class="row"><div class="ph">${photo({ img: i.img, c: i.category })}</div><div><a class="rn" href="${esc(i.buyee_url)}" target="_blank" rel="noopener">${esc(i.product)}</a><div class="rs">${esc(dayName(T(i.ended_at)))} · ${i.bids} bids${i.start_yen ? ' · from ¥' + i.start_yen.toLocaleString('en-US') : ''}</div></div><b class="num nw">${esc(money(i.final_yen))}</b></div>`).join('')}</div>`;
+  const sv = $('strip'), Wd = sv.clientWidth || 400, mn = s.yen.min, mx = s.yen.max, lo = Math.log10(Math.max(1, mn) * 0.8), hi = Math.log10(mx * 1.25);
+  const x = (v) => 8 + ((Math.log10(Math.max(1, v)) - lo) / (hi - lo || 1)) * (Wd - 16);
+  sv.innerHTML = `<line x1="8" x2="${Wd - 8}" y1="28" y2="28" stroke="var(--line)" stroke-width="2"/>` + sold.map((i, k) => `<circle cx="${x(i.final_yen).toFixed(1)}" cy="${28 + ((k * 7) % 5 - 2) * 3}" r="5" fill="var(--or)" fill-opacity=".7"><title>${esc(money(i.final_yen) + ' · ' + i.product)}</title></circle>`).join('') + `<line x1="${x(s.yen.median)}" x2="${x(s.yen.median)}" y1="10" y2="46" stroke="var(--ink)" stroke-width="3"/>`;
+}
+
+function footer() {
+  const L = { low: 'Low: the 4 digests a day (08:00, 11:45, 17:30, 22:30).', normal: 'Normal: digests, plus 1 hour and 5 minutes before the end, and big price jumps.', high: 'High: every movement, from each new bid to the final price.' };
+  $('fPri').textContent = 'Your default is ' + (L[D.user.level] || L.low) + ' Each item can have its own: use the blue buttons.';
+  $('fRate').textContent = D.rate ? '¥1 = ฿' + D.rate.toFixed(5) + ', Buyee’s own rate, read from Buyee pages you open.' : 'No exchange rate yet: prices in yen.';
+}
+
+function all() { me(); hero(); watching(); results(); worth(); footer(); }
+
+async function setPrio(id, p) {
+  const i = D.items.find((x) => x.id === id);
+  if (!i || i.pr === p) return;
+  const was = i.pr;
+  i.pr = p; hero(); watching();
+  try {
+    const r = await fetch('/home/priority' + AUTH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: id, p }) });
+    if (!r.ok) throw new Error();
+    toast(PR[p] + ' for this item');
+  } catch {
+    i.pr = was; hero(); watching();
+    toast('Could not save. Try again.');
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button,circle,.cat');
+  if (!b || !D) return;
+  if (b.dataset.c) { cur = b.dataset.c; try { localStorage.setItem('bw.cur', cur); } catch {} all(); return; }
+  if (b.dataset.p && b.dataset.i) { setPrio(b.dataset.i, b.dataset.p); return; }
+  if (b.tagName === 'circle' && b.dataset.a) { pick = b.dataset.a; hero(); $('next').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+  if (b.dataset.w) { wTab = b.dataset.w; wShow = 8; watching(); return; }
+  if (b.dataset.r) { rTab = b.dataset.r; rShow = 12; results(); return; }
+  if (b.dataset.q) { $('q').value = b.dataset.q; lookup(b.dataset.q); return; }
+  if (b.id === 'wMore') { wShow = 1e4; watching(); }
+  if (b.id === 'rMore') { rShow = 1e4; results(); }
+});
+document.addEventListener('keydown', (e) => { const c = e.target.closest && e.target.closest('.cat'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } });
+let timer = 0;
+$('qf').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); lookup($('q').value); });
+$('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => lookup($('q').value), 350); });
+
+async function load(first) {
+  try {
+    const r = await fetch('/home/data' + AUTH, { cache: 'no-store' });
+    if (r.status === 403) throw Object.assign(new Error('link'), { link: true });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    D = await r.json();
+    NOW = Date.parse(D.asOf);
+    all();
+    if (first) { let s = ''; try { s = localStorage.getItem('bw.q') || ''; } catch {} if (s) { $('q').value = s; lookup(s); } }
+  } catch (e) {
+    if (!first) return; // keep what is on screen; the next refresh tries again
+    $('app').innerHTML = `<div class="err"><h1>${e.link ? 'This link has expired.' : 'Your auctions can’t be loaded right now.'}</h1><p class="lead">${e.link ? 'Open Home from the button in your latest digest email.' : 'The server may be restarting. Try again in a minute.'}</p></div>`;
+  }
+}
+load(true);
+// Fresh numbers every minute while the page is open (and right away when you come back to it).
+setInterval(() => { if (!document.hidden) load(false); }, 60e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(false); });
+}
+</script>
+</body></html>
