@@ -1,5 +1,14 @@
 # Changelog (watch server)
 
+## 0.7.58 (11 Dec 2026): Your bids on Home · View as this user · Sprint 3 starts
+- **Your bids** at the top of Home. Tap "+ I bid", paste the Buyee link, your maximum in yen, and for a sniper bid the time Buyee places it. Each bid shows in plain words: likely highest, outbid, at your max, snipe waits, likely won, lost. Change or remove it any time; the watch stays.
+- **Snipe at risk email.** Buyee cancels a sniper bid when someone bids higher before it fires, and does not tell you. We do: one email as soon as the price reaches your max, whatever the item's priority. Raise your max = a new warning.
+- Items you bid on are read closely (like High), so the warning comes in time. Emails still follow the item's priority. Normal bids get no extra email: Buyee already sends "You have been outbid".
+- **View as this user** in the console: a button in each customer's sheet opens their Home in a new tab, look-only (a black bar says so; nothing can be changed).
+- Every button on Home blinks until the server confirms (priority buttons too).
+- Storage budget 20 GB (was 100 GB): we keep about 0.4 GB and grow about 50 MB a day.
+- Not yet: the extension noticing your bids by itself (next).
+
 ## 0.7.57 (8 Dec 2026): Seller facts as tags
 - Every new summary ends with the seller's facts in brackets, easy to scan: "… [does not work · no returns]", "… [not tested · sold as junk]", "… [powers on · no returns]". The Japanese lines get the same in Japanese: "[不動 · 返品不可]".
 - The tags come from the seller's own keywords, not from the model, so they are always there and always right. Still one model call per item.

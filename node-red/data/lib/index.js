@@ -202,9 +202,10 @@ const pcDisks = [...new Set([path.parse(ROOT).root, path.parse(LOG_DIR).root, pr
 // Customer profile pictures (v0.7.29): saved at Google sign-in, shown on the monitor's customer cards.
 const profiles = createProfiles({ dir: path.join(ARCHIVE_DIR, 'user-profile'), pbUrl: env.PB_URL || 'http://pocketbase:8090', logger });
 
-// Storage budget card (v0.7.27): everything the server keeps, against the CEO's budget (default 100 GB).
+// Storage budget card (v0.7.27): everything the server keeps, against the CEO's budget.
+// 20 GB since v0.7.58 (CEO 9 Dec: drive C: is for other projects too; we use ~0.4 GB, ~50 MB a day).
 const storage = createStorage({
-  budgetGB: Number(env.STORAGE_BUDGET_GB || 100),
+  budgetGB: Number(env.STORAGE_BUDGET_GB || 20),
   historyFile: path.join(DATA_DIR, 'storage-history.json'),
   parts: [
     { key: 'db', name: 'Database', dir: path.join(ROOT, 'data') },
@@ -246,7 +247,7 @@ const summary = createSummary({
 });
 
 // Home page for each account (v0.7.51): personal signed link in every digest, public through Funnel (/home).
-const home = createHome({ pb, worth, archive, fx, secret: LINK_SECRET, dataDir: DATA_DIR, defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low' });
+const home = createHome({ pb, worth, archive, fx, secret: LINK_SECRET, dataDir: DATA_DIR, defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low', logger });
 
 // Install updates from the console, also on the phone (v0.7.45). The Windows task does the work.
 const updates = createUpdates({ root: ROOT, dataDir: DATA_DIR, logger });
@@ -254,4 +255,4 @@ const updates = createUpdates({ root: ROOT, dataDir: DATA_DIR, logger });
 // The door for the extension from any PC (v0.7.48): /ext, public through Tailscale Funnel.
 const ext = createExtApi({ dataDir: DATA_DIR, pbUrl: env.PB_URL || 'http://pocketbase:8090', version, logger });
 
-module.exports = { jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, worth, home, storage, profiles, fx: fxStore, updates, ext };
+module.exports = { linkBase: LINK_BASE, jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, worth, home, storage, profiles, fx: fxStore, updates, ext };

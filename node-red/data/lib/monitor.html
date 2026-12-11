@@ -231,6 +231,10 @@
   .row a.log { color: var(--accent); font-weight: 600; }
   button.send { border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 999px; padding: 0 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
   button.send:disabled { opacity: .5; cursor: default; }
+  /* View as this user (v0.7.58): opens their Home, look-only. Blinks until the link is ready. */
+  button.viewas { margin-top: 6px; border: 0; background: var(--accent); color: #fff; border-radius: 999px; height: 32px; padding: 0 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .blink { animation: bwBlink .7s ease-in-out infinite; }
+  @keyframes bwBlink { 50% { opacity: .35; } }
   /* Priority buttons (v0.7.40): three ocean blues, pale = Low, light = Normal, dark = High */
   .prio { flex: none; display: flex; gap: 4px; }
   .prio .low { border: 1px solid #48cae4; color: #48cae4; }
@@ -811,7 +815,8 @@ function renderDetail() {
   const c = (ui.data && (ui.data.customers.find((x) => (x.id || 'none') === dt.id) || (dt.id === 'none' && ui.data.orphans))) || { name: 'Customer', email: '' };
   $('dWho').innerHTML = avatar(c) + '<div><span class="nm">' + esc(c.name || 'No owner') + '</span><span class="em">' + esc(c.email || 'items from before sign-in') + (c.level ? ' · priority ' + esc(c.level) : '') + '</span>'
     + (dt.id !== 'none' ? '<span class="em">Digests: ' + DIGESTS.map(([k, l]) => '<a style="color:var(--accent)" target="_blank" href="/summary/preview/' + encodeURIComponent(dt.id) + '?slot=' + k + '">' + l + '</a>').join(' · ')
-      + ' · Send test: ' + DIGESTS.map(([k, l]) => '<button class="send" data-send="' + k + '">' + l + '</button>').join(' ') + ' <span id="sendMsg"></span></span>' : '') + '</div>';
+      + ' · Send test: ' + DIGESTS.map(([k, l]) => '<button class="send" data-send="' + k + '">' + l + '</button>').join(' ') + ' <span id="sendMsg"></span></span>'
+      + '<span class="em"><button class="viewas" id="viewAs">View as this user ↗</button> <span id="viewMsg"></span></span>' : '') + '</div>';
   const items = dt.items || [];
   const live = (i) => i.status === 'new' || i.status === 'running';
   const tests = { live: (i) => live(i) && i.alerts, off: (i) => live(i) && !i.alerts, ended: (i) => i.status === 'ended', all: () => true };
@@ -1056,6 +1061,29 @@ document.addEventListener('click', async (e) => {
   } catch (err) {
     b.disabled = false;
     b.title = 'Not saved: ' + err.message;
+  }
+});
+
+// "View as this user" (v0.7.58): their Home page, look-only, in a new tab. The tab opens at once
+// (so the phone does not block it) and the button blinks until the link is ready.
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('#viewAs');
+  if (!b || !ui.detail) return;
+  const win = window.open('about:blank', '_blank');
+  b.classList.add('blink');
+  b.disabled = true;
+  try {
+    const r = await fetch('/monitor/viewas/' + encodeURIComponent(ui.detail.id), { cache: 'no-store' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
+    if (win) win.location = d.url; else location.href = d.url;
+    $('viewMsg').textContent = 'Opened ✓';
+  } catch (err) {
+    if (win) win.close();
+    $('viewMsg').textContent = 'Could not open: ' + err.message;
+  } finally {
+    b.classList.remove('blink');
+    b.disabled = false;
   }
 });
 

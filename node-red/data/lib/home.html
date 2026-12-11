@@ -147,15 +147,63 @@ a.rn:hover{color:var(--orInk)}
 .own.me{background:color-mix(in srgb,var(--or) 18%,transparent);color:var(--orInk)}
 #accts{margin-top:16px}
 #accts .chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+/* Your bids (v0.7.58) */
+.bidhd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.bidlist{margin-top:14px;display:grid;gap:12px}
+.bid{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--soft);border-radius:18px;padding:12px 14px}
+.bid .ph{border-radius:12px;background:var(--bg)}
+.st{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;margin:2px 0 4px}
+.st.good{background:color-mix(in srgb,#1d8a4a 16%,transparent);color:light-dark(#156b39,#5fd08c)}
+.st.wait{background:color-mix(in srgb,var(--or) 18%,transparent);color:var(--orInk)}
+.st.bad{background:color-mix(in srgb,#d93025 15%,transparent);color:var(--red)}
+.bm{font-size:14px;color:var(--mute)}
+.bm b{color:var(--ink)}
+.bacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+[hidden]{display:none!important}
+.btn{height:40px;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.pri1{background:var(--or);border-color:var(--or);color:#fff}
+.btn:disabled{cursor:default}
+@media(max-width:600px){.bid{grid-template-columns:64px minmax(0,1fr)}.bacts{grid-column:1/-1;justify-content:flex-start}}
+.bform{margin-top:14px;background:var(--soft);border-radius:18px;padding:16px;display:grid;gap:12px;max-width:560px}
+.bform label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.bform input{height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
+.bform .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:480px){.bform .two{grid-template-columns:minmax(0,1fr)}}
+.kind{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg);justify-self:start}
+.kind button{border:0;background:none;height:40px;padding:0 18px;cursor:pointer;font-weight:600;font-size:14px}
+.kind button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{font-size:13px;color:var(--mute);font-weight:400}
+.ferr{color:var(--red);font-size:14px;font-weight:600}
+/* Every button answers at once: it blinks until the server confirms (CEO rule, v0.7.58). */
+.blink{animation:bwBlink .7s ease-in-out infinite}
+@keyframes bwBlink{50%{opacity:.35}}
+/* Look-only view from the console (v0.7.58) */
+.viewbar{background:var(--ink);color:var(--bg);text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
+body.view .pri button,body.view .bacts .chg,body.view .bacts .rm,body.view #bidAdd{pointer-events:none;opacity:.45}
 </style></head><body>
 
+<div class="viewbar" id="viewbar" hidden></div>
 <header class="top"><div class="in">
   <a class="brand" href="#now"><img src="__APP_ICON__" alt="">Buyee Watch</a>
-  <nav class="nav"><a href="#now">Now</a><a href="#watching">Watching</a><a href="#results">Results</a><a href="#worth">What it’s worth</a></nav>
+  <nav class="nav"><a href="#bidding">Bidding</a><a href="#now">Now</a><a href="#watching">Watching</a><a href="#results">Results</a><a href="#worth">What it’s worth</a></nav>
   <div class="right"><div class="seg" id="cur"><button data-c="thb" aria-pressed="true">฿</button><button data-c="jpy" aria-pressed="false">¥</button></div><span class="mb" id="mb" hidden>MASTER</span><div class="me"><div class="av" id="av">·</div><span id="meName"></span></div></div>
 </div></header>
 
 <main id="app">
+<section class="band" id="bidding" style="padding-bottom:0">
+  <div class="bidhd"><h2 id="bTitle2">Your bids</h2><button class="btn pri1" id="bidAdd">+ I bid</button></div>
+  <form class="bform" id="bform" hidden autocomplete="off">
+    <div class="kind" role="group" aria-label="Bid or sniper bid"><button type="button" data-kind="bid" aria-pressed="true">Bid</button><button type="button" data-kind="snipe" aria-pressed="false">Sniper bid</button></div>
+    <label>Buyee link or auction ID<input id="fLink" inputmode="url" placeholder="https://buyee.jp/item/jdirectitems/auction/k1255119019"></label>
+    <div class="two">
+      <label>Your maximum (¥)<input id="fMax" inputmode="numeric" placeholder="1500"></label>
+      <label id="fAtL" hidden>Snipe time (Thai time)<input id="fAt" type="datetime-local"><span class="hint">From Buyee's email: "Scheduled Date/Time for Sniper Bidding"</span></label>
+    </div>
+    <div class="ferr" id="ferr"></div>
+    <div class="acts"><button class="btn pri1" id="fSave" type="submit">Save my bid</button><button class="btn" id="fCancel" type="button">Cancel</button></div>
+  </form>
+  <div class="bidlist" id="bidList"></div>
+</section>
 <section class="band" id="now">
   <h1 id="hello">Loading your auctions…</h1>
   <p class="lead" id="lead"></p>
@@ -225,6 +273,7 @@ const PR = { low: 'Low', normal: 'Normal', high: 'High' };
 const PC = { low: 'var(--low)', normal: 'var(--nor)', high: 'var(--hi)' };
 const buyee = (a) => 'https://buyee.jp/item/jdirectitems/auction/' + encodeURIComponent(a);
 
+let bKind = 'bid', bEdit = null;
 let D, NOW, who = 'all', cur = 'thb', wTab = 'today', wShow = 8, rTab = 'all', rShow = 12, pick = null, W = null, q = '';
 try { cur = localStorage.getItem('bw.cur') || 'thb'; who = localStorage.getItem('bw.who') || 'all'; } catch {}
 
@@ -236,7 +285,7 @@ const fmt = (ms, o) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangko
 const hm = (ms) => fmt(ms, { hour: '2-digit', minute: '2-digit', hour12: false });
 const day = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
 const dayName = (ms) => fmt(ms, { weekday: 'short', day: 'numeric', month: 'short' });
-const rel = (ms) => { const m = Math.round((ms - NOW) / 60000); if (m < 60) return 'in ' + Math.max(0, m) + ' min'; const h = Math.floor(m / 60); if (h < 24) return 'in ' + h + ' h ' + (m % 60) + ' min'; return 'in ' + Math.round(h / 24) + ' days'; };
+const rel = (ms) => { const m = Math.round((ms - NOW) / 60000); if (m < 60) return 'in ' + Math.max(0, m) + ' min'; const h = Math.floor(m / 60); if (h < 24) return 'in ' + h + ' h ' + (m % 60) + ' min'; const d = Math.round(h / 24); return 'in ' + d + (d === 1 ? ' day' : ' days'); };
 const med = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; };
 const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); };
 const priSeg = (i) => `<div class="pri" role="group" aria-label="Priority">${['low', 'normal', 'high'].map((p) => `<button data-i="${esc(i.id)}" data-p="${p}" aria-pressed="${i.pr === p}">${PR[p]}</button>`).join('')}</div>`;
@@ -420,21 +469,73 @@ function footer() {
   $('fRate').textContent = D.rate ? '¥1 = ฿' + D.rate.toFixed(5) + ', Buyee’s own rate, read from Buyee pages you open.' : 'No exchange rate yet: prices in yen.';
 }
 
-function all() { me(); hero(); watching(); results(); worth(); footer(); }
+// Bids are in yen on Buyee, so they stay in yen here too.
+const yenTxt = (y) => '¥' + Math.round(y || 0).toLocaleString('en-US');
+// Your bids (v0.7.58): live ones, and ones that ended in the last 3 days with their result.
+function bidding() {
+  const B = D.items.filter((i) => i.bid && (i.s === 'r' || T(i.e) > NOW - 3 * 864e5)).sort((a, b) => (a.s === 'e') - (b.s === 'e') || T(a.e) - T(b.e));
+  const live = B.filter((i) => i.s === 'r').length;
+  $('bTitle2').textContent = B.length ? `Your bids · ${live} live` : 'Your bids';
+  $('bidList').innerHTML = B.length ? B.map((i) => {
+    const b = i.bid, t = T(i.e), ended = i.s === 'e';
+    const snipe = b.k === 'snipe' && b.at ? ` · snipe ${esc(day(T(b.at)) === day(NOW) ? 'today' : dayName(T(b.at)))} ${esc(hm(T(b.at)))}` : '';
+    return `<div class="bid"><div class="ph">${photo(i)}</div><div>
+      <a class="rn" href="${buyee(i.a)}" target="_blank" rel="noopener">${esc(i.n)}</a>
+      <div class="st ${esc(b.tone)}">${esc(b.say)}</div>
+      <div class="bm">${b.k === 'snipe' ? 'Sniper bid' : 'Bid'} · your max <b class="num">${esc(yenTxt(b.m))}</b> · ${ended ? 'final' : 'now'} <b class="num">${esc(yenTxt(ended ? i.f : i.p))}</b>${snipe} · ${ended ? 'ended ' + esc(dayName(t)) : 'ends ' + esc(rel(t))}</div>
+    </div><div class="bacts"><a class="btn pri1" href="${buyee(i.a)}" target="_blank" rel="noopener">Buyee</a>${ended ? '' : `<button class="btn chg" data-chg="${esc(i.id)}">Change</button>`}<button class="btn rm" data-rm="${esc(i.id)}">Remove</button></div></div>`;
+  }).join('') : '<div class="empty" style="padding:12px 0">No bids yet. Bid on Buyee, then tap “I bid” so we watch it for you. We warn you if your sniper bid is about to be cancelled.</div>';
+}
 
-async function setPrio(id, p) {
+function showForm(i) {
+  bEdit = i || null;
+  bKind = i && i.bid ? i.bid.k : 'bid';
+  $('bform').hidden = false;
+  $('ferr').textContent = '';
+  $('fLink').value = i ? i.a : '';
+  $('fMax').value = i && i.bid ? i.bid.m : '';
+  $('fAt').value = i && i.bid && i.bid.at ? new Date(T(i.bid.at) + 7 * 3600e3).toISOString().slice(0, 16) : '';
+  kindUi();
+  (i ? $('fMax') : $('fLink')).focus();
+}
+function kindUi() {
+  document.querySelectorAll('#bform .kind button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.kind === bKind));
+  $('fAtL').hidden = bKind !== 'snipe';
+}
+async function post(path, body, btn) {
+  btn.classList.add('blink'); btn.disabled = true;
+  try {
+    const r = await fetch(path + AUTH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not save. Try again.');
+    return d;
+  } finally { btn.classList.remove('blink'); btn.disabled = false; }
+}
+$('bform').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const at = bKind === 'snipe' && $('fAt').value ? $('fAt').value + ':00+07:00' : '';
+  try {
+    await post('/home/bid', { link: $('fLink').value, kind: bKind, max: $('fMax').value, at }, $('fSave'));
+    $('bform').hidden = true;
+    toast('Saved. We watch your bid now.');
+    await load(false);
+  } catch (err) { $('ferr').textContent = err.message; }
+});
+
+function all() { me(); bidding(); hero(); watching(); results(); worth(); footer(); }
+
+async function setPrio(id, p, btn) {
   const i = D.items.find((x) => x.id === id);
-  if (!i || i.pr === p) return;
-  const was = i.pr;
-  i.pr = p; hero(); watching();
+  if (!i || i.pr === p || D.view) return;
+  if (btn) btn.classList.add('blink');
   try {
     const r = await fetch('/home/priority' + AUTH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: id, p }) });
     if (!r.ok) throw new Error();
+    i.pr = p; hero(); watching();
     toast(PR[p] + ' for this item');
   } catch {
-    i.pr = was; hero(); watching();
     toast('Could not save. Try again.');
-  }
+  } finally { if (btn) btn.classList.remove('blink'); }
 }
 
 document.addEventListener('click', (e) => {
@@ -442,7 +543,16 @@ document.addEventListener('click', (e) => {
   if (!b || !D) return;
   if (b.dataset.who) { who = b.dataset.who; pick = null; wTab = 'today'; wShow = 8; rShow = 12; try { localStorage.setItem('bw.who', who); } catch {} all(); return; }
   if (b.dataset.c) { cur = b.dataset.c; try { localStorage.setItem('bw.cur', cur); } catch {} all(); return; }
-  if (b.dataset.p && b.dataset.i) { setPrio(b.dataset.i, b.dataset.p); return; }
+  if (b.dataset.p && b.dataset.i) { setPrio(b.dataset.i, b.dataset.p, b); return; }
+  if (D.view && (b.id === 'bidAdd' || b.dataset.chg || b.dataset.rm)) { toast('Look-only view'); return; }
+  if (b.id === 'bidAdd') { if ($('bform').hidden) showForm(null); else $('bform').hidden = true; return; }
+  if (b.id === 'fCancel') { $('bform').hidden = true; return; }
+  if (b.dataset.kind) { bKind = b.dataset.kind; kindUi(); return; }
+  if (b.dataset.chg) { showForm(D.items.find((x) => x.id === b.dataset.chg)); $('bidding').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (b.dataset.rm) {
+    post('/home/bid/clear', { i: b.dataset.rm }, b).then(() => { toast('Bid removed. Still watching it.'); load(false); }).catch((err) => toast(err.message));
+    return;
+  }
   if (b.tagName === 'circle' && b.dataset.a) { pick = b.dataset.a; hero(); $('next').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
   if (b.dataset.w) { wTab = b.dataset.w; wShow = 8; watching(); return; }
   if (b.dataset.r) { rTab = b.dataset.r; rShow = 12; results(); return; }
@@ -462,6 +572,9 @@ async function load(first) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     D = await r.json();
     NOW = Date.parse(D.asOf);
+    document.body.classList.toggle('view', !!D.view);
+    $('viewbar').hidden = !D.view;
+    if (D.view) $('viewbar').textContent = 'Viewing as ' + D.user.first + ' · look-only, nothing can be changed';
     all();
     if (first) { let s = ''; try { s = localStorage.getItem('bw.q') || ''; } catch {} if (s) { $('q').value = s; lookup(s); } }
   } catch (e) {

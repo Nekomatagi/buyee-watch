@@ -59,7 +59,7 @@ const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue
 const bidsText = (n) => (n === 1 ? '1 bid' : (n || 0) + ' bids');
 const HEAD = { '1h': '1 hour left', '15m': '15 minutes left', '5m': '5 minutes left', extended: 'Extended', jump: 'Price jump', move: 'New bid', ended: 'Ended' };
 // Subjects start with the emoji and the time left, like "⏰ 5 min left — …" (CEO, 2 Dec, v0.7.21).
-const SHORT = { '1h': '⏰ 1 hour left', '15m': '⏰ 15 min left', '5m': '⏰ 5 min left', extended: '⏳ Extended', jump: '📈 Price jump', move: '🔨 New bid', ended: '🏁 Ended' };
+const SHORT = { '1h': '⏰ 1 hour left', '15m': '⏰ 15 min left', '5m': '⏰ 5 min left', extended: '⏳ Extended', jump: '📈 Price jump', move: '🔨 New bid', ended: '🏁 Ended', snipe: '⚠️ Snipe at risk' };
 const LEVEL_SAYS = {
   low: 'Low: only the 4 daily digests',
   normal: 'Normal: digests, 1 hour and 5 minutes before the end, big price jumps',
@@ -262,6 +262,9 @@ function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', p
       : '',
     // Orange text only, centred, italic (CEO, 2 Dec, v0.7.21).
     noBids ? '<div style="margin-top:16px;text-align:center;color:' + ORANGE + ';font-style:italic;font-size:15px;line-height:21px;font-weight:600">No bids yet · you could win it at ' + esc(yen(price) + baht(price, rate)) + '</div>' : '',
+    kind === 'snipe'
+      ? '<div style="margin-top:16px;padding:14px 16px;border-radius:14px;background:#fdecea;color:#7a1a12;font-size:15px;line-height:22px"><b>The price is ' + esc(yen(price)) + ', at or over your sniper max ' + esc(yen(item.bid_max)) + '.</b><br>Buyee cancels a sniper bid when someone bids higher before it fires. Raise your max on Buyee (then on your Home page), or let it go.</div>'
+      : '',
     '<div style="font-size:21px;line-height:26px;font-weight:700;letter-spacing:-0.2px;margin-top:16px">' + esc(title) + '</div>',
     lines[0] && !ended ? '<div style="font-size:15px;line-height:21px;color:' + MUTE + ';margin-top:4px">' + esc(lines[0]) + '</div>' : '',
     ended ? '<div style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:' + MUTE + ';margin-top:16px">' + (unsold ? 'Not sold · no bids' : 'Final price') + '</div>' : '',

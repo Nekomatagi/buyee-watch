@@ -312,6 +312,8 @@ web({
 web({ key: 'home_data', url: '/home/data', note: "Home: this person's items, prices by kind (signed)", func: homeJson('watch.home.data(msg.req.query)') });
 web({ key: 'home_worth', url: '/home/worth', note: "Home: What it's worth lookup (signed, prices only)", func: homeJson('watch.home.lookup(msg.req.query)') });
 web({ key: 'home_priority', url: '/home/priority', method: 'post', note: 'Home: Low / Normal / High for one own item (signed)', func: homeJson('watch.home.setPriority(msg.req.query, msg.payload)') });
+web({ key: 'home_bid', url: '/home/bid', method: 'post', note: 'Home: "I bid" sets your bid or sniper bid on one auction (signed, v0.7.58)', func: homeJson('watch.home.setBid(msg.req.query, msg.payload)') });
+web({ key: 'home_bid_clear', url: '/home/bid/clear', method: 'post', note: 'Home: remove your bid from one item; the watch stays (signed, v0.7.58)', func: homeJson('watch.home.clearBid(msg.req.query, msg.payload)') });
 web({
   key: 'home_img',
   url: '/home/img/:month/:file',
@@ -393,6 +395,43 @@ web({
     '  msg.statusCode = e.status || 500;',
     "  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8' };",
     '  msg.payload = e.message;',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'monitor_viewas',
+  url: '/monitor/viewas/:id',
+  note: "View as this user: a look-only link to that person's Home (v0.7.58). Console only.",
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  const base = /^https:/.test(watch.linkBase || '') ? watch.linkBase : '';",
+    '  msg.payload = { url: watch.home.viewLink(base, msg.req.params.id) };',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'monitor_bid',
+  url: '/monitor/bid',
+  method: 'post',
+  note: "Add a bid for an account from the console (v0.7.58). POST from the monitor only.",
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    "if (msg.req.get('X-Buyee-Watch') !== 'monitor') { msg.statusCode = 403; msg.payload = { error: 'Only from the monitor' }; return msg; }",
+    'try {',
+    '  msg.payload = await watch.home.bids.set(String((msg.payload && msg.payload.owner) || ""), msg.payload || {});',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message };',
     '}',
     'return msg;',
   ],

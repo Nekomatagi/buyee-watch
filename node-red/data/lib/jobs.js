@@ -14,6 +14,7 @@ const { pathFrom, stepsFrom } = require('./archive');
 const alerts = require('./alerts');
 const schedule = require('./schedule');
 const { buildEmail } = require('./mail');
+const { needsSnipeWarning } = require('./bids');
 
 const NO_LOG = { info() {}, warn() {}, error() {} };
 const LIST_EVERY_MS = 30 * 1000;
@@ -279,6 +280,15 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
       mustSave = true;
     }
 
+    // Your sniper bid is about to be cancelled (v0.7.58): Buyee cancels a snipe when someone bids higher
+    // before it fires, and does not say so. Once per max (raise it on Home = a new warning), any priority.
+    if (!isNew && !fresh.removed && needsSnipeWarning(item, rec, t.getTime())) {
+      if (await email('snipe', merged)) {
+        rec.bid_warned = String(item.bid_max);
+        mustSave = true;
+      }
+    }
+
     // High: a new bid while more than 15 minutes are left (closer than that, the 15/5-minute emails cover it).
     if (!isNew && !fresh.removed && rec.status === 'running' && (fresh.bids || 0) > (item.bids || 0) && alerts.minutesLeft(rec.end_time, t) > 15) {
       if (await email('move', merged, { prevPrice: item.price || 0 })) moveAt.set(item.id, nowMs());
@@ -296,7 +306,8 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
 
     const last = due.get(item.id);
     // Read by priority (v0.7.42): High as before, Normal and Low less often.
-    const readLevel = alerts.levelOf(merged.expand && merged.expand.owner, config.defaultLevel, merged);
+    // An item you bid on is read like High (v0.7.58), so a snipe warning comes in time. Emails still follow its priority.
+    const readLevel = merged.bid_kind && Number(merged.bid_max) > 0 ? 'high' : alerts.levelOf(merged.expand && merged.expand.owner, config.defaultLevel, merged);
     const next = schedule.nextCheck({ endTime: rec.end_time, now: t, changed, lastEvery: (last && last.every) || item.check_every || 0, ended: rec.status === 'ended', rules, level: readLevel });
     rec.next_check_at = next ? next.at.toISOString() : '';
     rec.check_every = next ? next.every : 0;

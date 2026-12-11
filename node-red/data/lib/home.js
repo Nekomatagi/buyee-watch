@@ -10,20 +10,24 @@ const path = require('node:path');
 const { levelOf } = require('./alerts');
 const { productName } = require('./mail');
 const { guessCategory } = require('./archive');
+const { bidState, createBids } = require('./bids');
 
 const ID_RE = /^[a-z0-9]{15}$/;
 const PRIOS = ['low', 'normal', 'high'];
-const FIELDS = 'id,owner,auction_id,status,priority,title_en,title_ja,price,final_price,bids,start_price,end_time,image_url,image_urls';
+const FIELDS = 'id,owner,auction_id,status,priority,title_en,title_ja,price,final_price,bids,start_price,end_time,image_url,image_urls,bid_kind,bid_max,bid_at,bid_warned';
 
 const signFor = (secret, user) => crypto.createHmac('sha256', secret).update('home:' + user + ':v1').digest('hex').slice(0, 32);
+// "View as this user" from the console (v0.7.58): a different signature that can only look, never change.
+const viewSignFor = (secret, user) => crypto.createHmac('sha256', secret).update('view:' + user + ':v1').digest('hex').slice(0, 32);
 function homeLink(linkBase, secret, user) {
   return linkBase + '/home?u=' + encodeURIComponent(user) + '&s=' + signFor(secret, user);
 }
 
 const pbDate = (ms) => new Date(ms).toISOString().replace('T', ' ');
+const viewOnly = () => Object.assign(new Error('View only: this page is open as another account from the console.'), { status: 403 });
 const notFound = () => Object.assign(new Error('This link is not valid. Open Home from your latest digest email.'), { status: 403 });
 
-function createHome({ pb, worth = null, archive = null, fx = null, secret, defaultLevel = 'low', dir = __dirname, dataDir = null, now = () => new Date() }) {
+function createHome({ pb, worth = null, archive = null, fx = null, secret, defaultLevel = 'low', dir = __dirname, dataDir = null, now = () => new Date(), logger = undefined }) {
   if (!secret) throw new Error('home needs the link secret');
 
   // MASTER (v0.7.53, CEO 8 Dec): the owner's own account sees every account's watched auctions.
@@ -44,13 +48,22 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
   const firstName = (x) => String((x && x.name) || '').trim().split(/\s+/)[0] || String((x && x.email) || '').split('@')[0] || 'Someone';
 
   // The signed link decides who this is. Nothing else is trusted.
+  // ?u=&s= = the person's own link; ?u=&v= = the console's look-only link (v0.7.58).
   function who(q = {}) {
     const u = String(q.u || '');
-    const s = String(q.s || '');
+    const view = !q.s && !!q.v;
+    const s = String(view ? q.v : q.s || '');
     if (!ID_RE.test(u) || !/^[a-f0-9]{32}$/.test(s)) throw notFound();
-    if (!crypto.timingSafeEqual(Buffer.from(s), Buffer.from(signFor(secret, u)))) throw notFound();
-    return { u, auth: 'u=' + u + '&s=' + s };
+    const good = view ? viewSignFor(secret, u) : signFor(secret, u);
+    if (!crypto.timingSafeEqual(Buffer.from(s), Buffer.from(good))) throw notFound();
+    return { u, view, auth: 'u=' + u + (view ? '&v=' : '&s=') + s };
   }
+  const writer = (q) => {
+    const w = who(q);
+    if (w.view) throw viewOnly();
+    return w;
+  };
+  const bids = createBids({ pb, now, ...(logger ? { logger } : {}) });
 
   // The app icon is kept once, in the console page; Home borrows it.
   let icon = null;
@@ -71,7 +84,7 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
   };
 
   async function data(q) {
-    const { u, auth } = who(q);
+    const { u, auth, view } = who(q);
     const t = now().getTime();
     const me = (await pb.list('users', { filter: 'id = "' + u + '"' }))[0];
     if (!me) throw notFound();
@@ -107,6 +120,8 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
         mine: i.owner === u,
         img: (r && archImg(r.image_file, auth)) || i.image_url || (Array.isArray(i.image_urls) && i.image_urls[0]) || '',
       };
+      const bid = row.mine === false ? null : bidState(i, t);
+      if (bid) row.bid = bid;
       if (r && r.price_1h_before != null) row.pt = [r.price_1d_before, r.price_1h_before, r.price_5m_before];
       if (r && r.late) row.late = r.late;
       if (!ended && worth) {
@@ -154,7 +169,7 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
     const dupe = (x) => users.filter((y) => firstName(y) === firstName(x)).length > 1;
     const label = (x) => (dupe(x) ? firstName(x) + ' · ' + String(x.email || '').split('@')[0] : firstName(x));
     const accounts = master ? users.map((x) => ({ id: x.id, first: label(x), me: x.id === u, live: liveBy.get(x.id) || 0 })) : null;
-    return { asOf: new Date(t).toISOString(), rate, user: { first, level: levelOf(user, defaultLevel), master }, accounts, items: rows, cats: catList };
+    return { asOf: new Date(t).toISOString(), rate, view, user: { first, level: levelOf(user, defaultLevel), master }, accounts, items: rows, cats: catList };
   }
 
   // The price lookup, with photos through this page's own signed path.
@@ -166,9 +181,19 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
     return d;
   }
 
+  // Your bid (v0.7.58): "I bid" on Home. body: { link, kind, max, at }.
+  async function setBid(q, body = {}) {
+    const { u } = writer(q);
+    return bids.set(u, body || {});
+  }
+  async function clearBid(q, body = {}) {
+    const { u } = writer(q);
+    return bids.clear(u, String((body && body.i) || ''));
+  }
+
   // Low / Normal / High for one of this person's own items.
   async function setPriority(q, body = {}) {
-    const { u } = who(q);
+    const { u } = writer(q);
     const id = String(body.i || '');
     const p = String(body.p || '');
     if (!ID_RE.test(id) || !PRIOS.includes(p)) throw Object.assign(new Error('Unknown item or priority'), { status: 400 });
@@ -184,7 +209,13 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
     return archive.image(month, file);
   }
 
-  return { page, data, lookup, setPriority, image, link: (linkBase, user) => homeLink(linkBase, secret, user) };
+  // The console's "View as this user" link (v0.7.58). Relative when there is no public address.
+  function viewLink(linkBase, user) {
+    if (!ID_RE.test(String(user || ''))) throw Object.assign(new Error('Unknown account'), { status: 400 });
+    return (linkBase || '') + '/home?u=' + encodeURIComponent(user) + '&v=' + viewSignFor(secret, user);
+  }
+
+  return { page, data, lookup, setPriority, setBid, clearBid, image, viewLink, bids, link: (linkBase, user) => homeLink(linkBase, secret, user) };
 }
 
-module.exports = { createHome, homeLink, signFor };
+module.exports = { createHome, homeLink, signFor, viewSignFor };

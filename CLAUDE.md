@@ -1,23 +1,24 @@
-# Buyee Watch server (v0.7.57)
+# Buyee Watch server (v0.7.58)
 
-Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.7).
+Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.8; 0.4.9 waits in PR #16).
 Owner is the CEO; answer in plain, simple English (they are learning English).
 
 ## What it does
 - Reads watched Yahoo Auctions items on a per-auction schedule (`check-rules.json`: 30 min → 2 h far away, 5 → 15 min, 1 min in the last hour, 5 s in the last 5 min). Buyee links accepted, read via the Yahoo page; never read Buyee.
 - Change-only price/bid history. Emails via Gmail API: 1 hour left, 5 min left, auto-extend, price jump.
 - English title (DeepL) + English and Japanese 2-line summaries from ONE Ollama call per item (v0.7.56: ai.summarizeBoth, /api/chat with JSON schema en1/en2/ja1/ja2, cleaned listing, Seller facts, one worked example). Never repeated; only retried when Ollama is unreachable (aiDownUntil, 30 min).
-- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (137 tests).
+- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (162 tests).
 - Customer monitor: http://127.0.0.1:1880/monitor (`lib/monitor.js` + `monitor.html`, Node-RED http nodes from `tools/build-flows.js`).
 - Installs: put changed files in `update\` on the PC; CEO double-clicks `install-update.cmd` (snapshot → copy → restart), or taps Install in the console (phone, v0.7.45).
 - Simulator: `npm run simulate` (CEO 77 items + testers A–J, real scheduler, frozen test sets in `tools/sim/sets/`).
 
 ## Where it runs
-- CEO's Windows 11 PC, native Windows scripts (no Docker), folder D:\buyee-watch. Always on 24/7 (`always-on.cmd`), watchdog every 5 min, downtime email.
+- CEO's Windows 10 Pro 22H2 PC (DESKTOP-00996MG, Ryzen 5 2600X, 24 GB, RTX 3050 6 GB, NVIDIA 621.47, Ollama 0.40.21), native Windows scripts (no Docker), folder D:\buyee-watch. Always on 24/7 (`always-on.cmd`), watchdog every 5 min, downtime email.
 - Snapshots: `snapshot.cmd` → C:\buyee-watch-snapshots (60 days); `rollback.cmd` to go back. **Snapshot before every install.**
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
-## Status (2 Dec 2026)
+## Status (11 Dec 2026)
+- v0.7.58 11 Dec (Sprint 3 "A really good platform", Notion page "Sprint 3 · A really good platform (server 0.7.x)"; CEO: skip Chrome Web Store + native app, phone web app is enough, stay 0.7.x, 0.8.0 = shared-auction DB reshape): lib/bids.js (bid on the item record: bid_kind bid|snipe, bid_max, bid_at, bid_set_at, bid_warned; migration 1796700000; bidState → st/tone/say; needsSnipeWarning once per max before bid_at; createBids.set creates the item when not watched, Low→Normal). jobs: 'snipe' email kind (all levels, mail SHORT '⚠️ Snipe at risk' + red box), readLevel 'high' for items with a bid. home.js: row.bid, setBid/clearBid (POST /home/bid, /home/bid/clear), view-only signature viewSignFor = HMAC('view:'+user) (?u=&v=), writes refused 403; viewLink. Console: GET /monitor/viewas/:id → {url} (public base when https), POST /monitor/bid {owner, link, kind, max, at} (X-Buyee-Watch: monitor). home.html: Bidding section first (yen), I bid form, .blink on every button until confirmed, black look-only bar. Storage budget default 20 GB. CEO's bids 11 Dec (from Buyee emails): snipe 1255551781 WM-150 max ¥2,200 at 14 Dec 22:07 TH; bids j1255737409 WM-EX88 pink ¥1,500 (outbid 11 Dec), k1255119019 WM-EX88 ¥1,400, o1255743858 WM-501 ¥1,400. Buyee DOES email "You have been Outbid" for normal bids. Next: extension notices bids itself; Home as phone web app (icon); new sender Gmail; PC was fully off 10 Dec 22:24 → 11 Dec 03:46 TH (cause unknown).
 - v0.7.57 8 Dec (CEO 06:14 "in the end you can put brackets" → picked 'Seller facts as tags'): ai.withTags appends [facts] from factsFrom (keywords, not the model) to summary_en (short labels) and summary_ja (不動/動作未確認/ジャンク/動作確認済/通電確認済/返品不可). Only new items (one call, never redone).
 - v0.7.56 8 Dec (CEO 05:47 "make a good one very good and call the model only once"): ai.js old summarize/buildPrompt/SYSTEM/rightLanguage removed; summarizeBoth + cleanDescription (DROP/KEEP lines, 900 chars) + factsFrom (不動/未確認/ジャンク/確認済/返品不可 → English facts) + listingText; jobs: one call at isNew (summary_tries=1 = done), no repair/ja catch-up. Tested live on the PC with 8 real listings (test/fixtures/listings.json): 8/8 languages right, ~2 s each.
 - v0.7.55 8 Dec (CEO 00:27 "is ollama broken?"): Ollama fine (qwen2.5:3b loaded on GPU, 6 s). 109/583 archived auctions lack summary_en: pre-4-Dec wrong-language answers kept as done (archive.summaries drops CJK en). jobs: badEn = empty or CJK → re-summarize, tries<3, one per 30 s (enLastAt), failed retry keeps old text, logs ai.repaired. mail.searchKeyword strips 'This is a bundle of N' and stopwords.

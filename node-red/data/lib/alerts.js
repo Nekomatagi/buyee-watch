@@ -53,11 +53,12 @@ function isJump(prevPrice, newPrice, { pct = 30, minYen = 1000 } = {}) {
 // Three priorities (v0.7.40, CEO 4 Dec, Sprint 2A "less noise"). Everyone also gets the 4 daily digests.
 //   Low    = the digests only (new customers and items start here)
 //   Normal = Low + 1 hour and 5 minutes before the end + real-time price jumps (at most 1 per item per 6 h)
+//   (all)  = a warning when your sniper bid is about to be cancelled (v0.7.58)
 //   High   = every movement we see: new bids, 1 hour, 15 and 5 minutes, extensions, jumps, the final price
 const LEVELS = {
-  low: { kinds: [], name: 'Low', says: 'Only the 4 daily digests: 08:00, 11:45, 17:30 and 22:30.' },
-  normal: { kinds: ['1h', '5m', 'jump'], name: 'Normal', says: 'Digests + 1 hour and 5 minutes before the end + big price jumps.' },
-  high: { kinds: ['1h', '15m', '5m', 'extended', 'jump', 'move', 'ended'], name: 'High', says: 'Every movement: each new bid, 1 hour, 15 and 5 minutes, extensions and the final price.' },
+  low: { kinds: ['snipe'], name: 'Low', says: 'Only the 4 daily digests: 08:00, 11:45, 17:30 and 22:30.' },
+  normal: { kinds: ['1h', '5m', 'jump', 'snipe'], name: 'Normal', says: 'Digests + 1 hour and 5 minutes before the end + big price jumps.' },
+  high: { kinds: ['1h', '15m', '5m', 'extended', 'jump', 'move', 'ended', 'snipe'], name: 'High', says: 'Every movement: each new bid, 1 hour, 15 and 5 minutes, extensions and the final price.' },
 };
 const LEGACY = { low: 'normal', normal: 'high', all: 'high' }; // users.alert_level from v0.7.9
 const own = (v) => (v === 'low' || v === 'normal' || v === 'high' ? v : null);

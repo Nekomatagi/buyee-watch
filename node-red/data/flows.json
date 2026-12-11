@@ -1145,13 +1145,129 @@
     "wires": []
   },
   {
+    "id": "home_bid_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Home: \"I bid\" sets your bid or sniper bid on one auction (signed, v0.7.58)",
+    "info": "",
+    "x": 330,
+    "y": 1945,
+    "wires": []
+  },
+  {
+    "id": "home_bid_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "POST /home/bid",
+    "url": "/home/bid",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 1980,
+    "wires": [
+      [
+        "home_bid_fn"
+      ]
+    ]
+  },
+  {
+    "id": "home_bid_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "home_bid",
+    "func": "const watch = global.get('watch');\ntry {\n  msg.payload = await watch.home.setBid(msg.req.query, msg.payload);\n  msg.headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 1980,
+    "wires": [
+      [
+        "home_bid_out"
+      ]
+    ]
+  },
+  {
+    "id": "home_bid_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 1980,
+    "wires": []
+  },
+  {
+    "id": "home_bid_clear_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Home: remove your bid from one item; the watch stays (signed, v0.7.58)",
+    "info": "",
+    "x": 330,
+    "y": 2045,
+    "wires": []
+  },
+  {
+    "id": "home_bid_clear_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "POST /home/bid/clear",
+    "url": "/home/bid/clear",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 2080,
+    "wires": [
+      [
+        "home_bid_clear_fn"
+      ]
+    ]
+  },
+  {
+    "id": "home_bid_clear_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "home_bid_clear",
+    "func": "const watch = global.get('watch');\ntry {\n  msg.payload = await watch.home.clearBid(msg.req.query, msg.payload);\n  msg.headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 2080,
+    "wires": [
+      [
+        "home_bid_clear_out"
+      ]
+    ]
+  },
+  {
+    "id": "home_bid_clear_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 2080,
+    "wires": []
+  },
+  {
     "id": "home_img_note",
     "type": "comment",
     "z": "watch_tab",
     "name": "Home: a saved product photo from the price archive (signed)",
     "info": "",
     "x": 330,
-    "y": 1945,
+    "y": 2145,
     "wires": []
   },
   {
@@ -1164,7 +1280,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 1980,
+    "y": 2180,
     "wires": [
       [
         "home_img_fn"
@@ -1184,7 +1300,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 1980,
+    "y": 2180,
     "wires": [
       [
         "home_img_out"
@@ -1199,7 +1315,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 1980,
+    "y": 2180,
     "wires": []
   },
   {
@@ -1209,7 +1325,7 @@
     "name": "Alert level buttons in the summary emails (signed links), v0.7.9",
     "info": "",
     "x": 330,
-    "y": 2045,
+    "y": 2245,
     "wires": []
   },
   {
@@ -1222,7 +1338,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 2080,
+    "y": 2280,
     "wires": [
       [
         "alerts_level_fn"
@@ -1242,7 +1358,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 2080,
+    "y": 2280,
     "wires": [
       [
         "alerts_level_out"
@@ -1257,7 +1373,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 2080,
+    "y": 2280,
     "wires": []
   },
   {
@@ -1267,7 +1383,7 @@
     "name": "\"Stop alerts for this item\" links in emails (signed), v0.7.12",
     "info": "",
     "x": 330,
-    "y": 2145,
+    "y": 2345,
     "wires": []
   },
   {
@@ -1280,7 +1396,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 2180,
+    "y": 2380,
     "wires": [
       [
         "alerts_item_fn"
@@ -1300,7 +1416,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 2180,
+    "y": 2380,
     "wires": [
       [
         "alerts_item_out"
@@ -1315,7 +1431,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 2180,
+    "y": 2380,
     "wires": []
   },
   {
@@ -1325,7 +1441,7 @@
     "name": "See a customer's summary email in the browser, not sent (?slot=morning)",
     "info": "",
     "x": 330,
-    "y": 2245,
+    "y": 2445,
     "wires": []
   },
   {
@@ -1338,7 +1454,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 2280,
+    "y": 2480,
     "wires": [
       [
         "summary_preview_fn"
@@ -1358,7 +1474,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 2280,
+    "y": 2480,
     "wires": [
       [
         "summary_preview_out"
@@ -1373,7 +1489,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 2280,
+    "y": 2480,
     "wires": []
   },
   {
@@ -1383,7 +1499,7 @@
     "name": "One email exactly as it was sent to a customer (copies kept 30 days, v0.7.22)",
     "info": "",
     "x": 330,
-    "y": 2345,
+    "y": 2545,
     "wires": []
   },
   {
@@ -1396,7 +1512,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 2380,
+    "y": 2580,
     "wires": [
       [
         "monitorSent_fn"
@@ -1416,7 +1532,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 2380,
+    "y": 2580,
     "wires": [
       [
         "monitorSent_out"
@@ -1431,7 +1547,123 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 2380,
+    "y": 2580,
+    "wires": []
+  },
+  {
+    "id": "monitor_viewas_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "View as this user: a look-only link to that person's Home (v0.7.58). Console only.",
+    "info": "",
+    "x": 330,
+    "y": 2645,
+    "wires": []
+  },
+  {
+    "id": "monitor_viewas_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "GET /monitor/viewas/:id",
+    "url": "/monitor/viewas/:id",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 2680,
+    "wires": [
+      [
+        "monitor_viewas_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitor_viewas_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitor_viewas",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\ntry {\n  const base = /^https:/.test(watch.linkBase || '') ? watch.linkBase : '';\n  msg.payload = { url: watch.home.viewLink(base, msg.req.params.id) };\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 2680,
+    "wires": [
+      [
+        "monitor_viewas_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitor_viewas_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 2680,
+    "wires": []
+  },
+  {
+    "id": "monitor_bid_note",
+    "type": "comment",
+    "z": "watch_tab",
+    "name": "Add a bid for an account from the console (v0.7.58). POST from the monitor only.",
+    "info": "",
+    "x": 330,
+    "y": 2745,
+    "wires": []
+  },
+  {
+    "id": "monitor_bid_in",
+    "type": "http in",
+    "z": "watch_tab",
+    "name": "POST /monitor/bid",
+    "url": "/monitor/bid",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 2780,
+    "wires": [
+      [
+        "monitor_bid_fn"
+      ]
+    ]
+  },
+  {
+    "id": "monitor_bid_fn",
+    "type": "function",
+    "z": "watch_tab",
+    "name": "monitor_bid",
+    "func": "const watch = global.get('watch');\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\nif (msg.req.get('X-Buyee-Watch') !== 'monitor') { msg.statusCode = 403; msg.payload = { error: 'Only from the monitor' }; return msg; }\ntry {\n  msg.payload = await watch.home.bids.set(String((msg.payload && msg.payload.owner) || \"\"), msg.payload || {});\n} catch (e) {\n  msg.statusCode = e.status || 500;\n  msg.payload = { error: e.message };\n}\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 2780,
+    "wires": [
+      [
+        "monitor_bid_out"
+      ]
+    ]
+  },
+  {
+    "id": "monitor_bid_out",
+    "type": "http response",
+    "z": "watch_tab",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 690,
+    "y": 2780,
     "wires": []
   },
   {
@@ -1441,7 +1673,7 @@
     "name": "Blue Normal / High buttons in a customer sheet (v0.7.21). POST from the monitor only.",
     "info": "",
     "x": 330,
-    "y": 2445,
+    "y": 2845,
     "wires": []
   },
   {
@@ -1454,7 +1686,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 2480,
+    "y": 2880,
     "wires": [
       [
         "monitorPriority_fn"
@@ -1474,7 +1706,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 2480,
+    "y": 2880,
     "wires": [
       [
         "monitorPriority_out"
@@ -1489,7 +1721,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 2480,
+    "y": 2880,
     "wires": []
   },
   {
@@ -1499,7 +1731,7 @@
     "name": "Send a customer's summary now, marked [TEST] (v0.7.18). POST from the monitor only.",
     "info": "",
     "x": 330,
-    "y": 2545,
+    "y": 2945,
     "wires": []
   },
   {
@@ -1512,7 +1744,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 2580,
+    "y": 2980,
     "wires": [
       [
         "summary_test_fn"
@@ -1532,7 +1764,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 2580,
+    "y": 2980,
     "wires": [
       [
         "summary_test_out"
@@ -1547,7 +1779,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 2580,
+    "y": 2980,
     "wires": []
   },
   {
@@ -1557,7 +1789,7 @@
     "name": "Updates card: version, what waits in the update folder, progress (v0.7.45). The update task also uses it to check a new version runs.",
     "info": "",
     "x": 330,
-    "y": 2645,
+    "y": 3045,
     "wires": []
   },
   {
@@ -1570,7 +1802,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 2680,
+    "y": 3080,
     "wires": [
       [
         "monitorUpdate_fn"
@@ -1590,7 +1822,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 2680,
+    "y": 3080,
     "wires": [
       [
         "monitorUpdate_out"
@@ -1605,7 +1837,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 2680,
+    "y": 3080,
     "wires": []
   },
   {
@@ -1615,7 +1847,7 @@
     "name": "Install / Roll back buttons (v0.7.45): only writes the request; the Windows task \"Buyee Watch update\" does it. POST from the monitor only.",
     "info": "",
     "x": 330,
-    "y": 2745,
+    "y": 3145,
     "wires": []
   },
   {
@@ -1628,7 +1860,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 2780,
+    "y": 3180,
     "wires": [
       [
         "monitorUpdateDo_fn"
@@ -1648,7 +1880,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 2780,
+    "y": 3180,
     "wires": [
       [
         "monitorUpdateDo_out"
@@ -1663,7 +1895,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 2780,
+    "y": 3180,
     "wires": []
   },
   {
@@ -1673,7 +1905,7 @@
     "name": "Extension finds its server (v0.7.48): app name, version, terms version.",
     "info": "",
     "x": 330,
-    "y": 2845,
+    "y": 3245,
     "wires": []
   },
   {
@@ -1686,7 +1918,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 2880,
+    "y": 3280,
     "wires": [
       [
         "extHello_fn"
@@ -1706,7 +1938,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 2880,
+    "y": 3280,
     "wires": [
       [
         "extHello_out"
@@ -1721,7 +1953,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 2880,
+    "y": 3280,
     "wires": []
   },
   {
@@ -1731,7 +1963,7 @@
     "name": "Has this signed-in person accepted the current terms? (v0.7.48)",
     "info": "",
     "x": 330,
-    "y": 2945,
+    "y": 3345,
     "wires": []
   },
   {
@@ -1744,7 +1976,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 2980,
+    "y": 3380,
     "wires": [
       [
         "extTermsGet_fn"
@@ -1764,7 +1996,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 2980,
+    "y": 3380,
     "wires": [
       [
         "extTermsGet_out"
@@ -1779,7 +2011,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 2980,
+    "y": 3380,
     "wires": []
   },
   {
@@ -1789,7 +2021,7 @@
     "name": "The tick box: records who accepted which terms version, and when (v0.7.48).",
     "info": "",
     "x": 330,
-    "y": 3045,
+    "y": 3445,
     "wires": []
   },
   {
@@ -1802,7 +2034,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 3080,
+    "y": 3480,
     "wires": [
       [
         "extTermsPost_fn"
@@ -1822,7 +2054,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 3080,
+    "y": 3480,
     "wires": [
       [
         "extTermsPost_out"
@@ -1837,7 +2069,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 3080,
+    "y": 3480,
     "wires": []
   },
   {
@@ -1847,7 +2079,7 @@
     "name": "Only the PocketBase calls the extension needs: sign-in and its own items (v0.7.48). Everything else 404.",
     "info": "",
     "x": 330,
-    "y": 3145,
+    "y": 3545,
     "wires": []
   },
   {
@@ -1860,7 +2092,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 3180,
+    "y": 3580,
     "wires": [
       [
         "extPbGet_fn"
@@ -1880,7 +2112,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 3180,
+    "y": 3580,
     "wires": [
       [
         "extPbGet_out"
@@ -1895,7 +2127,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 3180,
+    "y": 3580,
     "wires": []
   },
   {
@@ -1905,7 +2137,7 @@
     "name": "Only the PocketBase calls the extension needs: sign-in and its own items (v0.7.48). Everything else 404.",
     "info": "",
     "x": 330,
-    "y": 3245,
+    "y": 3645,
     "wires": []
   },
   {
@@ -1918,7 +2150,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 3280,
+    "y": 3680,
     "wires": [
       [
         "extPbPost_fn"
@@ -1938,7 +2170,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 3280,
+    "y": 3680,
     "wires": [
       [
         "extPbPost_out"
@@ -1953,7 +2185,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 3280,
+    "y": 3680,
     "wires": []
   },
   {
@@ -1963,7 +2195,7 @@
     "name": "Only the PocketBase calls the extension needs: sign-in and its own items (v0.7.48). Everything else 404.",
     "info": "",
     "x": 330,
-    "y": 3345,
+    "y": 3745,
     "wires": []
   },
   {
@@ -1976,7 +2208,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 3380,
+    "y": 3780,
     "wires": [
       [
         "extPbPatch_fn"
@@ -1996,7 +2228,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 3380,
+    "y": 3780,
     "wires": [
       [
         "extPbPatch_out"
@@ -2011,7 +2243,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 3380,
+    "y": 3780,
     "wires": []
   },
   {
@@ -2021,7 +2253,7 @@
     "name": "Same as /profile/picture, through the door (v0.7.48).",
     "info": "",
     "x": 330,
-    "y": 3445,
+    "y": 3845,
     "wires": []
   },
   {
@@ -2034,7 +2266,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 3480,
+    "y": 3880,
     "wires": [
       [
         "extProfilePicture_fn"
@@ -2054,7 +2286,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 3480,
+    "y": 3880,
     "wires": [
       [
         "extProfilePicture_out"
@@ -2069,7 +2301,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 3480,
+    "y": 3880,
     "wires": []
   },
   {
@@ -2079,7 +2311,7 @@
     "name": "Same as /fx/buyee, through the door (v0.7.48).",
     "info": "",
     "x": 330,
-    "y": 3545,
+    "y": 3945,
     "wires": []
   },
   {
@@ -2092,7 +2324,7 @@
     "upload": false,
     "swaggerDoc": "",
     "x": 150,
-    "y": 3580,
+    "y": 3980,
     "wires": [
       [
         "extFxBuyee_fn"
@@ -2112,7 +2344,7 @@
     "finalize": "",
     "libs": [],
     "x": 420,
-    "y": 3580,
+    "y": 3980,
     "wires": [
       [
         "extFxBuyee_out"
@@ -2127,7 +2359,7 @@
     "statusCode": "",
     "headers": {},
     "x": 690,
-    "y": 3580,
+    "y": 3980,
     "wires": []
   }
 ]
