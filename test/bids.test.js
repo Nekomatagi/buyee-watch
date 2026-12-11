@@ -123,3 +123,14 @@ test('home: the console view link can look but never change anything', async () 
   const r = await home.setBid({ u: U, s: signFor(secret, U) }, { link: 'k1255119019', kind: 'bid', max: 2000 });
   assert.equal(r.max, 2000);
 });
+
+test('home: a real 180 px icon for Add to Home Screen, and the page asks for app mode', () => {
+  const home = createHome({ pb: fakePb(), secret: 'x'.repeat(64) });
+  const png = home.touchIcon();
+  assert.equal(png.slice(1, 4).toString(), 'PNG');
+  assert.equal(png.readUInt32BE(16), 180);
+  const html = home.page();
+  assert.match(html, /apple-touch-icon" href="\/home\/icon.png"/);
+  assert.match(html, /apple-mobile-web-app-capable" content="yes"/);
+  assert.match(html, /apple-mobile-web-app-title" content="Buyee Watch"/);
+});

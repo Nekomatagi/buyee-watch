@@ -215,7 +215,14 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
     return (linkBase || '') + '/home?u=' + encodeURIComponent(user) + '&v=' + viewSignFor(secret, user);
   }
 
-  return { page, data, lookup, setPriority, setBid, clearBid, image, viewLink, bids, link: (linkBase, user) => homeLink(linkBase, secret, user) };
+  // The home-screen icon for "Add to Home Screen" (v0.7.60): 180 px, no corners, iPhone rounds it.
+  let touch = null;
+  function touchIcon() {
+    if (!touch) touch = fs.readFileSync(path.join(dir, 'home-icon.png'));
+    return touch;
+  }
+
+  return { page, data, lookup, setPriority, setBid, clearBid, image, viewLink, bids, touchIcon, link: (linkBase, user) => homeLink(linkBase, secret, user) };
 }
 
 module.exports = { createHome, homeLink, signFor, viewSignFor };

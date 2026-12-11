@@ -1,5 +1,9 @@
 # Changelog (watch server)
 
+## 0.7.60 (11 Dec 2026): Home on your phone's home screen
+- Open Home from the orange button in a digest, in Safari, then Share → Add to Home Screen. It gets our icon (the orange-handle magnifier) and the name "Buyee Watch", and opens full screen like an app, straight into your own Home.
+- Works without Tailscale (Home uses the public door with your personal signed link). The console stays private.
+
 ## 0.7.59 (11 Dec 2026): Snipe time in Japan time
 - Buyee's email gives the snipe time in Japan time (your WM-150: snipe 22:07, auction ends 22:13 Japan). The "I bid" form now asks for Japan time, and each snipe shows both: "20:07 TH (22:07 JP)".
 - A bid on an auction we have not read yet says "Reading the auction…" instead of guessing.

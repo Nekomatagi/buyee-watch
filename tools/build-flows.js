@@ -315,6 +315,24 @@ web({ key: 'home_priority', url: '/home/priority', method: 'post', note: 'Home: 
 web({ key: 'home_bid', url: '/home/bid', method: 'post', note: 'Home: "I bid" sets your bid or sniper bid on one auction (signed, v0.7.58)', func: homeJson('watch.home.setBid(msg.req.query, msg.payload)') });
 web({ key: 'home_bid_clear', url: '/home/bid/clear', method: 'post', note: 'Home: remove your bid from one item; the watch stays (signed, v0.7.58)', func: homeJson('watch.home.clearBid(msg.req.query, msg.payload)') });
 web({
+  key: 'home_icon',
+  url: '/home/icon.png',
+  note: 'Home: the icon for Add to Home Screen (public, no account data), v0.7.60',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = watch.home.touchIcon();',
+    "  msg.headers = { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' };",
+    '} catch (e) {',
+    '  msg.statusCode = 404;',
+    "  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8' };",
+    "  msg.payload = 'No icon';",
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
   key: 'home_img',
   url: '/home/img/:month/:file',
   note: 'Home: a saved product photo from the price archive (signed)',
