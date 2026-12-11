@@ -28,7 +28,7 @@ const yen = (n) => '¥' + Math.round(Number(n) || 0).toLocaleString('en-US');
 
 // What a bid means right now, in plain words. item: the stored record (price, bids, status, end_time,
 // final_price, bid_*). Returns null when the item has no bid.
-//   st: leading | atmax | outbid | waiting | cancel | sent | won | lost
+//   st: new | leading | atmax | outbid | waiting | cancel | sent | won | lost
 //   tone: good | wait | bad (the colour on Home)
 function bidState(item, t = Date.now()) {
   if (!item || !KINDS.includes(item.bid_kind) || !(Number(item.bid_max) > 0)) return null;
@@ -38,6 +38,7 @@ function bidState(item, t = Date.now()) {
   const ended = item.status === 'ended';
   const price = Number(ended ? item.final_price || item.price : item.price) || 0;
   const out = { k: kind, m: max, at: Number.isFinite(at) ? new Date(at).toISOString() : '' };
+  if (item.status === 'new' || !item.end_time) return { ...out, st: 'new', tone: 'wait', say: 'Reading the auction…' };
   if (ended) {
     // Yahoo hides who won, so this is our best reading until Buyee confirms.
     if (kind === 'snipe' && item.bid_warned && Number(item.bid_warned) >= max) return { ...out, st: 'lost', tone: 'bad', say: 'Lost · the price passed your max before your snipe' };

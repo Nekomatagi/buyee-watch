@@ -19,7 +19,8 @@ test('bids: auction IDs from Buyee links, Yahoo links and bare IDs', () => {
 });
 
 test('bids: plain words for a normal bid, live and ended', () => {
-  const item = { bid_kind: 'bid', bid_max: 1500, status: 'running', price: 1200, bids: 2 };
+  const item = { bid_kind: 'bid', bid_max: 1500, status: 'running', price: 1200, bids: 2, end_time: '2026-12-15 12:00:00.000Z' };
+  assert.equal(bidState({ ...item, status: 'new', end_time: '' }, T0).st, 'new', 'not read yet: no guess');
   assert.equal(bidState(item, T0).st, 'leading');
   assert.match(bidState(item, T0).say, /¥300 room/);
   assert.equal(bidState({ ...item, price: 1500 }, T0).st, 'atmax');
@@ -31,7 +32,7 @@ test('bids: plain words for a normal bid, live and ended', () => {
 
 test('bids: a sniper bid waits, is at risk when the price passes the max, and counts as sent after its time', () => {
   const at = '2026-12-14 15:07:00.000Z';
-  const item = { bid_kind: 'snipe', bid_max: 2200, bid_at: at, status: 'running', price: 1000, bids: 3 };
+  const item = { bid_kind: 'snipe', bid_max: 2200, bid_at: at, status: 'running', price: 1000, bids: 3, end_time: '2026-12-14 15:12:00.000Z' };
   assert.equal(bidState(item, T0).st, 'waiting');
   assert.equal(bidState({ ...item, price: 2200 }, T0).st, 'cancel');
   assert.equal(bidState(item, Date.parse('2026-12-14T15:08:00Z')).st, 'sent');

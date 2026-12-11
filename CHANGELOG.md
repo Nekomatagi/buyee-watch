@@ -1,5 +1,9 @@
 # Changelog (watch server)
 
+## 0.7.59 (11 Dec 2026): Snipe time in Japan time
+- Buyee's email gives the snipe time in Japan time (your WM-150: snipe 22:07, auction ends 22:13 Japan). The "I bid" form now asks for Japan time, and each snipe shows both: "20:07 TH (22:07 JP)".
+- A bid on an auction we have not read yet says "Reading the auction…" instead of guessing.
+
 ## 0.7.58 (11 Dec 2026): Your bids on Home · View as this user · Sprint 3 starts
 - **Your bids** at the top of Home. Tap "+ I bid", paste the Buyee link, your maximum in yen, and for a sniper bid the time Buyee places it. Each bid shows in plain words: likely highest, outbid, at your max, snipe waits, likely won, lost. Change or remove it any time; the watch stays.
 - **Snipe at risk email.** Buyee cancels a sniper bid when someone bids higher before it fires, and does not tell you. We do: one email as soon as the price reaches your max, whatever the item's priority. Raise your max = a new warning.

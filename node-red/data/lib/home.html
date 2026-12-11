@@ -197,7 +197,7 @@ body.view .pri button,body.view .bacts .chg,body.view .bacts .rm,body.view #bidA
     <label>Buyee link or auction ID<input id="fLink" inputmode="url" placeholder="https://buyee.jp/item/jdirectitems/auction/k1255119019"></label>
     <div class="two">
       <label>Your maximum (¥)<input id="fMax" inputmode="numeric" placeholder="1500"></label>
-      <label id="fAtL" hidden>Snipe time (Thai time)<input id="fAt" type="datetime-local"><span class="hint">From Buyee's email: "Scheduled Date/Time for Sniper Bidding"</span></label>
+      <label id="fAtL" hidden>Snipe time (Japan time)<input id="fAt" type="datetime-local"><span class="hint">Copy it from Buyee's email "Scheduled Date/Time for Sniper Bidding". Buyee writes it in Japan time.</span></label>
     </div>
     <div class="ferr" id="ferr"></div>
     <div class="acts"><button class="btn pri1" id="fSave" type="submit">Save my bid</button><button class="btn" id="fCancel" type="button">Cancel</button></div>
@@ -478,7 +478,8 @@ function bidding() {
   $('bTitle2').textContent = B.length ? `Your bids · ${live} live` : 'Your bids';
   $('bidList').innerHTML = B.length ? B.map((i) => {
     const b = i.bid, t = T(i.e), ended = i.s === 'e';
-    const snipe = b.k === 'snipe' && b.at ? ` · snipe ${esc(day(T(b.at)) === day(NOW) ? 'today' : dayName(T(b.at)))} ${esc(hm(T(b.at)))}` : '';
+    const jp = (ms) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hour12: false }).format(ms);
+    const snipe = b.k === 'snipe' && b.at ? ` · snipe ${esc(day(T(b.at)) === day(NOW) ? 'today' : dayName(T(b.at)))} ${esc(hm(T(b.at)))} TH (${esc(jp(T(b.at)))} JP)` : '';
     return `<div class="bid"><div class="ph">${photo(i)}</div><div>
       <a class="rn" href="${buyee(i.a)}" target="_blank" rel="noopener">${esc(i.n)}</a>
       <div class="st ${esc(b.tone)}">${esc(b.say)}</div>
@@ -494,7 +495,7 @@ function showForm(i) {
   $('ferr').textContent = '';
   $('fLink').value = i ? i.a : '';
   $('fMax').value = i && i.bid ? i.bid.m : '';
-  $('fAt').value = i && i.bid && i.bid.at ? new Date(T(i.bid.at) + 7 * 3600e3).toISOString().slice(0, 16) : '';
+  $('fAt').value = i && i.bid && i.bid.at ? new Date(T(i.bid.at) + 9 * 3600e3).toISOString().slice(0, 16) : '';
   kindUi();
   (i ? $('fMax') : $('fLink')).focus();
 }
@@ -513,7 +514,7 @@ async function post(path, body, btn) {
 }
 $('bform').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const at = bKind === 'snipe' && $('fAt').value ? $('fAt').value + ':00+07:00' : '';
+  const at = bKind === 'snipe' && $('fAt').value ? $('fAt').value + ':00+09:00' : ''; // Japan time, as Buyee writes it
   try {
     await post('/home/bid', { link: $('fLink').value, kind: bKind, max: $('fMax').value, at }, $('fSave'));
     $('bform').hidden = true;
