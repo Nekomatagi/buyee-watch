@@ -139,3 +139,23 @@ function Set-UpdateStatus([string]$State, [string]$Message, [hashtable]$More = @
   New-Item -ItemType Directory -Force -Path (Split-Path -Parent $f) | Out-Null
   [IO.File]::WriteAllText($f, ($o | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
 }
+
+# The new code is really running when the console's own update card answers with the new version.
+# Asks every 10 s for up to 3 minutes. Used by the phone button (update-runner) and the PC double-click (v0.7.61).
+function Wait-Version([string]$want) {
+  for ($i = 0; $i -lt 18; $i++) {
+    try {
+      $r = Invoke-RestMethod -Uri "http://127.0.0.1:1880/monitor/update" -TimeoutSec 8
+      if ($r.version -eq $want) { return $true }
+    } catch { }
+    Start-Sleep -Seconds 10
+  }
+  return $false
+}
+# Back to a snapshot (code only; the database stays) and start again. True = the server answers.
+function Go-Back([string]$snapName, [string]$why) {
+  Write-Host "Going back to $snapName ($why)"
+  & "$PSScriptRoot\rollback.ps1" -Pick $snapName -NoPrompt -NoStart | Out-Null
+  & "$PSScriptRoot\restart.ps1" -Elevated -NoWait | Out-Null
+  return ($LASTEXITCODE -eq 0)
+}

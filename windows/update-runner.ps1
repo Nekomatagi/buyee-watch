@@ -29,24 +29,6 @@ function Note-Who {
   } catch { Write-Host "Start task not readable: $($_.Exception.Message)" }
 }
 function Version-Now { (Get-Content -LiteralPath (Join-Path $Root "package.json") -Raw | ConvertFrom-Json).version }
-# The new code is really running when the console's own update card answers with the new version.
-function Answers([string]$want) {
-  for ($i = 0; $i -lt 18; $i++) {
-    try {
-      $r = Invoke-RestMethod -Uri "http://127.0.0.1:1880/monitor/update" -TimeoutSec 8
-      if ($r.version -eq $want) { return $true }
-    } catch { }
-    Start-Sleep -Seconds 10
-  }
-  return $false
-}
-function Go-Back([string]$snapName, [string]$why) {
-  Write-Host "Going back to $snapName ($why)"
-  & "$PSScriptRoot\rollback.ps1" -Pick $snapName -NoPrompt -NoStart | Out-Null
-  & "$PSScriptRoot\restart.ps1" -Elevated -NoWait | Out-Null
-  return ($LASTEXITCODE -eq 0)
-}
-
 Note-Who
 $old = Version-Now
 $started = (Get-Date).ToUniversalTime().ToString("o")
@@ -64,7 +46,7 @@ try {
     $code = $LASTEXITCODE
     if ($code -eq 3 -or $code -eq 1) { exit 0 }   # nothing waiting, or stopped before any change (status says why)
     $new = Version-Now
-    if (Answers $new) {
+    if (Wait-Version $new) {
       Set-UpdateStatus 'done' "Installed v$new. The server is up." @{ to = $new }
     } else {
       $st = Get-Content -LiteralPath (Join-Path $data "update-status.json") -Raw | ConvertFrom-Json

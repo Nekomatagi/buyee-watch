@@ -71,3 +71,21 @@ test('updates: first changelog entry is short and plain', () => {
   assert.equal(e.more, 3);
   assert.equal(firstEntry('no entries'), null);
 });
+
+test('updates (v0.7.61): the PC double-click checks the new version and goes back by itself', () => {
+  const win = path.join(__dirname, '..', 'windows');
+  const common = fs.readFileSync(path.join(win, 'common.ps1'), 'utf8');
+  const install = fs.readFileSync(path.join(win, 'install-update.ps1'), 'utf8');
+  const runner = fs.readFileSync(path.join(win, 'update-runner.ps1'), 'utf8');
+  assert.match(common, /function Wait-Version\(/);
+  assert.match(common, /function Go-Back\(/);
+  // The interactive path: restart without waiting, then the check, then the go-back to its own snapshot.
+  assert.match(install, /restart\.ps1" -Elevated -NoWait \| Out-Null\s+# 4\. Check/);
+  assert.match(install, /if \(Wait-Version \$new\)/);
+  assert.match(install, /Go-Back \$last\.Name/);
+  // One shared check: the runner no longer has its own copy.
+  assert.doesNotMatch(runner, /function (Answers|Go-Back|Wait-Version)/);
+  assert.match(runner, /if \(Wait-Version \$new\)/);
+  // A rollback never replaces common.ps1, so the check stays after going back.
+  assert.match(fs.readFileSync(path.join(win, 'rollback.ps1'), 'utf8'), /windows\\\\common\\.ps1/);
+});

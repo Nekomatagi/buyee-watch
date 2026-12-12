@@ -1,5 +1,9 @@
 # Changelog (watch server)
 
+## 0.7.61 (12 Dec 2026): The PC double-click checks itself too
+- install-update.cmd now does what the phone's Install button does: after the restart it checks for up to 3 minutes that the new version really answers. If it does not, it goes back to the snapshot by itself and says so in the window. Nothing to type, no rollback.cmd needed.
+- The check and the go-back are now one shared piece (common.ps1), used by both ways, so they can never drift apart.
+
 ## 0.7.60 (11 Dec 2026): Home on your phone's home screen
 - Open Home from the orange button in a digest, in Safari, then Share → Add to Home Screen. It gets our icon (the orange-handle magnifier) and the name "Buyee Watch", and opens full screen like an app, straight into your own Home.
 - Works without Tailscale (Home uses the public door with your personal signed link). The console stays private.

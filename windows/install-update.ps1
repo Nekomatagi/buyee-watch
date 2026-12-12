@@ -1,7 +1,9 @@
 # Installs an update that Claude put in the "update" folder, the safe way:
 #   1. a snapshot first (code + database), so rollback.cmd can always go back
 #   2. the new files are copied over the server folder
-#   3. the server restarts and is checked
+#   3. the server restarts
+#   4. a check that the new version answers; if not within 3 minutes, back to the snapshot by itself
+#      (the PC double-click too since v0.7.61, like the console's Install button)
 # Needs admin once (Yes on the Windows prompt), like restart-server.cmd.
 # Run: double-click install-update.cmd
 # From the console's Install button (v0.7.45): -Unattended. No questions, progress goes to
@@ -76,7 +78,7 @@ try {
   Write-Host ""
 
   # 1. Snapshot first.
-  Write-Host "1/3  Snapshot..."
+  Write-Host "1/4  Snapshot..."
   if ($Unattended) { Set-UpdateStatus 'running' '1 of 3: Saving a snapshot' @{ step = 1; from = $old; to = $new } }
   & "$PSScriptRoot\snapshot.ps1" -NoPrompt -Label ("before-" + $new)
   $last = Get-Snapshots (Get-SnapSettings).folder | Select-Object -First 1
@@ -87,7 +89,7 @@ try {
 
   # 2. Copy the new files in (only the files in the update folder change).
   Write-Host ""
-  Write-Host "2/3  Copying the new files..."
+  Write-Host "2/4  Copying the new files..."
   if ($Unattended) { Set-UpdateStatus 'running' '2 of 3: Copying the new files' @{ step = 2; snapshot = $last.Name } }
   & robocopy.exe $update $Root /E /NFL /NDL /NJH /NJS /NP | Out-Null
   if ($LASTEXITCODE -ge 8) { throw "Copying failed (robocopy code $LASTEXITCODE). If the server misbehaves, run rollback.cmd." }
@@ -98,13 +100,32 @@ try {
 
   # 3. Restart and check (restart.ps1 waits for "Press Enter to close").
   Write-Host ""
-  Write-Host "3/3  Restarting the server..."
+  Write-Host "3/4  Restarting the server..."
   if ($Unattended) {
     Set-UpdateStatus 'running' '3 of 3: Restarting the server' @{ step = 3 }
     & "$PSScriptRoot\restart.ps1" -Elevated -NoWait
     exit $LASTEXITCODE
   }
-  & "$PSScriptRoot\restart.ps1" -Elevated
+  & "$PSScriptRoot\restart.ps1" -Elevated -NoWait | Out-Null
+
+  # 4. Check that the new version really answers; if not, back to the snapshot by itself (v0.7.61).
+  Write-Host ""
+  Write-Host "4/4  Checking that v$new answers (up to 3 minutes)..."
+  if (Wait-Version $new) {
+    Write-Host ""
+    Write-Host "  Installed v$new. The server is up." -ForegroundColor Green
+  } else {
+    Write-Host "     v$new did not answer, so going back to v$old..." -ForegroundColor Yellow
+    if (Go-Back $last.Name "v$new did not answer") {
+      Write-Host ""
+      Write-Host "  v$new did not start, so the server went back to v$old by itself. Nothing was lost. Tell Claude." -ForegroundColor Yellow
+    } else {
+      Write-Host ""
+      Write-Host "  v$new did not start and going back did not work either. The watchdog keeps trying; tell Claude." -ForegroundColor Red
+    }
+  }
+  Write-Host ""
+  Read-Host "Press Enter to close" | Out-Null
 } catch {
   Write-Host ("Stopped: " + $_.Exception.Message) -ForegroundColor Red
   if ($Unattended) { Set-UpdateStatus 'failed' ("Stopped: " + $_.Exception.Message); exit 1 }
