@@ -1,5 +1,10 @@
 # Changelog (Chrome extension)
 
+## 0.2.1 (18 Dec 2026): Cleaner install and sign-in
+- Chrome now asks for two sites instead of three when you add the extension: Buyee and the Buyee Watch server. The "this PC" address (127.0.0.1) is gone; every copy uses the server's public door.
+- Clear sign-in messages: "You chose not to sign in", "Sign-in did not finish", or what Google said, instead of a raw error.
+- A short, plain store description and a "website" link.
+
 ## 0.2.0 (5 Dec 2026): Works from any PC · terms before sign-in · ready for the Chrome Web Store
 - Finds the watch server by itself: on this PC when the server runs here, otherwise through the server's own HTTPS door (/ext, only sign-in and your own items). Friends can use it from their own PC.
 - Terms of use (Thai, with English) and a tick box before "Sign in with Google". The server keeps who accepted which version, and when. Accounts already signed in see the terms once, with an Accept button.

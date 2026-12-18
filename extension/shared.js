@@ -1,27 +1,13 @@
 // Shared by the background worker and the extension pages.
 
-// Where the watch server is (v0.2.0): on this PC when it runs here, otherwise through its public door
-// (Tailscale Funnel, /ext only). Checked once a day and remembered.
-export const LOCAL_BASE = 'http://127.0.0.1:1880/ext';
+// Where the watch server is: always its public door (Tailscale Funnel, /ext only). Since v0.2.1 there is
+// no "this PC" address any more, so Chrome asks for one site less when you add the extension.
 export const PUBLIC_BASE = 'https://desktop-00996mg.tail002cf1.ts.net/ext';
 export const TERMS_VERSION = '1';
 export const PRIVACY_URL = 'https://nekomatagi.github.io/privacy.html';
 
-async function answers(url) {
-  try {
-    const r = await fetch(url + '/hello', { signal: AbortSignal.timeout(2500), cache: 'no-store' });
-    return r.ok && (await r.json()).app === 'buyee-watch';
-  } catch {
-    return false;
-  }
-}
-
-export async function base({ fresh = false } = {}) {
-  const { base: b } = await chrome.storage.local.get('base');
-  if (!fresh && b && Date.now() - b.at < 86400e3) return b.url;
-  const url = (await answers(LOCAL_BASE)) ? LOCAL_BASE : PUBLIC_BASE;
-  await chrome.storage.local.set({ base: { url, at: Date.now() } });
-  return url;
+export async function base() {
+  return PUBLIC_BASE;
 }
 // PocketBase, through the door: sign-in and your own items only.
 export const pb = async () => (await base()) + '/pb';
@@ -79,8 +65,16 @@ export async function signIn({ interactive = true, expectUserId = '' } = {}) {
     authUrl = u.toString();
   }
 
-  const back = new URL(await chrome.identity.launchWebAuthFlow({ url: authUrl, interactive }));
-  if (back.searchParams.get('error')) throw new Error('Google said: ' + back.searchParams.get('error'));
+  let back;
+  try {
+    back = new URL(await chrome.identity.launchWebAuthFlow({ url: authUrl, interactive }));
+  } catch (e) {
+    // Chrome says this when the Google window is closed, or Google could not finish (v0.2.1: plain words).
+    throw new Error(interactive ? 'Sign-in did not finish. If the Google window showed an error, please tell the owner; otherwise try again.' : 'Not signed in.');
+  }
+  const gErr = back.searchParams.get('error');
+  if (gErr === 'access_denied') throw new Error('You chose not to sign in. Nothing was changed.');
+  if (gErr) throw new Error('Google could not sign you in (' + gErr + '). Please tell the owner.');
   if (back.searchParams.get('state') !== google.state) throw new Error('Sign-in check failed. Please try again.');
 
   const res = await fetch(PB + '/api/collections/users/auth-with-oauth2', {

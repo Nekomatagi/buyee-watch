@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (11 Dec 2026)
+- Extension 0.2.1 18 Dec: store build. host_permissions buyee.jp + ts.net only (127.0.0.1 dropped; base() = PUBLIC_BASE always), plain sign-in errors, homepage_url nekomatagi.github.io, new description. Store v0.2.0 published 18 Dec 08:22; CEO added the store redirect URI to OAuth client buyee-watch-extension 18 Dec.
 - v0.7.61 12 Dec: install-update.cmd (PC double-click) now checks the new version answers (Wait-Version, up to 3 min) and rolls back by itself (Go-Back), like the phone button. Both helpers moved to windows/common.ps1 (kept by rollback); update-runner uses them. CEO decision 12 Dec in the update-system doc.
 - v0.7.60 11 Dec (Sprint 3 story 3): Home as a phone web app: lib/home-icon.png (180 px, opaque, from the console apple-touch-icon), GET /home/icon.png (public), apple-mobile-web-app-capable/title/status-bar + theme-color, safe-area bottom padding. CEO decision 11 Dec: console stays private (Tailscale VPN On Demand), never public. Extension submitted to the store 11 Dec 16:15, store ID bocmdppnhcpncgpjiejidkofpclinoon (after approval add https://bocmdppnhcpncgpjiejidkofpclinoon.chromiumapp.org/ to the Google OAuth client).
 - v0.7.59 11 Dec: Buyee sniper times are JST (1255551781 ends 13:13:03Z = 22:13 JST, snipe 22:07 JST); Home form takes Japan time (+09:00), shows TH (JP). bidState 'new' until first read. CEO's 4 bids loaded via POST /monitor/bid (owner mjcx1u75sno07p0).

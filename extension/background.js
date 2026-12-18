@@ -134,7 +134,6 @@ async function api(a, path, method = 'GET', body) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    await base({ fresh: true }).catch(() => {}); // look for the server again next time
     throw new Error('Cannot reach the watch server. Check your internet.');
   }
   // Terms not accepted yet (v0.2.0): open the page with the tick box.
