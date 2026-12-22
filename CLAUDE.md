@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.61)
+# Buyee Watch server (v0.7.62)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.8; 0.4.9 waits in PR #16).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -7,7 +7,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - Reads watched Yahoo Auctions items on a per-auction schedule (`check-rules.json`: 30 min → 2 h far away, 5 → 15 min, 1 min in the last hour, 5 s in the last 5 min). Buyee links accepted, read via the Yahoo page; never read Buyee.
 - Change-only price/bid history. Emails via Gmail API: 1 hour left, 5 min left, auto-extend, price jump.
 - English title (DeepL) + English and Japanese 2-line summaries from ONE Ollama call per item (v0.7.56: ai.summarizeBoth, /api/chat with JSON schema en1/en2/ja1/ja2, cleaned listing, Seller facts, one worked example). Never repeated; only retried when Ollama is unreachable (aiDownUntil, 30 min).
-- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (168 tests).
+- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (173 tests).
 - Customer monitor: http://127.0.0.1:1880/monitor (`lib/monitor.js` + `monitor.html`, Node-RED http nodes from `tools/build-flows.js`).
 - Installs: put changed files in `update\` on the PC; CEO double-clicks `install-update.cmd` (snapshot → copy → restart), or taps Install in the console (phone, v0.7.45).
 - Simulator: `npm run simulate` (CEO 77 items + testers A–J, real scheduler, frozen test sets in `tools/sim/sets/`).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (11 Dec 2026)
+- v0.7.62 22 Dec (CEO: friend Non's emails go to Non's own Gmail; he has no extension yet): lib/people.js createPeople({pb, dataDir}): add({email, name}) = PocketBase user with a random unseen password + invite in data/allowed-emails.json; watch({owner, link}) = item on that owner's list, priority normal. POST /monitor/person, /monitor/watch (X-Buyee-Watch: monitor). Console: #addPerson form, #watchFor form in the sheet. Checked end to end with real Node-RED + PocketBase 0.40.6 (0.43.0 not downloadable here): emails only to the owner, later OAuth sign-in with the same email = same record. services: {} (RustDesk gone).
 - Extension 0.2.2 22 Dec: built, NOT in the store (published = 0.2.0; 0.2.1 never published). Tester mode (chrome.storage.local tester/testItems; background handle() → testerItem, no server calls), welcome #intro, report.js (scrub/buildReport/wireReport), lastError, STORE_ID/isStoreCopy zip note. test/extension.test.js also blocks personal data in the package. Clean-profile run in Chrome 158: 28/28.
 - PC hardened 20 Dec (Fix-Security-Admin.ps1, CEO's own security project): Defender PUA + network protection + controlled folder access, LSA protection, SMB server off, RustDesk removed, 15 Chrome extensions blocked by policy (not ours), SSH keys with passphrases, LastPass going, 2 login scans (warn on any NEW scheduled task, startup item or listening program). Server unchanged and running after the reboot (tasks run with -ExecutionPolicy Bypass, no Defender exclusions). Virtualization was off on 22 Dec (Claude's device shell did not start; Memory integrity needs it). BitLocker startup PIN policy is set: once BitLocker is on, the PC waits at the PIN after every restart, so the server cannot start alone. CEO rule 22 Dec: secrets in environment variables or the Windows credential store, outside D:\buyee-watch (not done yet: .env, data/link-secret.txt, data/google-keys.json; the S4U start task cannot read the user's credential store).
 - 22 Dec: the public door was missing from public DNS (NXDOMAIN) while it still worked inside the tailnet; public-links request (CEO yes) brought it back. Check from outside, never from the PC.

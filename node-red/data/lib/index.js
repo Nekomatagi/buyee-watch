@@ -16,6 +16,7 @@ const { createSummary } = require('./summary');
 const { createArchive } = require('./archive');
 const { createWorth } = require('./worth');
 const { createHome } = require('./home');
+const { createPeople } = require('./people');
 const { createStorage } = require('./storage');
 const { createUpdates } = require('./updates');
 const { createExtApi } = require('./extapi');
@@ -225,9 +226,7 @@ const pc = createPc({
     'PocketBase (database)': (env.PB_URL || 'http://pocketbase:8090') + '/api/health',
     'Ollama (AI summaries)': (env.OLLAMA_URL || 'http://ollama:11434') + '/api/tags',
   },
-  // Windows services to show as a green or red light (read-only, v0.7.16). Turning them on or off
-  // from the page is in the backlog on purpose: too risky for what it gives.
-  services: process.platform === 'win32' ? { 'RustDesk (remote desktop)': 'RustDesk' } : {},
+  services: {}, // RustDesk was removed from the PC on 20 Dec 2026 (v0.7.62)
   heartbeatFile: path.join(DATA_DIR, 'heartbeat.json'),
 });
 pc.start();
@@ -255,4 +254,7 @@ const updates = createUpdates({ root: ROOT, dataDir: DATA_DIR, logger });
 // The door for the extension from any PC (v0.7.48): /ext, public through Tailscale Funnel.
 const ext = createExtApi({ dataDir: DATA_DIR, pbUrl: env.PB_URL || 'http://pocketbase:8090', version, logger });
 
-module.exports = { linkBase: LINK_BASE, jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, worth, home, storage, profiles, fx: fxStore, updates, ext };
+// People without the extension (v0.7.62): their own account, made in the console.
+const people = createPeople({ pb, dataDir: DATA_DIR, logger });
+
+module.exports = { linkBase: LINK_BASE, people, jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, worth, home, storage, profiles, fx: fxStore, updates, ext };

@@ -455,6 +455,31 @@ web({
   ],
 });
 
+// People without the extension (v0.7.62): console only.
+for (const [key, call, note] of [
+  ['person', 'watch.people.add(msg.payload || {})', 'Add a person by Gmail: their emails go to them (v0.7.62). POST from the monitor only.'],
+  ['watch', 'watch.people.watch(msg.payload || {})', 'Watch an auction for a person (v0.7.62). POST from the monitor only.'],
+]) {
+  web({
+    key: 'monitor_' + key,
+    url: '/monitor/' + key,
+    method: 'post',
+    note,
+    func: [
+      "const watch = global.get('watch');",
+      "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+      "if (msg.req.get('X-Buyee-Watch') !== 'monitor') { msg.statusCode = 403; msg.payload = { error: 'Only from the monitor' }; return msg; }",
+      'try {',
+      '  msg.payload = await ' + call + ';',
+      '} catch (e) {',
+      '  msg.statusCode = e.status || 500;',
+      '  msg.payload = { error: e.status ? e.message : "Not saved. Try again; if it repeats, tell Claude." };',
+      '}',
+      'return msg;',
+    ],
+  });
+}
+
 web({
   key: 'monitorPriority',
   url: '/monitor/item/:id',

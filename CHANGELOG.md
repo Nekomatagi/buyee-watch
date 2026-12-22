@@ -1,5 +1,12 @@
 # Changelog (watch server)
 
+## 0.7.62 (22 Dec 2026): Friends get their own emails, no extension needed
+- **+ Add a person** in the console: type a first name and a Gmail address. They get their own list, and every email goes to their own Gmail (sent from the server's Gmail): the 4 digests, 1 hour and 5 minutes before the end, price jumps, and their own Home page link.
+- **Watch for them**: open their card, paste a Buyee link, press Watch. It starts on Normal, so the reminders are on.
+- They are invited at the same time. If they sign in with Google later with that address, it is the same account and the same list.
+- New items say "Reading…" in the console until the first price is in (it said "ended").
+- The RustDesk light is gone from Server health (RustDesk was removed from the PC on 20 Dec).
+
 ## 0.7.61 (12 Dec 2026): The PC double-click checks itself too
 - install-update.cmd now does what the phone's Install button does: after the restart it checks for up to 3 minutes that the new version really answers. If it does not, it goes back to the snapshot by itself and says so in the window. Nothing to type, no rollback.cmd needed.
 - The check and the go-back are now one shared piece (common.ps1), used by both ways, so they can never drift apart.

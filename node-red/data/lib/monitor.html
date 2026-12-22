@@ -233,6 +233,11 @@
   button.send:disabled { opacity: .5; cursor: default; }
   /* View as this user (v0.7.58): opens their Home, look-only. Blinks until the link is ready. */
   button.viewas { margin-top: 6px; border: 0; background: var(--accent); color: #fff; border-radius: 999px; height: 32px; padding: 0 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .addp { margin: 14px 0 4px; } .addp form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .addp input, .watchFor input { font: inherit; font-size: 16px; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; height: 40px; padding: 0 12px; flex: 1 1 200px; min-width: 0; width: auto; }
+  .addp .viewas, .watchFor .viewas { margin: 0; height: 40px; } .addp .hint { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+  .watchFor { flex-wrap: wrap; align-items: center; } #wMsg, #pMsg { font-size: 13px; color: var(--muted); } #wMsg:not(:empty) { flex-basis: 100%; } #pMsg:not(:empty) { display: block; margin-top: 8px; }
+  .addp form[hidden], .watchFor[hidden] { display: none; }
   .blink { animation: bwBlink .7s ease-in-out infinite; }
   @keyframes bwBlink { 50% { opacity: .35; } }
   /* Priority buttons (v0.7.40): three ocean blues, pale = Low, light = Normal, dark = High */
@@ -328,6 +333,17 @@
   <div class="cards" id="customers"></div>
   <div id="custMore"></div>
   <div class="note" id="orphans" hidden></div>
+  <!-- Add a person (v0.7.62): their own list, emails to their own Gmail, no extension needed. -->
+  <div class="addp">
+    <button type="button" class="viewas" id="addPerson" aria-expanded="false">+ Add a person</button>
+    <form id="personForm" hidden autocomplete="off">
+      <input id="pName" type="text" placeholder="First name" maxlength="60" aria-label="First name">
+      <input id="pEmail" type="email" placeholder="Their Gmail address" aria-label="Their Gmail address" autocapitalize="none">
+      <button type="submit" class="viewas" id="pSave">Add</button>
+      <p class="hint">Ask them first. They get up to 4 emails a day, plus reminders before each auction ends.</p>
+    </form>
+    <span id="pMsg" aria-live="polite"></span>
+  </div>
 
   <div class="cols">
     <div>
@@ -401,6 +417,11 @@
   <aside class="sheet" id="sheet" aria-hidden="true">
     <div class="top">
       <div class="bar"><div class="who" id="dWho"></div><button class="close" id="dClose" aria-label="Close">✕</button></div>
+      <form class="tools watchFor" id="watchFor" autocomplete="off" hidden>
+        <input id="wLink" type="text" inputmode="url" placeholder="Paste a Buyee link" aria-label="Buyee link" autocapitalize="none">
+        <button type="submit" class="viewas" id="wSave">Watch</button>
+        <span id="wMsg" aria-live="polite"></span>
+      </form>
       <div class="seg" id="dSeg"></div>
       <div class="tools"><input id="dq" type="search" placeholder="Search this customer's items" autocomplete="off" style="flex:1;width:auto"></div>
     </div>
@@ -843,7 +864,7 @@ function renderDetail() {
     + '<div class="m one">' + yen(i.price) + ' · ' + plural(i.bids, 'bid') + ' · ' + esc(i.auction)
     + (sharedSet.has(i.auction) ? '<span class="tag">shared</span>' : '') + (live(i) && !i.alerts ? '<span class="tag off">alerts off</span>' : '') + (i.status === 'error' ? '<span class="tag off">error</span>' : '') + '</div></div>'
     + (live(i) && i.id ? '<div class="prio">' + ['low', 'normal', 'high'].map((p) => '<button class="p ' + p + (i.prio === p ? ' on' : '') + '" data-item="' + esc(i.id) + '" data-p="' + p + '">' + (i.prio === p ? '✓ ' : '') + ({ low: 'Low', normal: 'Normal', high: 'High' })[p] + '</button>').join('') + '</div>' : '')
-    + '<div class="r">' + (live(i) ? '<div class="when">' + left(i.end) + '</div><div class="m">' + day(i.end) + ' ' + time(i.end) + '</div>' : '<div class="m">' + (i.status === 'ended' ? 'ended ' + day(i.end) : i.status) + '</div>') + '</div></div>'
+    + '<div class="r">' + (live(i) && !i.end ? '<div class="m">Reading…</div>' : live(i) ? '<div class="when">' + left(i.end) + '</div><div class="m">' + day(i.end) + ' ' + time(i.end) + '</div>' : '<div class="m">' + (i.status === 'ended' ? 'ended ' + day(i.end) : i.status) + '</div>') + '</div></div>'
   ).join('') : '<div class="empty">Nothing here.</div>';
 }
 
@@ -851,6 +872,8 @@ async function openDetail(id) {
   ui.detail = { id, loading: true, items: [] };
   ui.dFilter = 'live';
   $('dq').value = '';
+  $('watchFor').hidden = id === 'none';
+  $('wLink').value = $('wMsg').textContent = '';
   document.body.classList.add('locked');
   $('detail').classList.add('open');
   $('sheet').setAttribute('aria-hidden', 'false');
@@ -1085,6 +1108,54 @@ document.addEventListener('click', async (e) => {
     b.classList.remove('blink');
     b.disabled = false;
   }
+});
+
+// Add a person, and watch an auction for them (v0.7.62). Both buttons blink until the server has saved it.
+async function savePost(btn, msg, url, body) {
+  btn.classList.add('blink');
+  btn.disabled = true;
+  msg.textContent = '';
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Buyee-Watch': 'monitor' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
+    return d;
+  } catch (err) {
+    msg.textContent = err.message;
+    return null;
+  } finally {
+    btn.classList.remove('blink');
+    btn.disabled = false;
+  }
+}
+$('addPerson').addEventListener('click', () => {
+  const open = $('personForm').hidden;
+  $('personForm').hidden = !open;
+  $('addPerson').setAttribute('aria-expanded', String(open));
+  $('pMsg').textContent = '';
+  if (open) $('pName').focus();
+});
+$('personForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const d = await savePost($('pSave'), $('pMsg'), '/monitor/person', { name: $('pName').value, email: $('pEmail').value });
+  if (!d) return;
+  $('pName').value = $('pEmail').value = '';
+  $('personForm').hidden = true;
+  $('addPerson').setAttribute('aria-expanded', 'false');
+  $('pMsg').textContent = d.existing ? d.name + ' already has a list here. It is open now.' : d.name + ' is added ✓';
+  await load();
+  openDetail(d.id);
+});
+$('watchFor').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!ui.detail) return;
+  const id = ui.detail.id;
+  const d = await savePost($('wSave'), $('wMsg'), '/monitor/watch', { owner: id, link: $('wLink').value });
+  if (!d || !ui.detail || ui.detail.id !== id) return;
+  $('wLink').value = '';
+  $('wMsg').textContent = (d.existing ? 'Already on the list, reminders are on ✓ ' : 'Watching ✓ ') + d.auction;
+  await refreshDetail();
+  load();
 });
 
 // "Send test" in a customer's sheet (v0.7.18): emails that summary now, marked [TEST].
