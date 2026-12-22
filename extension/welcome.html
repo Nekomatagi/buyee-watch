@@ -21,12 +21,45 @@
   .agree input { width: 20px; height: 20px; margin-top: 2px; accent-color: #f39200; }
   button:disabled { opacity: .45; cursor: default; }
   summary { cursor: pointer; color: #666; margin: 8px 0; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  .box p:first-child, .box ul { margin-top: 0; }
+  .chip { background: #f39200; color: #fff; border-radius: 10px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
+  .check { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: #666; font-size: 14px; }
+  .check input { width: 18px; height: 18px; accent-color: #f39200; }
+  textarea { box-sizing: border-box; width: 100%; height: 170px; margin-top: 12px; font: 13px/1.45 ui-monospace, monospace; color: #1e1e1e; background: #fafafa; border: 1px solid #e3e3e3; border-radius: 8px; padding: 10px; }
+  .blink { animation: blink .7s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
   <h1><img src="icons/icon-48.png" alt="" width="32" height="32" style="vertical-align:-6px;margin-right:8px">Buyee Watch</h1>
-  <p class="muted">Version <span id="ver"></span></p>
+  <p class="muted">Version <span id="ver"></span> <span class="chip" id="testerChip" hidden>Tester mode</span></p>
 
+  <!-- First run (v0.2.2): only while nobody is signed in. -->
+  <div class="box" id="intro" hidden>
+    <h2>Welcome</h2>
+    <p>Click <b>Watch</b> on a Buyee auction, as you always do. Buyee Watch keeps the price history and emails you before the auction ends.</p>
+    <b>What Chrome asks you to allow</b>
+    <ul>
+      <li><b>buyee.jp</b>: to notice when you click Watch, and to read one yen and baht price.</li>
+      <li><b>The Buyee Watch server</b> (the address ending in ts.net): to keep your list and send your emails.</li>
+    </ul>
+    <p>It never sees your Buyee password or payments, and it cannot bid or buy.</p>
+    <p style="margin-bottom:0"><b>Found a problem?</b> Press "Report a problem" on this page or in the small Buyee Watch window, then paste the text to the person who invited you.</p>
+  </div>
+
+  <div class="box" id="testerOff" hidden>
+    <h2>Just testing?</h2>
+    <p>Tester mode needs no account and no sign-in. Your list stays in this browser, and no emails are sent.</p>
+    <button id="startTester" type="button">Start Tester mode</button>
+  </div>
+  <div class="box" id="testerOn" hidden>
+    <h2>Tester mode is on</h2>
+    <p>Open <a href="https://buyee.jp/" target="_blank" rel="noopener">buyee.jp</a>, sign in to your own Buyee account, and click <b>Watch</b> on an auction. Then click the Buyee Watch icon: the item is on your test list.</p>
+    <p class="muted">Nothing is sent to the Buyee Watch server. Stopping empties the test list.</p>
+    <button id="stopTester" type="button">Stop Tester mode</button>
+  </div>
 
   <div class="box" id="termsBox" hidden>
     <b>ข้อตกลงการใช้งาน Buyee Watch · ฉบับที่ 1 (5 ธันวาคม 2026)</b>
@@ -60,6 +93,7 @@
   <div class="box" id="signedOut" hidden>
     <p>Sign in once so the server knows which watch list is yours. Tick the terms above first.</p>
     <button class="primary" id="signIn" disabled>Sign in with Google</button>
+    <p class="muted" id="zipNote" style="margin-bottom:0" hidden>This copy was added from a zip file, so Google sign-in does not work here. Use Tester mode, or add Buyee Watch from the Chrome Web Store.</p>
   </div>
 
   <div class="box" id="signedIn" hidden>
@@ -72,14 +106,23 @@
 
   <div id="msg"></div>
 
+  <div class="box">
+    <h2>Report a problem</h2>
+    <p>One click copies a short text: version, browser and the last error. No email, no name, no links.</p>
+    <button id="report" type="button">Report a problem</button>
+    <label class="check"><input type="checkbox" id="withItems"> Include the item numbers I watched</label>
+    <textarea id="reportText" readonly hidden aria-label="The copied report"></textarea>
+  </div>
+
   <div class="box muted">
     <b>What this extension does</b>
     <ul>
       <li>It notices only Buyee's own "add to / remove from watch list" requests on buyee.jp.</li>
-      <li>It sends only the auction ID to the owner's watch server (on this PC if it runs here, otherwise through its own HTTPS address).</li>
+      <li>It sends only the auction ID to the owner's watch server, over HTTPS.</li>
       <li>Remove on Buyee = alerts stop; the price history is kept.</li>
       <li>On Buyee pages you open, it reads Buyee's own baht rate from one shown price, like "7,000 YEN (1,566.81฿)", so the server shows baht exactly like Buyee. Only those two numbers are sent.</li>
       <li>At sign-in it saves your Google email, name and profile picture on the server PC, so the server knows whose list it is.</li>
+      <li>In Tester mode nothing is sent at all.</li>
       <li>It does not read your Buyee password, payments or other pages.</li>
     </ul>
     <a href="https://nekomatagi.github.io/privacy.html" target="_blank" rel="noopener">Privacy policy</a>

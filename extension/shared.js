@@ -6,6 +6,10 @@ export const PUBLIC_BASE = 'https://desktop-00996mg.tail002cf1.ts.net/ext';
 export const TERMS_VERSION = '1';
 export const PRIVACY_URL = 'https://nekomatagi.github.io/privacy.html';
 
+// Google accepts sign-in only from the store copy. A copy loaded from a zip has another ID: Tester mode only.
+export const STORE_ID = 'bocmdppnhcpncgpjiejidkofpclinoon';
+export const isStoreCopy = () => chrome.runtime.id === STORE_ID;
+
 export async function base() {
   return PUBLIC_BASE;
 }
@@ -91,6 +95,7 @@ export async function signIn({ interactive = true, expectUserId = '' } = {}) {
   const data = await res.json();
   if (expectUserId && data.record.id !== expectUserId) throw new Error('A different Google account answered; nothing changed.');
   await saveAuth(data.token, data.record);
+  await stopTester(); // a real account replaces Tester mode
   await sendPicture(data.token, data.meta && data.meta.avatarURL).catch(() => false);
   return data.record.email;
 }
@@ -143,6 +148,23 @@ export async function serverTerms(token) {
   } catch {
     return null;
   }
+}
+
+// Tester mode (v0.2.2): try the extension with no account and no server. The list lives only in this browser.
+export async function isTester() {
+  const { tester } = await chrome.storage.local.get('tester');
+  return Boolean(tester);
+}
+export async function startTester() {
+  await chrome.storage.local.set({ tester: { since: new Date().toISOString() }, testItems: [] });
+}
+export async function stopTester() {
+  await chrome.storage.local.remove(['tester', 'testItems']);
+}
+
+// The last thing that went wrong, for "Report a problem".
+export async function rememberError(text) {
+  await chrome.storage.local.set({ lastError: { at: new Date().toISOString(), text: String(text || '').slice(0, 500) } });
 }
 
 export async function getLog() {

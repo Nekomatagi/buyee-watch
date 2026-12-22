@@ -3,7 +3,7 @@
 // and copies the auction ID to your list on the watch server.
 // It never calls Buyee itself. From Buyee pages it only learns Buyee's baht rate (v0.1.7, see content.js).
 
-import { base, pb, errorText, ID_RE, getAuth, saveAuth, secondsLeft, signIn, pictureSaved } from './shared.js';
+import { base, pb, errorText, ID_RE, getAuth, saveAuth, secondsLeft, signIn, pictureSaved, isTester, rememberError } from './shared.js';
 
 const BUYEE_API = 'https://buyee.jp/api/v1/watch_list/';
 const FILTER = { urls: [BUYEE_API + 'add*', BUYEE_API + 'remove*'] };
@@ -61,9 +61,23 @@ chrome.webRequest.onCompleted.addListener((d) => {
   pending.delete(d.requestId);
   if (!p) return;
   if (d.statusCode !== 200) return note('Buyee did not accept the watch change for ' + p.id + ' (' + d.statusCode + ')', true);
-  const job = p.action === 'add' ? addItem(p.id) : stopAlerts(p.id);
-  job.catch((e) => note(e.message, true));
+  handle(p).catch((e) => note(e.message, true));
 }, FILTER);
+
+async function handle(p) {
+  if (await isTester()) return testerItem(p);
+  return p.action === 'add' ? addItem(p.id) : stopAlerts(p.id);
+}
+
+// Tester mode (v0.2.2): the same clicks, kept only in this browser. Nothing goes to the server.
+async function testerItem({ action, id }) {
+  if (!ID_RE.test(id)) return note('Skipped ' + id + ' (only Yahoo auctions for now)');
+  const { testItems = [] } = await chrome.storage.local.get('testItems');
+  const rest = testItems.filter((i) => i.id !== id);
+  if (action === 'add') rest.unshift({ id, at: new Date().toISOString() });
+  await chrome.storage.local.set({ testItems: rest.slice(0, 100) });
+  return note((action === 'add' ? 'Test list: added ' : 'Test list: removed ') + id);
+}
 
 chrome.webRequest.onErrorOccurred.addListener((d) => pending.delete(d.requestId), FILTER);
 
@@ -185,6 +199,7 @@ async function stopAlerts(id) {
 // ---- small status log + badge ----
 
 async function note(text, isError = false) {
+  if (isError) await rememberError(text);
   const { log = [] } = await chrome.storage.local.get('log');
   log.unshift({ at: new Date().toISOString(), text, error: isError });
   await chrome.storage.local.set({ log: log.slice(0, 20) });
@@ -192,3 +207,7 @@ async function note(text, isError = false) {
   await chrome.action.setBadgeText({ text: isError ? '!' : '+1' });
   if (!isError) setTimeout(() => chrome.action.setBadgeText({ text: '' }), 4000);
 }
+
+// Anything unexpected is kept for "Report a problem" (v0.2.2).
+self.addEventListener('unhandledrejection', (e) => rememberError('Unexpected: ' + ((e.reason && e.reason.message) || e.reason)));
+self.addEventListener('error', (e) => rememberError('Unexpected: ' + e.message));

@@ -1,5 +1,12 @@
 # Changelog (Chrome extension)
 
+## 0.2.2 (22 Dec 2026): Tester mode · short welcome · Report a problem (not in the store yet)
+- **Tester mode**: try the extension with no account and no server. Watch clicks on Buyee go to a test list kept only in that browser. No emails. Signing in, or "Stop Tester mode", empties it.
+- **Welcome box** on first run: what it does, what Chrome asks you to allow, how to give feedback. Hidden once you are signed in.
+- **Report a problem** (popup and "Account and help"): one click copies version, browser, mode and the last error. No email, name, link or sign-in token. Item numbers only when the box is ticked.
+- A copy added from a zip file says that Google sign-in works only in the store copy.
+- For people already signed in, only the Report button is new.
+
 ## 0.2.1 (18 Dec 2026): Cleaner install and sign-in
 - Chrome now asks for two sites instead of three when you add the extension: Buyee and the Buyee Watch server. The "this PC" address (127.0.0.1) is gone; every copy uses the server's public door.
 - Clear sign-in messages: "You chose not to sign in", "Sign-in did not finish", or what Google said, instead of a raw error.
