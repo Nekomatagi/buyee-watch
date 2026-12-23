@@ -249,6 +249,11 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
       mustSave = true;
     }
 
+    // Unsold and listed again by Yahoo (v0.7.64): same number, new end time.
+    if (!isNew && rec.status === 'running' && item.end_time && alerts.isRelisted(item.end_time, rec.end_time)) {
+      logger.info('item.relisted', { auction: id, owner: item.owner || '', from: item.end_time, to: rec.end_time, price: rec.price });
+    }
+
     // Alert emails (1 hour left, 5 min left, extended): same rules as before.
     const merged = { ...item, ...rec };
     if (!isNew && !fresh.removed) {
@@ -257,7 +262,10 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
         mustSave = true;
         if (kind === '1h') rec.notified_1h_for = rec.end_time;
         if (kind === '15m') rec.notified_15m_for = rec.end_time;
-        if (kind === '5m') rec.notified_5m_for = rec.end_time;
+        if (kind === '5m') {
+          rec.notified_5m_for = rec.end_time;
+          rec.extension_emails = 0; // a new round starts its own count (v0.7.64)
+        }
         if (kind === 'extended') {
           rec.notified_5m_for = rec.end_time;
           rec.extension_emails = (item.extension_emails || 0) + 1;

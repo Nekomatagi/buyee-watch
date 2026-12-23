@@ -8,7 +8,7 @@ const { createMailer, buildEmail } = require('./mail');
 const { createFx } = require('./fx');
 const { createJobs } = require('./jobs');
 const { createLogger } = require('./log');
-const { createUptime, buildDowntimeEmail } = require('./uptime');
+const { createUptime, buildDowntimeEmail, sendLater } = require('./uptime');
 const { createMonitor } = require('./monitor');
 const { createPc } = require('./pc');
 const { createSentStore } = require('./sent');
@@ -61,7 +61,7 @@ const uptime = createUptime({
     logger.warn('server.downtime', gap);
     if (!env.GMAIL_REFRESH_TOKEN) return;
     try {
-      await mailer.send(buildDowntimeEmail(gap));
+      await sendLater(() => mailer.send(buildDowntimeEmail(gap)));
       logger.info('email.sent', { kind: 'downtime', minutes: gap.minutes });
     } catch (e) {
       logger.error('email.failed', { kind: 'downtime', error: e });

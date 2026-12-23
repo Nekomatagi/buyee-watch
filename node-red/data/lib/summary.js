@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { cleanTitle, productName, rateLine } = require('./mail');
-const { LEVELS, levelOf } = require('./alerts');
+const { LEVELS, levelOf, isRelisted } = require('./alerts');
 const look = require('./look');
 const { maskEmail } = require('./log');
 
@@ -30,8 +30,7 @@ const pbDate = (t) => new Date(t).toISOString().replace('T', ' ');
 const alertsOn = (i) => Boolean(i.alert_1h || i.alert_5m || i.alert_jump);
 const live = (i) => i.status === 'new' || i.status === 'running';
 const hm = (t) => new Date(t).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
-const wday = (t) => new Date(t).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short' });
-const longDay = (t) => new Date(t).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' });
+const longDay = (t) => new Date(t).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
 const yen = (n) => '¥' + Math.round(n || 0).toLocaleString('en-US');
 const baht = (n, rate) => (rate ? ' (฿' + Math.round(n * rate).toLocaleString('en-US') + ')' : '');
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
@@ -120,16 +119,20 @@ function pill(href, label, on) {
 function tiles(list) {
   const cells = list
     .map(([n, label], k) =>
-      '<td width="33%" style="padding:0 ' + (k < list.length - 1 ? '10px' : '0') + ' 0 0;vertical-align:top">' +
-      '<div style="background:' + SOFT + ';border-radius:14px;padding:14px 16px">' +
+      // The colour is on the cell itself, so all boxes are as tall as the tallest one (v0.7.64).
+      (k ? '<td width="10" style="width:10px;font-size:0;line-height:0">&nbsp;</td>' : '') +
+      '<td width="32%" style="background:' + SOFT + ';border-radius:14px;padding:14px 16px;vertical-align:top">' +
       '<div style="font-size:28px;line-height:34px;font-weight:600;letter-spacing:-0.5px;color:' + INK + '">' + n + '</div>' +
-      '<div style="font-size:13px;line-height:18px;color:' + GRAY + '">' + esc(label) + '</div></div></td>'
+      '<div style="font-size:13px;line-height:18px;color:' + GRAY + '">' + esc(label) + '</div></td>'
     )
     .join('');
-  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:20px 0 4px"><tr>' + cells + '</tr></table>';
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:20px 0 4px"><tr>' + cells + '</tr></table>';
 }
 
 const NO_BIDS = '<span style="display:inline-block;background:' + ORANGE + ';color:#fff;border-radius:999px;padding:0 8px;font-size:12px;line-height:18px;font-weight:600;margin-left:6px">No bids</span>';
+
+// Did not sell and Yahoo listed it again (v0.7.64). relisted_at = when the last round ended.
+const AGAIN = '<span style="display:inline-block;background:' + SOFT + ';color:' + INK + ';border:1px solid #c7c7cc;border-radius:999px;padding:0 8px;font-size:12px;line-height:18px;font-weight:600;margin-left:6px;white-space:nowrap">Listed again</span>';
 
 function row(i, { rate, ended, today, stop, prio, prioOf = () => 'normal' }) {
   const end = ms(i.end_time);
@@ -139,7 +142,8 @@ function row(i, { rate, ended, today, stop, prio, prioOf = () => 'normal' }) {
     ? '<span style="color:#9b1c1c;font-weight:600">Not sold · no bids</span>'
     : ended
     ? '<span style="color:' + INK + '">Final ' + yen(price) + baht(price, rate) + '</span>'
-    : hm(end) + (thaiDay(end) !== today ? ' <span style="color:' + GRAY + ';font-weight:400">' + wday(end) + '</span>' : '') + (!i.bids ? NO_BIDS : '');
+    : hm(end) + (thaiDay(end) !== today ? ' <span style="color:' + GRAY + ';font-weight:400">· ' + longDay(end) + '</span>' : '') +
+      (i.relisted_at ? AGAIN : '') + (!i.bids && (!i.relisted_at || thaiDay(end) === today) ? NO_BIDS : '');
   const meta = unsold
     ? 'at ' + yen(price) + ' · ended ' + hm(end)
     : ended
@@ -264,12 +268,15 @@ function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secr
     .sort((a, b) => (b.bids > 0) - (a.bids > 0) || (b.final_price || b.price || 0) - (a.final_price || a.price || 0));
   const movers = moversFor(watching, history, win.since);
   if (!watching.length && !ended.length) return null;
+  // Did not sell since the last digest, and is back for a new round (CEO, 24 Dec, v0.7.64).
+  const back = watching.filter((i) => i.relisted_at >= win.since && i.relisted_at <= t && !upcoming.includes(i)).sort((a, b) => ms(a.end_time) - ms(b.end_time));
   // Nothing ends before the next digest: show what comes next instead (CEO, 2 Dec).
-  const later = upcoming.length ? [] : watching.filter((i) => ms(i.end_time) > t).sort((a, b) => ms(a.end_time) - ms(b.end_time)).slice(0, 5);
+  const later = upcoming.length ? [] : watching.filter((i) => ms(i.end_time) > t && !back.includes(i)).sort((a, b) => ms(a.end_time) - ms(b.end_time)).slice(0, 5);
 
   const U = upcoming.length;
   const E = ended.length;
   const J = movers.length;
+  const B = back.length;
   const N = ended.filter((i) => !i.bids).length; // ended with no bids: not sold
   const notSold = N ? ' (' + (N === E ? (E === 1 ? 'not sold' : 'none sold') : N + ' not sold') + ')' : '';
   const first = U ? hm(ms(upcoming[0].end_time)) : '';
@@ -278,13 +285,15 @@ function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secr
     U ? (U === 1 ? '1 auction ends ' : U + ' auctions end ') + S.when + ', first at ' + first : 'Nothing ends ' + S.when,
     J ? (J === 1 ? '1 price jump' : J + ' price jumps') : '',
     E ? E + ' ended' : '',
+    B ? B + ' listed again' : '',
   ].filter(Boolean).join(' · ');
   const name = String(user.name || '').split(' ')[0];
   const hello = S.emoji + ' ' + S.hello + (name ? ', ' + name : '') + '.';
   const lead =
     (U ? (U === 1 ? '1 ends ' + S.when + ', at ' : U + ' end ' + S.when + ', the first at ') + first + '. Still time to bid.' : 'Nothing ends ' + S.when + '.') +
     (J ? ' ' + (J === 1 ? '1 item jumped' : J + ' items jumped') + ' in price.' : '') +
-    (E ? ' ' + E + ' ended' + notSold + '.' : '');
+    (E ? ' ' + E + ' ended' + notSold + '.' : '') +
+    (B ? ' ' + B + ' did not sell and ' + (B === 1 ? 'is' : 'are') + ' listed again.' : '');
   const level = levelOf(user, defaultLevel); // the customer's default (v0.7.21)
   const opts = {
     rate,
@@ -307,6 +316,7 @@ function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secr
           '<div style="color:' + GRAY + ';font-size:13px">' + yen(x.from) + ' → <b style="color:' + INK + '">' + yen(x.to) + '</b> · <span style="color:#0077b6;font-weight:600">+' + x.pct + '%</span> · ends ' + hm(ms(x.item.end_time)) + '</div></td></tr>').join('') +
         '</table>' + (J > 8 ? '<p style="color:' + GRAY + ';font-size:13px;margin:6px 0 0">and ' + (J - 8) + ' more.</p>' : ''))
     : '';
+  const backPart = B ? section('🔁 Listed again', (B === 1 ? 'Nobody bought it, so it is back.' : 'Nobody bought these, so they are back.') + ' No rush: you have time to think, or to bid first.', rows(back, opts)) : '';
   const endedPart = E ? section('🏁 ' + S.ended, 'Final prices, sold first. Open Buyee to see which ones you won.', rows(ended, { ...opts, ended: true })) : '';
   const tileList = [[U, 'ending ' + S.when], [J, J === 1 ? 'price jump' : 'price jumps'], [E, 'ended']];
 
@@ -317,12 +327,12 @@ function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secr
     '<div style="font-size:17px;line-height:24px;color:' + GRAY + '">' + esc(leadAll) + '</div>',
     tiles(tileList),
     homeButton(linkBase, secret, user),
-    endingPart + moversPart + endedPart, // what you can still do comes first (CEO, 2 Dec)
+    endingPart + moversPart + backPart + endedPart, // what you can still do comes first (CEO, 2 Dec)
     alertBox(user, level, linkBase, secret),
     '<p style="color:' + GRAY + ';font-size:12px;line-height:17px;margin:24px 0 0">Digests at ' + SLOT_KEYS.map((k) => times[k]).join(', ') + ' Thai time, for the items on your Buyee watch list.' + (rate ? ' ' + rateLine(rate) : '') + '</p>',
     '</div>',
   ].join('\n');
-  return { subject, html, upcoming: U, ended: E, jumps: J };
+  return { subject, html, upcoming: U, ended: E, jumps: J, relisted: B };
 }
 
 // The small page that opens when a button in an email is clicked. It says what the server saved.
@@ -363,6 +373,16 @@ function itemPage(a, title, undo) {
     : page('<div class="big">✓</div><h1>No more alerts for this item</h1><p>' + esc(title) + '</p><p class="m">It stays on your Buyee watch list. Summaries won\'t list it either.</p><p class="row"><a class="btn" href="' + esc(undo) + '">Undo</a>' + DISMISS + '</p>');
 }
 
+// Adds relisted_at (ms) to every item that did not sell and was listed again: the end of its last round.
+function markRelisted(items, pastEnds) {
+  const byId = new Map(items.map((i) => [i.id, i]));
+  for (const h of pastEnds || []) {
+    const i = h && byId.get(h.item);
+    if (i && live(i) && isRelisted(h.end_time, i.end_time)) i.relisted_at = Math.max(i.relisted_at || 0, ms(h.end_time));
+  }
+  return items;
+}
+
 function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Date(), stateFile, times: timesText, linkBase = 'http://127.0.0.1:1880', secret, defaultLevel = 'low' }) {
   const times = parseTimes(timesText);
   const slots = SLOT_KEYS.map((key) => ({ key, hm: times[key] }));
@@ -381,12 +401,15 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
   }
 
   async function load(t, since) {
-    const [users, items, history] = await Promise.all([
+    const [users, items, history, pastEnds] = await Promise.all([
       pb.list('users', { sort: 'created' }),
       pb.list('items', { filter: 'owner != "" && (status = "new" || status = "running" || end_time >= "' + pbDate(since) + '")', sort: 'end_time', fields: ITEM_FIELDS }),
       // Price changes from a day before the window: the "price jumps" summary (v0.7.40). Never blocks a digest.
       pb.list('history', { filter: 'checked_at >= "' + pbDate(since - 24 * 3600e3) + '"', sort: 'checked_at', fields: 'item,checked_at,price' }).catch(() => []),
+      // Running auctions with an end time that has passed: extended (minutes) or listed again (days). Never blocks a digest.
+      pb.list('history', { filter: 'item.status = "running" && item.owner != "" && end_time != "" && end_time < "' + pbDate(t) + '"', sort: 'end_time', fields: 'item,end_time' }).catch(() => []),
     ]);
+    markRelisted(items, pastEnds);
     return { users, items, history };
   }
 
@@ -416,7 +439,7 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
         } catch (e) {
           logger.warn('sent.copy_failed', { kind: 'summary-' + slot.key, owner: u.id, error: e });
         }
-        logger.info('email.sent', { kind: 'summary-' + slot.key, owner: u.id, to: u.email, upcoming: mail.upcoming, ended: mail.ended, jumps: mail.jumps });
+        logger.info('email.sent', { kind: 'summary-' + slot.key, owner: u.id, to: u.email, upcoming: mail.upcoming, ended: mail.ended, jumps: mail.jumps, relisted: mail.relisted });
       } catch (e) {
         logger.error('email.failed', { kind: 'summary-' + slot.key, owner: u.id, to: u.email, error: e });
       }
@@ -528,4 +551,4 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
   return { tick, preview, sendTest, setLevel, setItemAlerts, times };
 }
 
-module.exports = { FAVICON, createSummary, buildSummary, parseTimes, windowFor, moversFor, SLOT_KEYS, sign, itemLink, priorityLink, thaiDay, at, itemPage };
+module.exports = { FAVICON, createSummary, buildSummary, markRelisted, parseTimes, windowFor, moversFor, SLOT_KEYS, sign, itemLink, priorityLink, thaiDay, at, itemPage };

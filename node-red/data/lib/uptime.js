@@ -38,6 +38,19 @@ function createUptime({ file, gapMs = 10 * 60 * 1000, now = () => new Date(), on
   return { beat, last };
 }
 
+// Right after a PC start the network may not be up yet (seen 24 Dec 05:06: the note was lost).
+// Try again after 1, 3 and 10 minutes, then give up.
+async function sendLater(send, { waits = [60e3, 180e3, 600e3], sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  for (let i = 0; ; i++) {
+    try {
+      return await send();
+    } catch (e) {
+      if (i >= waits.length) throw e;
+      await sleep(waits[i]);
+    }
+  }
+}
+
 const thai = (iso) =>
   new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', '');
 
@@ -61,4 +74,4 @@ function buildDowntimeEmail(gap) {
   };
 }
 
-module.exports = { createUptime, buildDowntimeEmail, duration };
+module.exports = { createUptime, buildDowntimeEmail, duration, sendLater };

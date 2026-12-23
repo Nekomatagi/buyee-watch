@@ -1,5 +1,13 @@
 # Changelog (watch server)
 
+## 0.7.64 (24 Dec 2026): Listed again
+When nobody buys an auction, Yahoo often lists it again by itself: same number, one more week.
+- **Fixed: reminders work in the new round.** Before, an item that had its 1-hour and 5-minute emails in the first week got none in the second week (Normal), or only an "extended" email (High).
+- The digest tells you: "6 did not sell and are listed again", with a "Listed again" label and its own list.
+- Dates are clear: "18:49 · Wed 30 Dec" instead of "18:49 Wed".
+- The three number boxes at the top have the same height on a phone.
+- Fixed: the "was offline" email was lost when the network was not up yet right after a PC start. Now it is tried again after 1, 3 and 10 minutes.
+
 ## 0.7.63 (23 Dec 2026): Ready for extension 0.2.3
 - The server now lets the store copy of the extension call /ext by its store ID. With that, extension 0.2.3 no longer has to ask Chrome for the server's address: the install window names only buyee.jp.
 - Nothing else is opened. The console and every other page still refuse other web sites, and sign-in, invitations and terms work as before. Extension 0.2.0 and 0.2.2 keep working.
