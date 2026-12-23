@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Buyee Watch",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Price history and email alerts for your Buyee watch list. Add an item on Buyee as usual; Buyee Watch keeps an eye on it for you.",
   "homepage_url": "https://nekomatagi.github.io/",
   "icons": {
@@ -17,8 +17,7 @@
     "identity"
   ],
   "host_permissions": [
-    "https://buyee.jp/*",
-    "https://desktop-00996mg.tail002cf1.ts.net/*"
+    "https://buyee.jp/*"
   ],
   "background": {
     "service_worker": "background.js",

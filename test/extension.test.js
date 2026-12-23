@@ -41,7 +41,7 @@ test('extension package: nothing personal, no secrets, no "this PC" address', ()
     assert.doesNotMatch(t, /127\.0\.0\.1|localhost/, f + ': a local address');
   }
   assert.deepEqual(m.permissions, ['webRequest', 'storage', 'identity']);
-  assert.equal(m.host_permissions.length, 2);
+  assert.deepEqual(m.host_permissions, ['https://buyee.jp/*']); // one site in Chrome's install window (v0.2.3)
 });
 
 test('extension: every button on the pages has a click handler (button checklist)', () => {

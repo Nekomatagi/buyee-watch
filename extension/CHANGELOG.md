@@ -1,6 +1,11 @@
 # Changelog (Chrome extension)
 
-## 0.2.2 (22 Dec 2026): Tester mode · short welcome · Report a problem (not in the store yet)
+## 0.2.3 (23 Dec 2026): Chrome asks for buyee.jp only (not in the store yet)
+- When you add the extension, Chrome now names one site, buyee.jp. The long server address is gone from that window, because the server lets the store copy in by its ID. Needs watch server 0.7.63 or newer: install that first.
+- The welcome box says in plain words what Chrome asked for, and what is sent to the server.
+- Nothing else changes. People who already have it see no new question when it updates.
+
+## 0.2.2 (22 Dec 2026): Tester mode · short welcome · Report a problem (in the store since 23 Dec)
 - **Tester mode**: try the extension with no account and no server. Watch clicks on Buyee go to a test list kept only in that browser. No emails. Signing in, or "Stop Tester mode", empties it.
 - **Welcome box** on first run: what it does, what Chrome asks you to allow, how to give feedback. Hidden once you are signed in.
 - **Report a problem** (popup and "Account and help"): one click copies version, browser, mode and the last error. No email, name, link or sign-in token. Item numbers only when the box is ticked.

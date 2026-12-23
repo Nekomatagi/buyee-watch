@@ -70,3 +70,15 @@ test('ext door (v0.7.48): only whitelisted calls, invited people, terms before w
   await assert.rejects(ext.pb({ ...add, body: { owner: OLD, auction_id: 'x2' } }), (e) => e.status === 403, 'never into someone else\'s list');
   await assert.rejects(ext.pb({ method: 'PATCH', path: '/api/collections/items/records/abc000000000001', body: {} }), (e) => e.status === 401, 'not signed in');
 });
+
+test('cross-site rule (v0.7.63): only /ext, only the store extension; the console stays closed', () => {
+  const { extCors, STORE_ORIGIN } = require('../node-red/data/lib/extapi');
+  const ask = (path) => { let o; extCors({ path }, (e, x) => (o = x)); return o; };
+  assert.deepEqual(ask('/ext/pb/api/collections/items/records').origin, [STORE_ORIGIN]);
+  assert.deepEqual(ask('/ext/terms').allowedHeaders, ['Authorization', 'Content-Type']);
+  assert.equal(ask('/ext/hello').origin, '*');
+  for (const p of ['/monitor', '/monitor/person', '/home/x', '/alerts/item', '/extra', '/ext', '/fx/buyee', '']) assert.equal(ask(p).origin, false, p);
+  // Read as text: loading settings.js would start the whole server.
+  const settings = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'node-red', 'data', 'settings.js'), 'utf8');
+  assert.match(settings, /httpNodeCors: require\('\.\/lib\/extapi'\)\.extCors,/);
+});

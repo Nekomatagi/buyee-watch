@@ -1,5 +1,9 @@
 # Changelog (watch server)
 
+## 0.7.63 (23 Dec 2026): Ready for extension 0.2.3
+- The server now lets the store copy of the extension call /ext by its store ID. With that, extension 0.2.3 no longer has to ask Chrome for the server's address: the install window names only buyee.jp.
+- Nothing else is opened. The console and every other page still refuse other web sites, and sign-in, invitations and terms work as before. Extension 0.2.0 and 0.2.2 keep working.
+
 ## 0.7.62 (22 Dec 2026): Friends get their own emails, no extension needed
 - **+ Add a person** in the console: type a first name and a Gmail address. They get their own list, and every email goes to their own Gmail (sent from the server's Gmail): the 4 digests, 1 hour and 5 minutes before the end, price jumps, and their own Home page link.
 - **Watch for them**: open their card, paste a Buyee link, press Watch. It starts on Normal, so the reminders are on.

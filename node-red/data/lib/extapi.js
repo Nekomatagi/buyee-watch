@@ -124,4 +124,20 @@ function createExtApi({ dataDir, pbUrl, version = '', fetchImpl = fetch, now = (
   return { hello, acceptTerms, termsStatus, pb, allowed, accepted, TERMS_VERSION };
 }
 
-module.exports = { createExtApi, RULES, TERMS_VERSION };
+// Cross-site rule (v0.7.63): lets the store extension call the door without asking Chrome for permission
+// to our server's address, so the install window names only buyee.jp. Only /ext/, only our store ID.
+// /ext/hello (name and version, nothing private) may be read by any copy. Everything else on this
+// server, the console first of all, sends no cross-site headers: other web pages stay locked out.
+const STORE_ORIGIN = 'chrome-extension://bocmdppnhcpncgpjiejidkofpclinoon';
+function extCors(req, done) {
+  const p = String(req.path || '');
+  if (!p.startsWith('/ext/')) return done(null, { origin: false });
+  done(null, {
+    origin: p === '/ext/hello' ? '*' : [STORE_ORIGIN],
+    methods: ['GET', 'POST', 'PATCH'],
+    allowedHeaders: ['Authorization', 'Content-Type'],
+    maxAge: 600,
+  });
+}
+
+module.exports = { createExtApi, RULES, TERMS_VERSION, extCors, STORE_ORIGIN };

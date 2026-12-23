@@ -1,6 +1,6 @@
 {
   "name": "buyee-watch-server",
-  "version": "0.7.62",
+  "version": "0.7.63",
   "private": true,
   "license": "UNLICENSED",
   "description": "Price history and Gmail alerts for the Buyee Search Builder Watch tab",

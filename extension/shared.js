@@ -1,7 +1,8 @@
 // Shared by the background worker and the extension pages.
 
 // Where the watch server is: always its public door (Tailscale Funnel, /ext only). Since v0.2.1 there is
-// no "this PC" address any more, so Chrome asks for one site less when you add the extension.
+// no "this PC" address any more. Since v0.2.3 the server lets this extension in by its store ID, so
+// Chrome asks for buyee.jp only (needs watch server 0.7.63 or newer).
 export const PUBLIC_BASE = 'https://desktop-00996mg.tail002cf1.ts.net/ext';
 export const TERMS_VERSION = '1';
 export const PRIVACY_URL = 'https://nekomatagi.github.io/privacy.html';
