@@ -1,6 +1,6 @@
 # Changelog (Chrome extension)
 
-## 0.2.3 (23 Dec 2026): Chrome asks for buyee.jp only (not in the store yet)
+## 0.2.3 (23 Dec 2026): Chrome asks for buyee.jp only (in the store since 23 Dec)
 - When you add the extension, Chrome now names one site, buyee.jp. The long server address is gone from that window, because the server lets the store copy in by its ID. Needs watch server 0.7.63 or newer: install that first.
 - The welcome box says in plain words what Chrome asked for, and what is sent to the server.
 - Nothing else changes. People who already have it see no new question when it updates.
