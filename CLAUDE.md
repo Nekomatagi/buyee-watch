@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.64)
+# Buyee Watch server (v0.7.65)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.8; 0.4.9 waits in PR #16).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (11 Dec 2026)
+- v0.7.65 24 Dec: word = "Comeback" / "came back" everywhere. lib/relist.js (pastEnds, markRelisted) is the ONE rule; summary, home (row.bk) and monitor (back) all use it. Email: platinum section (summary.comeback) before Ended, 4 boxes. Gradients only where there is no text: Gmail dark mode inverts plain colours, not gradients. The "% sold" numbers are unchanged: they count final results, not rounds.
 - v0.7.64 24 Dec: Yahoo re-lists an unsold auction by itself: SAME ID, end time +7 days (seen on 6 items, 23 Dec). alerts.isRelisted(old, new) = 12 h or more later; an auto-extend is minutes. Reminders count per round: alerts.sentThisRound(notified_*_for, end). Before this, round 2 sent NO 1h/5m mail on Normal. Digest: relisted_at is worked out from history rows with a past end_time (summary.markRelisted), no database change. Log event item.relisted. uptime.sendLater: the offline note is tried again after 1, 3, 10 min (network not up right after a PC start).
 - v0.7.63 (on the PC since 23 Dec 15:28 Thai) + extension 0.2.3 (in the store since 23 Dec, public, approved in about 30 min; first real sign-in not confirmed yet): extapi.extCors(req, done) is settings.js httpNodeCors (a per-request function, cors package): only /ext/*, only origin chrome-extension://<store ID>; /ext/hello = '*'. Extension host_permissions = buyee.jp only. ORDER: server 0.7.63 must be on the PC before 0.2.3 is published; never roll the server back below 0.7.63 after that. Chrome Local Network Access does NOT block an extension worker/page calling a 100.x Tailscale address without host permission (tested, Chrome 158, control page was blocked).
 - "Not trusted by Enhanced Safe Browsing" = new developer; Google: at least a few months of following the policies. Explained on nekomatagi.github.io (home page since 23 Dec).

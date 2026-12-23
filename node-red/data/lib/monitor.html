@@ -481,7 +481,7 @@ function ago(d) {
   if (s < 86400) return Math.round(s / 3600) + ' h ago';
   return day(d);
 }
-const EV = { 'item.added': '＋', 'item.ended': '◼︎', 'email.sent': '✉︎' };
+const EV = { 'item.relisted': '↻', 'item.added': '＋', 'item.ended': '◼︎', 'email.sent': '✉︎' };
 const DIGESTS = [['morning', '08:00'], ['noon', '11:45'], ['evening', '17:30'], ['night', '22:30']]; // v0.7.40
 const KIND = { '1h': '1 hour left', '15m': '15 min left', '5m': '5 min left', ended: 'final price', extended: 'extended', jump: 'price jump', 'summary-morning': 'morning digest', 'summary-noon': 'midday digest', 'summary-evening': 'evening digest', 'summary-night': 'night digest', move: 'new bid' };
 const PAGE = { cards: 12, shared: 8, feed: 12, arc: 12 };
@@ -504,6 +504,7 @@ function renderTop(d) {
   $('kpis').innerHTML = [
     ['Customers', t.customers, 'main'],
     ['Watching', t.watching, ''],
+    ['Came back', t.back || 0, ''],
     ['Shared auctions', t.shared, ''],
     ['Emails · 24 h', t.emails24h, ''],
     ['Reads today', today.reads || 0, ''],
@@ -522,7 +523,7 @@ function cardHtml(c) {
   return '<button class="card" data-customer="' + esc(c.id || 'none') + '">'
     + '<div class="who">' + avatar(c) + '<div><span class="nm">' + esc(c.name) + '</span><span class="em">' + esc(c.email) + '</span></div></div>'
     + '<div class="big"><div class="n">' + c.watching + '</div><div class="l">watching</div></div>'
-    + '<div class="sub one">Latest added ' + ago(c.lastAdded) + (c.terms ? ' · terms v' + esc(c.terms.version) + ' accepted' : '') + '</div>'
+    + '<div class="sub one">' + (c.back ? c.back + ' came back · ' : '') + 'Latest added ' + ago(c.lastAdded) + (c.terms ? ' · terms v' + esc(c.terms.version) + ' accepted' : '') + '</div>'
     + '<div class="facts">'
     + '<div><b>' + c.emails24h + '</b><span title="last 24 hours">emails</span></div>'
     + '<div><b>' + c.shared + '</b><span>shared</span></div>'
@@ -569,13 +570,13 @@ function renderLists(d) {
 
   $('ending').innerHTML = d.endingNext.length ? d.endingNext.map((e) =>
     '<div class="row"><div class="main">' + title(buyee(e.auction), e.title)
-    + '<div class="m one">' + yen(e.price) + ' · ' + plural(e.bids, 'bid') + ' · ' + esc(e.owners.join(', ')) + '</div></div>'
+    + '<div class="m one">' + yen(e.price) + ' · ' + plural(e.bids, 'bid') + (e.back ? ' · comeback' : '') + ' · ' + esc(e.owners.join(', ')) + '</div></div>'
     + '<div class="r"><div class="when">' + left(e.end) + '</div><div class="m">' + time(e.end) + '</div></div></div>'
   ).join('') : '<div class="empty">Nothing is ending.</div>';
 
   const fd = d.feed.slice(0, ui.showFeed);
   $('feed').innerHTML = fd.length ? fd.map((f) => {
-    const what = f.ev === 'email.sent' ? (KIND[f.kind] || f.kind) + ' email' : f.ev === 'item.ended' ? 'ended at ' + yen(f.price) : 'added';
+    const what = f.ev === 'email.sent' ? (KIND[f.kind] || f.kind) + ' email' : f.ev === 'item.ended' ? 'ended at ' + yen(f.price) : f.ev === 'item.relisted' ? 'came back at ' + yen(f.price) : 'added';
     return '<div class="row"><div class="ic">' + (EV[f.ev] || '·') + '</div><div class="main"><span class="t" title="' + esc(f.title) + '">' + esc(f.title) + '</span><div class="m one">' + esc(f.who) + ' · ' + esc(what) + '</div></div><div class="r m">' + time(f.t) + '</div></div>';
   }).join('') : '<div class="empty">No activity in the last 24 hours.</div>';
   more('feedMore', ui.showFeed, d.feed.length, 'feed', 14);
@@ -862,7 +863,7 @@ function renderDetail() {
     '<div class="row">' + (i.img ? '<button class="phb" data-full="' + esc(i.img) + '" data-cap="' + esc(i.title) + '" aria-label="Show the full photo"><img class="ph sm" loading="lazy" alt="" src="' + esc(i.img) + '"></button>' : '<div class="ph sm"></div>')
     + '<div class="main">' + title(buyee(i.auction), i.title)
     + '<div class="m one">' + yen(i.price) + ' · ' + plural(i.bids, 'bid') + ' · ' + esc(i.auction)
-    + (sharedSet.has(i.auction) ? '<span class="tag">shared</span>' : '') + (live(i) && !i.alerts ? '<span class="tag off">alerts off</span>' : '') + (i.status === 'error' ? '<span class="tag off">error</span>' : '') + '</div></div>'
+    + (i.back ? '<span class="tag">comeback</span>' : '') + (sharedSet.has(i.auction) ? '<span class="tag">shared</span>' : '') + (live(i) && !i.alerts ? '<span class="tag off">alerts off</span>' : '') + (i.status === 'error' ? '<span class="tag off">error</span>' : '') + '</div></div>'
     + (live(i) && i.id ? '<div class="prio">' + ['low', 'normal', 'high'].map((p) => '<button class="p ' + p + (i.prio === p ? ' on' : '') + '" data-item="' + esc(i.id) + '" data-p="' + p + '">' + (i.prio === p ? '✓ ' : '') + ({ low: 'Low', normal: 'Normal', high: 'High' })[p] + '</button>').join('') + '</div>' : '')
     + '<div class="r">' + (live(i) && !i.end ? '<div class="m">Reading…</div>' : live(i) ? '<div class="when">' + left(i.end) + '</div><div class="m">' + day(i.end) + ' ' + time(i.end) + '</div>' : '<div class="m">' + (i.status === 'ended' ? 'ended ' + day(i.end) : i.status) + '</div>') + '</div></div>'
   ).join('') : '<div class="empty">Nothing here.</div>';

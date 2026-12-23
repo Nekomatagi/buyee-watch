@@ -11,6 +11,7 @@ const { levelOf } = require('./alerts');
 const { productName } = require('./mail');
 const { guessCategory } = require('./archive');
 const { bidState, createBids } = require('./bids');
+const { pastEnds, markRelisted } = require('./relist');
 
 const ID_RE = /^[a-z0-9]{15}$/;
 const PRIOS = ['low', 'normal', 'high'];
@@ -90,10 +91,12 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
     if (!me) throw notFound();
     const master = isMaster(me);
     const recent = '(status = "new" || status = "running" || end_time >= "' + pbDate(t - 30 * 864e5) + '")';
-    const [users, items] = await Promise.all([
+    const [users, items, past] = await Promise.all([
       master ? pb.list('users', { sort: 'created' }) : [me],
       pb.list('items', { filter: (master ? 'owner != "" && ' : 'owner = "' + u + '" && ') + recent, sort: 'end_time', fields: FIELDS }),
+      pastEnds(pb, t, master ? '' : u),
     ]);
+    markRelisted(items, past);
     const user = me;
     const owners = new Map(users.map((x) => [x.id, x]));
     const rate = fx ? await fx().catch(() => null) : null;
@@ -120,6 +123,7 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
         mine: i.owner === u,
         img: (r && archImg(r.image_file, auth)) || i.image_url || (Array.isArray(i.image_urls) && i.image_urls[0]) || '',
       };
+      if (i.relisted_at) row.bk = new Date(i.relisted_at).toISOString(); // a comeback: when the last round ended (v0.7.65)
       const bid = row.mine === false ? null : bidState(i, t);
       if (bid) row.bid = bid;
       if (r && r.price_1h_before != null) row.pt = [r.price_1d_before, r.price_1h_before, r.price_5m_before];

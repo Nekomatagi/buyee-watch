@@ -152,6 +152,7 @@ a.rn:hover{color:var(--orInk)}
 /* MASTER (v0.7.53): the owner's account sees every account */
 .mb{font-size:11px;font-weight:700;letter-spacing:.08em;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:999px}
 .own{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute);margin:0 4px 0 0;white-space:nowrap}
+.cb{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;color:#23272d;border:1px solid #b9c0c9;background:linear-gradient(100deg,#c9cfd7,#f6f7f9 45%,#d3d8de);white-space:nowrap}
 .own.me{background:color-mix(in srgb,var(--or) 18%,transparent);color:var(--orInk)}
 #accts{margin-top:16px}
 #accts .chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
@@ -329,17 +330,19 @@ function me() {
 }
 
 function hero() {
-  const L = live(), today = L.filter((i) => day(T(i.e)) === day(NOW)), withBids = L.filter((i) => i.b > 0);
+  const L = live(), today = L.filter((i) => day(T(i.e)) === day(NOW)), withBids = L.filter((i) => i.b > 0), back = L.filter((i) => i.bk);
   const h = +fmt(NOW, { hour: 'numeric', hour12: false });
   const hi = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   $('hello').textContent = `${hi}, ${D.user.first}. ` + (today.length ? `${today.length} ${!master() ? 'of your auctions end' : who === 'all' ? 'auctions end' : 'of ' + nameOf(who) + '’s auctions end'} today, the first at ${hm(T(today[0].e))}.` : L.length ? `Nothing ends today. Next: ${dayName(T(L[0].e))}, ${hm(T(L[0].e))}.` : 'You are not watching anything right now.');
   const e = ended(), sold = e.filter((i) => i.b > 0 && i.f > 1);
   const whose = !master() ? 'You watch' : who === 'all' ? `Master view: all ${D.accounts.length} accounts watch` : `${nameOf(who)} watches`;
-  $('lead').textContent = `${whose} ${L.length} auctions; ${withBids.length} have bids so far.` + (e.length ? ` Of ${e.length} that ended in the last 30 days, ${sold.length} sold.` : '');
+  $('lead').textContent = `${whose} ${L.length} auctions; ${withBids.length} have bids so far.` + (back.length ? ` ${back.length} came back: nobody bought ${back.length === 1 ? 'it' : 'them'} last time.` : '') + (e.length ? ` Of ${e.length} that ended in the last 30 days, ${sold.length} sold.` : '');
   $('figs').innerHTML = [
     [L.length, 'watching now'],
     [today.length, 'end today'],
     [withBids.length, 'have bids'],
+    [back.length, 'came back'],
+    [e.length, 'ended, last 30 days'],
     [e.length ? Math.round((100 * sold.length) / e.length) + '%' : '–', master() && who === 'all' ? 'of these sold' : 'of yours sold'],
   ].map(([b, t]) => `<div class="f"><b class="num">${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
   card((pick && L.find((i) => i.a === pick)) || L[0], !!pick);
@@ -353,7 +356,7 @@ function card(i, chosen) {
     <div class="tag">${chosen ? 'Selected' : 'Next up'} · ends ${esc(day(t) === day(NOW) ? 'today' : dayName(t))} ${esc(hm(t))}</div>
     <div class="cn">${esc(i.n)}</div>
     <div class="big num">${esc(money(i.p))}</div>
-    <div class="facts"><span class="nw">${i.b ? i.b + (i.b === 1 ? ' bid' : ' bids') : '<span class="ns">No bids yet</span>'}</span><span class="when${soon ? ' soon' : ''} nw">${esc(rel(t))}</span><span class="mute nw">${esc(i.c)}</span></div>
+    <div class="facts"><span class="nw">${i.b ? i.b + (i.b === 1 ? ' bid' : ' bids') : '<span class="ns">No bids yet</span>'}</span>${i.bk ? '<span class="cb">Comeback</span>' : ''}<span class="when${soon ? ' soon' : ''} nw">${esc(rel(t))}</span><span class="mute nw">${esc(i.c)}</span></div>
     ${master() ? `<div style="margin:-4px 0 10px">${owners(i)}</div>` : ''}${estLine(i)}
     <div class="acts">${i.mine === false ? '' : priSeg(i)}<a class="go" href="${buyee(i.a)}" target="_blank" rel="noopener">Open on Buyee</a></div>
   </div></div>`;
@@ -387,15 +390,15 @@ new ResizeObserver(draw).observe(plot);
 
 function watching() {
   const L = live(), dN = day(NOW), dT = day(NOW + 864e5);
-  const groups = { today: L.filter((i) => day(T(i.e)) === dN), tomorrow: L.filter((i) => day(T(i.e)) === dT), later: L.filter((i) => day(T(i.e)) > dT), bids: L.filter((i) => i.b > 0), high: L.filter((i) => i.pr === 'high') };
-  const names = { today: 'Today', tomorrow: 'Tomorrow', later: 'Later', bids: 'Has bids', high: 'High' };
+  const groups = { today: L.filter((i) => day(T(i.e)) === dN), tomorrow: L.filter((i) => day(T(i.e)) === dT), later: L.filter((i) => day(T(i.e)) > dT), bids: L.filter((i) => i.b > 0), back: L.filter((i) => i.bk), high: L.filter((i) => i.pr === 'high') };
+  const names = { today: 'Today', tomorrow: 'Tomorrow', later: 'Later', bids: 'Has bids', back: 'Came back', high: 'High' };
   if (!groups[wTab].length && wTab === 'today') wTab = groups.tomorrow.length ? 'tomorrow' : 'later';
   $('wTitle').textContent = `Watching ${L.length}`;
   $('wTabs').innerHTML = Object.keys(names).map((k) => `<button class="chip" data-w="${k}" aria-pressed="${k === wTab}">${names[k]}<small>${groups[k].length}</small></button>`).join('');
   const list = groups[wTab];
   $('wList').innerHTML = list.length ? list.slice(0, wShow).map((i) => {
     const t = T(i.e);
-    return `<div class="row"><div class="ph">${photo(i)}</div><div><a class="rn" href="${buyee(i.a)}" target="_blank" rel="noopener">${esc(i.n)}</a><div class="rs">${master() ? owners(i) : ''}${i.est ? 'Similar sold ' + esc(money(i.est)) + ' · ' : ''}${esc(i.c)}</div></div>
+    return `<div class="row"><div class="ph">${photo(i)}</div><div><a class="rn" href="${buyee(i.a)}" target="_blank" rel="noopener">${esc(i.n)}</a><div class="rs">${i.bk ? '<span class="cb">Comeback</span> ' : ''}${master() ? owners(i) : ''}${i.est ? 'Similar sold ' + esc(money(i.est)) + ' · ' : ''}${esc(i.c)}</div></div>
       <div class="rp"><b class="num nw">${esc(money(i.p))}</b><span class="rs nw">${i.b ? i.b + ' bids' : 'no bids'} · <span class="when${t - NOW < 3600e3 ? ' soon' : ''}">${esc(wTab === 'today' || wTab === 'tomorrow' ? hm(t) : dayName(t) + ' ' + hm(t))}</span></span></div>${priOrWho(i)}</div>`;
   }).join('') : '<div class="empty">Nothing here.</div>';
   $('wMore').hidden = list.length <= wShow;

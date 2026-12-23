@@ -1,5 +1,12 @@
 # Changelog (watch server)
 
+## 0.7.65 (24 Dec 2026): Comeback
+An auction nobody bought, listed again, is now called a "comeback" everywhere.
+- Digest: a platinum **Comeback** section, before "Ended". Four boxes at the top: ending, price jumps, came back, ended. The subject says it too: "6 came back".
+- Home page: "came back" and "ended, last 30 days" in the numbers, a "Came back" filter, and a platinum label on each comeback.
+- Console: "Came back" at the top, on each customer's card and in the activity list. Midday and night digests now have their right names there.
+- All of them use the same rule, so the numbers match.
+
 ## 0.7.64 (24 Dec 2026): Listed again
 When nobody buys an auction, Yahoo often lists it again by itself: same number, one more week.
 - **Fixed: reminders work in the new round.** Before, an item that had its 1-hour and 5-minute emails in the first week got none in the second week (Normal), or only an "extended" email (High).

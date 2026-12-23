@@ -4,7 +4,10 @@ const test = require('node:test');
 const assert = require('node:assert');
 const alerts = require('../node-red/data/lib/alerts');
 const { createJobs } = require('../node-red/data/lib/jobs');
-const { buildSummary, markRelisted, parseTimes } = require('../node-red/data/lib/summary');
+const { buildSummary, parseTimes } = require('../node-red/data/lib/summary');
+const { markRelisted, pastEnds } = require('../node-red/data/lib/relist');
+const { createHome, signFor } = require('../node-red/data/lib/home');
+const { createMonitor } = require('../node-red/data/lib/monitor');
 const { sendLater } = require('../node-red/data/lib/uptime');
 
 const WEEK1 = '2026-12-23T11:49:54.000Z';
@@ -68,18 +71,19 @@ const it = (o) => ({ status: 'running', alert_1h: true, alert_5m: true, alert_ju
 const night = Date.parse('2026-12-23T22:30:00+07:00');
 const digest = (items, t = night, slot = 'night') => buildSummary({ slot, user, items, t, times: parseTimes(''), secret: 'x'.repeat(64), linkBase: 'https://example.ts.net' });
 
-test('digest: listed again is said in the subject and the first line, once per item, with the full date', () => {
+test('digest: a comeback is said in the subject and the first line, once per item, with the full date', () => {
   const items = markRelisted([it({ id: 'i1', auction_id: 'a1', title_en: 'Obi', end_time: WEEK2 }), it({ id: 'i2', auction_id: 'a2', title_en: 'Bag', end_time: '2026-12-25T23:42:27.000Z' })],
     [{ item: 'i1', end_time: WEEK1 }, { item: 'gone', end_time: WEEK1 }]);
   assert.equal(items[0].relisted_at, Date.parse(WEEK1));
   assert.equal(items[1].relisted_at, undefined);
   const m = digest(items);
-  assert.equal(m.subject, '🌙 Nothing ends overnight · 1 listed again');
-  assert.match(m.html, /Nothing ends overnight\. 1 did not sell and is listed again\./);
+  assert.equal(m.subject, '🌙 Nothing ends overnight · 1 came back');
+  assert.match(m.html, /Nothing ends overnight\. 1 did not sell and came back\./);
   assert.match(m.html, /18:49 <span[^>]*>· Wed 30 Dec<\/span>/);
   assert.match(m.html, /06:42 <span[^>]*>· Sat 26 Dec<\/span>/);
   assert.equal(m.html.split('auction/a1"').length - 1, 1, 'shown once');
-  assert.equal(m.html.split('>Listed again<').length - 1, 1);
+  assert.equal(m.html.split('>Comeback<').length - 1, 1, 'the platinum title; no second label inside it');
+  assert.match(m.html, /linear-gradient/);
   assert.equal(m.relisted, 1);
 });
 
@@ -87,7 +91,8 @@ test('digest: next morning it is no longer news, but the label stays; an auto-ex
   const items = markRelisted([it({ id: 'i1', auction_id: 'a1', end_time: WEEK2 })], [{ item: 'i1', end_time: WEEK1 }]);
   const m = digest(items, Date.parse('2026-12-24T08:00:00+07:00'), 'morning');
   assert.equal(m.subject, '☀️ Nothing ends today');
-  assert.match(m.html, /Listed again/);
+  assert.match(m.html, />Comeback<\/span>/);
+  assert.doesNotMatch(m.html, /linear-gradient/, 'no platinum section when nothing is new');
   const ext = markRelisted([it({ id: 'i1', auction_id: 'a1', bids: 3, end_time: '2026-12-23T15:50:00.000Z' })], [{ item: 'i1', end_time: '2026-12-23T15:40:00.000Z' }]);
   assert.equal(ext[0].relisted_at, undefined);
 });
@@ -96,7 +101,7 @@ test('digest: on the day it ends again, both labels show', () => {
   const items = markRelisted([it({ id: 'i1', auction_id: 'a1', end_time: WEEK2 })], [{ item: 'i1', end_time: WEEK1 }]);
   const m = digest(items, Date.parse('2026-12-30T17:30:00+07:00'), 'evening');
   assert.match(m.subject, /1 auction ends tonight, first at 18:49$/);
-  assert.match(m.html, /Listed again<\/span><span[^>]*>No bids</);
+  assert.match(m.html, /Comeback<\/span><span[^>]*>No bids</);
 });
 
 test('the offline note is tried again when the network is not up yet, then given up', async () => {
@@ -108,4 +113,32 @@ test('the offline note is tried again when the network is not up yet, then given
   n = 0;
   await assert.rejects(sendLater(async () => { n++; throw new Error('fetch failed'); }, { sleep }), /fetch failed/);
   assert.equal(n, 4);
+});
+
+test('digest: 4 boxes (ending, price jumps, came back, ended); platinum comes before Ended (v0.7.65)', () => {
+  const items = markRelisted([it({ id: 'i1', auction_id: 'a1', end_time: WEEK2 }), it({ id: 'i3', auction_id: 'a3', status: 'ended', end_time: '2026-12-23T13:00:00.000Z' })], [{ item: 'i1', end_time: WEEK1 }]);
+  const m = digest(items);
+  assert.equal(m.subject, '🌙 Nothing ends overnight · 1 came back · 1 ended');
+  const labels = [...m.html.matchAll(/line-height:34px[^>]*>(\d+)<\/div><div[^>]*>([^<]+)</g)].map((x) => x[2] + ':' + x[1]);
+  assert.deepEqual(labels, ['ending overnight:0', 'price jumps:0', 'came back:1', 'ended:1']);
+  assert.ok(m.html.indexOf('>Comeback<') < m.html.indexOf('Ended this evening'));
+});
+
+test('Home and the console show the same number as the email', async () => {
+  const U = 'aaaaaaaaaaaaaaa';
+  const items = () => [it({ id: 'i1', auction_id: 'a1', title_en: 'Obi', end_time: WEEK2 }), it({ id: 'i2', auction_id: 'a2', title_en: 'Bag', bids: 2, end_time: '2026-12-25T23:42:27.000Z' })];
+  const asked = [];
+  const pb = { list: async (c, o = {}) => {
+    if (c === 'history') { asked.push(o.filter); return [{ item: 'i1', end_time: WEEK1 }, { item: 'i2', end_time: '2026-12-25T23:37:27.000Z' }]; }
+    return c === 'users' ? [{ id: U, name: 'Mai', email: 'mai@example.com', priority: 'low' }] : items();
+  } };
+  const now = () => new Date('2026-12-24T05:00:00Z');
+  const h = await createHome({ pb, secret: 's'.repeat(64), now }).data({ u: U, s: signFor('s'.repeat(64), U) });
+  assert.deepEqual(h.items.map((i) => [i.a, i.bk || null]), [['a1', WEEK1], ['a2', null]]);
+  const m = createMonitor({ pb, now, logDir: null, dataDir: __dirname });
+  const d = await m.data();
+  assert.deepEqual([d.totals.back, d.customers[0].back, d.endingNext.map((e) => e.back)], [1, 1, [false, true]]);
+  assert.deepEqual((await m.customer(U)).items.map((i) => i.back), [true, false]);
+  assert.ok(asked.some((f) => f.includes('item.owner = "' + U + '"')), "Home asks only for this person's rows");
+  assert.deepEqual(await pastEnds({ list: async () => { throw new Error('down'); } }, 0), [], 'a database problem never blocks a page');
 });

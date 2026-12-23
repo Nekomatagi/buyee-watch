@@ -127,7 +127,7 @@ test('monitor: data() asks the database and adds storage; page() serves the HTML
   assert.match(asked[1].filter, /end_time >= "2026-11-25 06:00:00.000Z"/);
   assert.ok(!asked[1].fields.includes('summary_en'));
   await m.data();
-  assert.equal(asked.length, 2);
+  assert.equal(asked.length, 3);
   assert.equal(d.version, '0.7.7');
   assert.equal(d.today.reads, 5);
   assert.equal(d.uptimeSec, 90);

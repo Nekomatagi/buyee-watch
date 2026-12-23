@@ -9,7 +9,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { cleanTitle, productName, rateLine } = require('./mail');
-const { LEVELS, levelOf, isRelisted } = require('./alerts');
+const { LEVELS, levelOf } = require('./alerts');
+const { pastEnds, markRelisted } = require('./relist');
 const look = require('./look');
 const { maskEmail } = require('./log');
 
@@ -120,8 +121,8 @@ function tiles(list) {
   const cells = list
     .map(([n, label], k) =>
       // The colour is on the cell itself, so all boxes are as tall as the tallest one (v0.7.64).
-      (k ? '<td width="10" style="width:10px;font-size:0;line-height:0">&nbsp;</td>' : '') +
-      '<td width="32%" style="background:' + SOFT + ';border-radius:14px;padding:14px 16px;vertical-align:top">' +
+      (k ? '<td width="8" style="width:8px;font-size:0;line-height:0">&nbsp;</td>' : '') +
+      '<td width="' + Math.floor(97 / list.length) + '%" style="background:' + SOFT + ';border-radius:14px;padding:12px 10px;vertical-align:top">' +
       '<div style="font-size:28px;line-height:34px;font-weight:600;letter-spacing:-0.5px;color:' + INK + '">' + n + '</div>' +
       '<div style="font-size:13px;line-height:18px;color:' + GRAY + '">' + esc(label) + '</div></td>'
     )
@@ -131,10 +132,10 @@ function tiles(list) {
 
 const NO_BIDS = '<span style="display:inline-block;background:' + ORANGE + ';color:#fff;border-radius:999px;padding:0 8px;font-size:12px;line-height:18px;font-weight:600;margin-left:6px">No bids</span>';
 
-// Did not sell and Yahoo listed it again (v0.7.64). relisted_at = when the last round ended.
-const AGAIN = '<span style="display:inline-block;background:' + SOFT + ';color:' + INK + ';border:1px solid #c7c7cc;border-radius:999px;padding:0 8px;font-size:12px;line-height:18px;font-weight:600;margin-left:6px;white-space:nowrap">Listed again</span>';
+// A comeback (relist.js). relisted_at = when the last round ended.
+const AGAIN = '<span style="display:inline-block;background:' + SOFT + ';color:' + INK + ';border:1px solid #c7c7cc;border-radius:999px;padding:0 8px;font-size:12px;line-height:18px;font-weight:600;margin-left:6px;white-space:nowrap">Comeback</span>';
 
-function row(i, { rate, ended, today, stop, prio, prioOf = () => 'normal' }) {
+function row(i, { rate, ended, today, stop, prio, prioOf = () => 'normal', inComeback = false }) {
   const end = ms(i.end_time);
   const price = ended ? i.final_price || i.price : i.price;
   const unsold = ended && !i.bids; // 0 bids: nobody bought it, so there is no final price (v0.7.19)
@@ -143,7 +144,7 @@ function row(i, { rate, ended, today, stop, prio, prioOf = () => 'normal' }) {
     : ended
     ? '<span style="color:' + INK + '">Final ' + yen(price) + baht(price, rate) + '</span>'
     : hm(end) + (thaiDay(end) !== today ? ' <span style="color:' + GRAY + ';font-weight:400">· ' + longDay(end) + '</span>' : '') +
-      (i.relisted_at ? AGAIN : '') + (!i.bids && (!i.relisted_at || thaiDay(end) === today) ? NO_BIDS : '');
+      (i.relisted_at && !inComeback ? AGAIN : '') + (!i.bids && (!i.relisted_at || thaiDay(end) === today) ? NO_BIDS : '');
   const meta = unsold
     ? 'at ' + yen(price) + ' · ended ' + hm(end)
     : ended
@@ -204,6 +205,21 @@ function grouped(list, slot, day, opts) {
   }
   if (list.length > MAX_ROWS) html += '<p style="color:' + GRAY + ';font-size:13px;margin:6px 0 0">Showing the first ' + MAX_ROWS + ' of ' + list.length + '.</p>';
   return html;
+}
+
+// The platinum section (v0.7.65, CEO 24 Dec). Gmail's dark mode turns plain colours round but leaves
+// gradients alone, so the shine is only in the bar without text: the words stay readable in both.
+const PLATINUM = 'linear-gradient(90deg,#aab2bc 0%,#f3f5f7 22%,#c3cad2 45%,#ffffff 62%,#b4bcc6 82%,#e3e7eb 100%)';
+function comeback(note, body) {
+  return (
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:28px 0 0;border:1px solid #b9c0c9;border-radius:18px;background:#f7f8fa">' +
+    '<tr><td height="10" style="height:10px;font-size:0;line-height:0;border-radius:17px 17px 0 0;background-color:#c3cad2;background-image:' + PLATINUM + '">&nbsp;</td></tr>' +
+    '<tr><td style="padding:16px 16px 6px">' +
+    '<div style="font-size:20px;line-height:26px;font-weight:600;letter-spacing:-0.3px;color:' + INK + '">Comeback</div>' +
+    '<div style="font-size:14px;line-height:20px;color:#6b7078;margin:2px 0 8px">' + esc(note) + '</div>' +
+    body +
+    '</td></tr></table>'
+  );
 }
 
 function section(title, note, body) {
@@ -284,16 +300,16 @@ function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secr
   const subject = S.emoji + ' ' + [
     U ? (U === 1 ? '1 auction ends ' : U + ' auctions end ') + S.when + ', first at ' + first : 'Nothing ends ' + S.when,
     J ? (J === 1 ? '1 price jump' : J + ' price jumps') : '',
+    B ? B + ' came back' : '',
     E ? E + ' ended' : '',
-    B ? B + ' listed again' : '',
   ].filter(Boolean).join(' · ');
   const name = String(user.name || '').split(' ')[0];
   const hello = S.emoji + ' ' + S.hello + (name ? ', ' + name : '') + '.';
   const lead =
     (U ? (U === 1 ? '1 ends ' + S.when + ', at ' : U + ' end ' + S.when + ', the first at ') + first + '. Still time to bid.' : 'Nothing ends ' + S.when + '.') +
     (J ? ' ' + (J === 1 ? '1 item jumped' : J + ' items jumped') + ' in price.' : '') +
-    (E ? ' ' + E + ' ended' + notSold + '.' : '') +
-    (B ? ' ' + B + ' did not sell and ' + (B === 1 ? 'is' : 'are') + ' listed again.' : '');
+    (B ? ' ' + B + ' did not sell and came back.' : '') +
+    (E ? ' ' + E + ' ended' + notSold + '.' : '');
   const level = levelOf(user, defaultLevel); // the customer's default (v0.7.21)
   const opts = {
     rate,
@@ -316,9 +332,9 @@ function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secr
           '<div style="color:' + GRAY + ';font-size:13px">' + yen(x.from) + ' → <b style="color:' + INK + '">' + yen(x.to) + '</b> · <span style="color:#0077b6;font-weight:600">+' + x.pct + '%</span> · ends ' + hm(ms(x.item.end_time)) + '</div></td></tr>').join('') +
         '</table>' + (J > 8 ? '<p style="color:' + GRAY + ';font-size:13px;margin:6px 0 0">and ' + (J - 8) + ' more.</p>' : ''))
     : '';
-  const backPart = B ? section('🔁 Listed again', (B === 1 ? 'Nobody bought it, so it is back.' : 'Nobody bought these, so they are back.') + ' No rush: you have time to think, or to bid first.', rows(back, opts)) : '';
+  const backPart = B ? comeback((B === 1 ? 'Nobody bought it, so the seller listed it again.' : 'Nobody bought these, so the sellers listed them again.') + ' No rush: you may be the only one bidding.', rows(back, { ...opts, inComeback: true })) : '';
   const endedPart = E ? section('🏁 ' + S.ended, 'Final prices, sold first. Open Buyee to see which ones you won.', rows(ended, { ...opts, ended: true })) : '';
-  const tileList = [[U, 'ending ' + S.when], [J, J === 1 ? 'price jump' : 'price jumps'], [E, 'ended']];
+  const tileList = [[U, 'ending ' + S.when], [J, J === 1 ? 'price jump' : 'price jumps'], [B, 'came back'], [E, 'ended']];
 
   const html = [
     '<div style="font-family:' + FONT + ';max-width:600px;margin:0 auto;padding:4px 0;color:' + INK + '">',
@@ -373,16 +389,6 @@ function itemPage(a, title, undo) {
     : page('<div class="big">✓</div><h1>No more alerts for this item</h1><p>' + esc(title) + '</p><p class="m">It stays on your Buyee watch list. Summaries won\'t list it either.</p><p class="row"><a class="btn" href="' + esc(undo) + '">Undo</a>' + DISMISS + '</p>');
 }
 
-// Adds relisted_at (ms) to every item that did not sell and was listed again: the end of its last round.
-function markRelisted(items, pastEnds) {
-  const byId = new Map(items.map((i) => [i.id, i]));
-  for (const h of pastEnds || []) {
-    const i = h && byId.get(h.item);
-    if (i && live(i) && isRelisted(h.end_time, i.end_time)) i.relisted_at = Math.max(i.relisted_at || 0, ms(h.end_time));
-  }
-  return items;
-}
-
 function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Date(), stateFile, times: timesText, linkBase = 'http://127.0.0.1:1880', secret, defaultLevel = 'low' }) {
   const times = parseTimes(timesText);
   const slots = SLOT_KEYS.map((key) => ({ key, hm: times[key] }));
@@ -401,15 +407,14 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
   }
 
   async function load(t, since) {
-    const [users, items, history, pastEnds] = await Promise.all([
+    const [users, items, history, past] = await Promise.all([
       pb.list('users', { sort: 'created' }),
       pb.list('items', { filter: 'owner != "" && (status = "new" || status = "running" || end_time >= "' + pbDate(since) + '")', sort: 'end_time', fields: ITEM_FIELDS }),
       // Price changes from a day before the window: the "price jumps" summary (v0.7.40). Never blocks a digest.
       pb.list('history', { filter: 'checked_at >= "' + pbDate(since - 24 * 3600e3) + '"', sort: 'checked_at', fields: 'item,checked_at,price' }).catch(() => []),
-      // Running auctions with an end time that has passed: extended (minutes) or listed again (days). Never blocks a digest.
-      pb.list('history', { filter: 'item.status = "running" && item.owner != "" && end_time != "" && end_time < "' + pbDate(t) + '"', sort: 'end_time', fields: 'item,end_time' }).catch(() => []),
+      pastEnds(pb, t),
     ]);
-    markRelisted(items, pastEnds);
+    markRelisted(items, past);
     return { users, items, history };
   }
 
@@ -551,4 +556,4 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
   return { tick, preview, sendTest, setLevel, setItemAlerts, times };
 }
 
-module.exports = { FAVICON, createSummary, buildSummary, markRelisted, parseTimes, windowFor, moversFor, SLOT_KEYS, sign, itemLink, priorityLink, thaiDay, at, itemPage };
+module.exports = { FAVICON, createSummary, buildSummary, parseTimes, windowFor, moversFor, SLOT_KEYS, sign, itemLink, priorityLink, thaiDay, at, itemPage };
