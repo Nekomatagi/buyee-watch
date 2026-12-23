@@ -36,7 +36,7 @@ Description:
   - `webRequest`: to notice Buyee's own watch-list requests (buyee.jp/api/v1/watch_list/add and /remove) when the user clicks Watch, and read the auction ID. Nothing is changed or blocked.
   - `storage`: keeps the sign-in token, the terms acceptance and a short activity log on this device.
   - `identity`: Google sign-in (launchWebAuthFlow) to the Buyee Watch server, so it knows whose watch list it is.
-  - Host `https://buyee.jp/*`: the watch-list requests above, and one yen/baht price pair on Buyee pages, so baht prices match Buyee.
+  - Host `https://buyee.jp/*`: to notice when the user adds or removes an item with Buyee's own Watch button (the requests to buyee.jp/api/v1/watch_list/), and to read one yen/baht price pair on Buyee pages, so baht prices in the emails match Buyee. Nothing on the page is changed.
   - (Since 0.2.3 no other host: the server allows the extension by its store ID.)
 - Remote code: No. All code is in the package.
 - Data collected: personally identifiable information (Google email, name), authentication information (sign-in token, kept on the device), website content (auction IDs the user watches; Buyee's shown baht rate), user activity: no; web history: no; location: no; financial or health information: no.
