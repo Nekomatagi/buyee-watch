@@ -54,7 +54,9 @@ function createPb({ url, email, password, fetchImpl = fetch }) {
   const update = (collection, id, data) =>
     call('PATCH', '/api/collections/' + collection + '/records/' + encodeURIComponent(id), data);
 
-  return { list, create, update };
+  const remove = (collection, id) => call('DELETE', '/api/collections/' + collection + '/records/' + encodeURIComponent(id));
+
+  return { list, create, update, remove };
 }
 
 module.exports = { createPb };

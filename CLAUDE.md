@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.65)
+# Buyee Watch server (v0.7.66)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.8; 0.4.9 waits in PR #16).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -7,7 +7,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - Reads watched Yahoo Auctions items on a per-auction schedule (`check-rules.json`: 30 min → 2 h far away, 5 → 15 min, 1 min in the last hour, 5 s in the last 5 min). Buyee links accepted, read via the Yahoo page; never read Buyee.
 - Change-only price/bid history. Emails via Gmail API: 1 hour left, 5 min left, auto-extend, price jump.
 - English title (DeepL) + English and Japanese 2-line summaries from ONE Ollama call per item (v0.7.56: ai.summarizeBoth, /api/chat with JSON schema en1/en2/ja1/ja2, cleaned listing, Seller facts, one worked example). Never repeated; only retried when Ollama is unreachable (aiDownUntil, 30 min).
-- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (173 tests).
+- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (194 tests).
 - Customer monitor: http://127.0.0.1:1880/monitor (`lib/monitor.js` + `monitor.html`, Node-RED http nodes from `tools/build-flows.js`).
 - Installs: put changed files in `update\` on the PC; CEO double-clicks `install-update.cmd` (snapshot → copy → restart), or taps Install in the console (phone, v0.7.45).
 - Simulator: `npm run simulate` (CEO 77 items + testers A–J, real scheduler, frozen test sets in `tools/sim/sets/`).
@@ -17,7 +17,9 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - Snapshots: `snapshot.cmd` → C:\buyee-watch-snapshots (60 days); `rollback.cmd` to go back. **Snapshot before every install.**
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
-## Status (11 Dec 2026)
+## Status (26 Dec 2026)
+- v0.7.66 26 Dec, branch `privacy` (NOT on the PC, NOT in `test`: project rule 8, the CEO tests 0.7.65 first): people.about/remove/newHomeLink; routes GET /monitor/person/:id, POST /monitor/person/link and /delete (X-Buyee-Watch: monitor). lib/homelinks.js = link number per person, one line per press in data/home-links.jsonl; signFor/viewSignFor(secret, user, n), n=1 = every link before 0.7.66. remove(): account LAST, so a busy file means press again; PocketBase deletes items + history (cascade). extapi `forget`: a refused NEW Google sign-in (meta.isNew) is deleted. common.ps1 Clear-OldCopies runs once a day from update-runner.ps1 (before: installs never cleaned snapshots, first one over 60 days = 31 Jan 2027). Checked with real Node-RED + PocketBase 0.40.6 + Chrome (computer and phone size) and PowerShell 7.
+- Tailscale (26 Dec): after a PC restart the public name was gone from DNS until the app was opened and the update task ran action `public-links`. Lasting fix is the CEO's: Tailscale > Preferences > Run unattended.
 - v0.7.65 24 Dec (on the PC since 24 Dec 21:33 Thai; "came back" = every running item re-listed at least once, 22 of 22 on day one is right: all were added 14+ days ago): word = "Comeback" / "came back" everywhere. lib/relist.js (pastEnds, markRelisted) is the ONE rule; summary, home (row.bk) and monitor (back) all use it. Email: platinum section (summary.comeback) before Ended, 4 boxes. Gradients only where there is no text: Gmail dark mode inverts plain colours, not gradients. The "% sold" numbers are unchanged: they count final results, not rounds.
 - v0.7.64 24 Dec: Yahoo re-lists an unsold auction by itself: SAME ID, end time +7 days (seen on 6 items, 23 Dec). alerts.isRelisted(old, new) = 12 h or more later; an auto-extend is minutes. Reminders count per round: alerts.sentThisRound(notified_*_for, end). Before this, round 2 sent NO 1h/5m mail on Normal. Digest: relisted_at is worked out from history rows with a past end_time (summary.markRelisted), no database change. Log event item.relisted. uptime.sendLater: the offline note is tried again after 1, 3, 10 min (network not up right after a PC start).
 - v0.7.63 (on the PC since 23 Dec 15:28 Thai) + extension 0.2.3 (in the store since 23 Dec, public, approved in about 30 min; first real sign-in not confirmed yet): extapi.extCors(req, done) is settings.js httpNodeCors (a per-request function, cors package): only /ext/*, only origin chrome-extension://<store ID>; /ext/hello = '*'. Extension host_permissions = buyee.jp only. ORDER: server 0.7.63 must be on the PC before 0.2.3 is published; never roll the server back below 0.7.63 after that. Chrome Local Network Access does NOT block an extension worker/page calling a 100.x Tailscale address without host permission (tested, Chrome 158, control page was blocked).

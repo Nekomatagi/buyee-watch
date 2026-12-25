@@ -265,14 +265,14 @@ const ends = (n) => (n === 1 ? '1 auction ends' : n + ' auctions end');
 // Evening: what ends tonight first, then what ended today.
 // "Open Home" in every digest (v0.7.51): the person's own page, with a signed link. Only when the
 // server has a public address (PUBLIC_URL), so the button works on the phone too.
-function homeButton(linkBase, secret, user) {
+function homeButton(linkBase, secret, user, homeNo) {
   if (!secret || !user || !user.id || !/^https:\/\//.test(String(linkBase || ''))) return '';
-  const url = require('./home').homeLink(linkBase, secret, user.id);
+  const url = require('./home').homeLink(linkBase, secret, user.id, homeNo);
   return '<a href="' + esc(url) + '" style="display:block;margin-top:18px;text-align:center;background:#f39200;color:#141414;text-decoration:none;font-weight:700;font-size:16px;line-height:48px;border-radius:999px">Open your Home page ↗</a>' +
     '<div style="text-align:center;font-size:12px;line-height:17px;color:' + GRAY + ';margin-top:6px">Your next 24 hours, all you watch, your results and what things are worth.</div>';
 }
 
-function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secret, defaultLevel = 'low', history = [] }) {
+function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secret, homeNo = 1, defaultLevel = 'low', history = [] }) {
   const day = thaiDay(t);
   const win = windowFor(slot, day, times);
   const S = SLOT[slot] || SLOT.morning;
@@ -342,7 +342,7 @@ function buildSummary({ slot, user, items, t, rate = null, times, linkBase, secr
     '<div style="font-size:30px;line-height:36px;font-weight:700;letter-spacing:-0.6px;margin:14px 0 4px">' + esc(hello) + '</div>',
     '<div style="font-size:17px;line-height:24px;color:' + GRAY + '">' + esc(leadAll) + '</div>',
     tiles(tileList),
-    homeButton(linkBase, secret, user),
+    homeButton(linkBase, secret, user, homeNo),
     endingPart + moversPart + backPart + endedPart, // what you can still do comes first (CEO, 2 Dec)
     alertBox(user, level, linkBase, secret),
     '<p style="color:' + GRAY + ';font-size:12px;line-height:17px;margin:24px 0 0">Digests at ' + SLOT_KEYS.map((k) => times[k]).join(', ') + ' Thai time, for the items on your Buyee watch list.' + (rate ? ' ' + rateLine(rate) : '') + '</p>',
@@ -389,7 +389,7 @@ function itemPage(a, title, undo) {
     : page('<div class="big">✓</div><h1>No more alerts for this item</h1><p>' + esc(title) + '</p><p class="m">It stays on your Buyee watch list. Summaries won\'t list it either.</p><p class="row"><a class="btn" href="' + esc(undo) + '">Undo</a>' + DISMISS + '</p>');
 }
 
-function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Date(), stateFile, times: timesText, linkBase = 'http://127.0.0.1:1880', secret, defaultLevel = 'low' }) {
+function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Date(), stateFile, times: timesText, linkBase = 'http://127.0.0.1:1880', secret, linkNo = () => 1, defaultLevel = 'low' }) {
   const times = parseTimes(timesText);
   const slots = SLOT_KEYS.map((key) => ({ key, hm: times[key] }));
   let state = { done: {}, sent: {} };
@@ -429,7 +429,7 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
       if (done.has(u.id)) continue;
       const mine = items.filter((i) => i.owner === u.id);
       const ids = new Set(mine.map((i) => i.id));
-      const mail = buildSummary({ slot: slot.key, user: u, items: mine, t, rate, times, linkBase, secret, defaultLevel, history: history.filter((h) => h && ids.has(h.item)) });
+      const mail = buildSummary({ slot: slot.key, user: u, items: mine, t, rate, times, linkBase, secret, homeNo: linkNo(u.id), defaultLevel, history: history.filter((h) => h && ids.has(h.item)) });
       if (!mail) {
         done.add(u.id);
         continue;
@@ -495,7 +495,7 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
     const rate = fx ? await fx().catch(() => null) : null;
     const mine = items.filter((i) => i.owner === u.id);
     const ids = new Set(mine.map((i) => i.id));
-    const mail = buildSummary({ slot, user: u, items: mine, t, rate, times, linkBase, secret, defaultLevel, history: history.filter((h) => h && ids.has(h.item)) });
+    const mail = buildSummary({ slot, user: u, items: mine, t, rate, times, linkBase, secret, homeNo: linkNo(u.id), defaultLevel, history: history.filter((h) => h && ids.has(h.item)) });
     if (!mail) return '<p style="font-family:system-ui;padding:40px">Nothing to send to this customer: no watched items.</p>';
     return '<!doctype html><meta charset="utf-8">' + FAVICON + '<title>' + esc(mail.subject) + '</title><div style="padding:24px 16px;background:#fff">' +
       '<p style="font:13px system-ui;color:#86868b;max-width:600px;margin:0 auto 18px">Preview, not sent · Subject: <b style="color:#1d1d1f">' + esc(mail.subject) + '</b></p>' + mail.html + '</div>';
@@ -513,7 +513,7 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
     const rate = fx ? await fx().catch(() => null) : null;
     const mine = items.filter((i) => i.owner === u.id);
     const ids = new Set(mine.map((i) => i.id));
-    const mail = buildSummary({ slot, user: u, items: mine, t, rate, times, linkBase, secret, defaultLevel, history: history.filter((h) => h && ids.has(h.item)) });
+    const mail = buildSummary({ slot, user: u, items: mine, t, rate, times, linkBase, secret, homeNo: linkNo(u.id), defaultLevel, history: history.filter((h) => h && ids.has(h.item)) });
     if (!mail) return { sent: false, why: 'No watched items, so there is nothing to send.' };
     await mailer.send({ subject: '[TEST] ' + mail.subject, html: mail.html, to: u.email });
     if (sent) sent.save({ kind: 'summary-' + slot, owner: u.id, subject: '[TEST] ' + mail.subject, html: mail.html });

@@ -24,7 +24,7 @@ const RULES = [
 const err = (status, message, extra = {}) => Object.assign(new Error(message), { status, ...extra });
 const normEmail = (e) => String(e || '').trim().toLowerCase();
 
-function createExtApi({ dataDir, pbUrl, version = '', fetchImpl = fetch, now = () => Date.now(), logger = NO_LOG } = {}) {
+function createExtApi({ dataDir, pbUrl, version = '', forget = null, fetchImpl = fetch, now = () => Date.now(), logger = NO_LOG } = {}) {
   const allowFile = path.join(dataDir, 'allowed-emails.json');
   const termsFile = path.join(dataDir, 'terms-accepted.jsonl');
 
@@ -115,6 +115,9 @@ function createExtApi({ dataDir, pbUrl, version = '', fetchImpl = fetch, now = (
       const email = normEmail(out.record.email);
       if (!invited({ email, created: out.record.created })) {
         logger.warn('ext.not_invited', { email });
+        // Google said yes, so PocketBase has just made an account. A stranger, or someone who was deleted,
+        // must leave nothing behind (v0.7.66). An account that was already there is never touched.
+        if (forget && out.meta && out.meta.isNew) await forget(out.record.id).catch((e) => logger.warn('ext.forget_failed', { error: e }));
         throw err(403, 'This Google account is not invited yet. Ask the owner.');
       }
     }

@@ -1,4 +1,4 @@
-# Watch server (v0.7.65)
+# Watch server (v0.7.66)
 
 Collects price history for the app's **Watch** tab and sends Gmail alerts.
 Private: keep this folder in the private repo only.
@@ -136,14 +136,16 @@ Open **`Open monitor.url`** in the server folder (or http://127.0.0.1:1880/monit
 - **Click a customer** for their full list (watching, alerts off, ended in the last 7 days), with search.
 - Many customers: search and sort, 12 cards at a time. The page stays fast: it loads live items and the last 7 days only, and one customer's list only when opened.
 - Top right: **฿ THB / ¥ JPY** (baht by default) and the theme dot (Dark → Paper white → Red, like the app). Both are remembered.
-- Emails are masked (m***@gmail.com). Refreshes every 30 s. Read-only.
+- Emails are masked (m***@gmail.com). Refreshes every 10 s.
+- **Delete this person** (v0.7.66): in their sheet. Shows what is kept, asks for their first name, then deletes everything about them on this PC. Do the last step yourself: their emails in the server Gmail's Sent folder and Trash (the button opens the right search). Not deleted at once: the event log (masked, 90 days) and snapshots (60 days). If you ever put back an old database, delete the person again.
+- **New Home link** (v0.7.66): in their sheet. Closes every Home link they have (`data\home-links.jsonl`); the next digest has the new one. The Low / Normal / High and Stop alerts buttons in old emails keep working: they can only change alerts, not show the list.
 - **Ended auctions**: the price archive in `C:\BuyeeWatchData` (prices, one photo each, 2-line summaries). Filters: sold, not sold, **Low start (¥1–1,000)**, category. For low-start items it shows how the price climbed: 1 day, 1 hour and 5 minutes before the end, and the median for all of them (v0.7.43). These are the prices we saw at read times, not every single bid.
 
 ## Snapshots and rollback
 
 - **`snapshot.cmd`**: saves one snapshot folder: `code.zip` (code), `db.zip` (database) and `pc\` (power plan, sleep, startup task). Optional Windows restore point (asks for admin). Make one **before every change**.
 - **Where:** picked automatically: another internal disk if the PC has one (one broken disk can't take both), otherwise `D:\buyee-watch-snapshots`. Never a USB disk. The window shows the folder; it's kept in `data\snapshot-settings.json` (edit it to change).
-- **How long:** 60 days (the newest 3 are always kept). `history.log` in that folder lists every snapshot.
+- **How long:** 60 days. The update task cleans up once a day (v0.7.66; the last result is in `data\old-copies.txt`). The newest 3 snapshots keep their code, but not their database copy. A database that a rollback set aside in `data\` goes after 60 days too. `history.log` in the snapshot folder lists every snapshot.
 - **`rollback.cmd`**: lists the snapshots and puts the code back (and the database, if you say so). It saves the current state first, so a rollback can be undone too.
 - Never in a snapshot: `.env`, Google key files, logs, programs in `bin\`.
 

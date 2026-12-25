@@ -232,12 +232,30 @@
   button.send { border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 999px; padding: 0 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
   button.send:disabled { opacity: .5; cursor: default; }
   /* View as this user (v0.7.58): opens their Home, look-only. Blinks until the link is ready. */
-  button.viewas { margin-top: 6px; border: 0; background: var(--accent); color: #fff; border-radius: 999px; height: 32px; padding: 0 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  button.viewas { margin-top: 6px; border: 0; background: var(--accent-bg); color: var(--accent-ink); border-radius: 999px; height: 32px; padding: 0 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
   .addp { margin: 14px 0 4px; } .addp form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
   .addp input, .watchFor input { font: inherit; font-size: 16px; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; height: 40px; padding: 0 12px; flex: 1 1 200px; min-width: 0; width: auto; }
   .addp .viewas, .watchFor .viewas { margin: 0; height: 40px; } .addp .hint { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
   .watchFor { flex-wrap: wrap; align-items: center; } #wMsg, #pMsg { font-size: 13px; color: var(--muted); } #wMsg:not(:empty) { flex-basis: 100%; } #pMsg:not(:empty) { display: block; margin-top: 8px; }
   .addp form[hidden], .watchFor[hidden] { display: none; }
+  /* New Home link and Delete this person (v0.7.66): quiet buttons, then a question that needs an answer. */
+  button.viewas.line { background: transparent; border: 1px solid var(--line); color: var(--text); }
+  button.viewas.danger { color: var(--red); }
+  .dActs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); } .dActs[hidden], #dSeg[hidden], #dTools[hidden] { display: none; }
+  .dActs .viewas { margin: 0; height: 40px; }
+  #dWho .em { white-space: normal; } /* on a phone the "Send test" buttons were cut off */
+  .ask { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+  .ask[hidden], .ask [hidden] { display: none !important; }
+  .ask h3 { margin: 0; font-size: 18px; line-height: 24px; }
+  .ask p, .ask ol { margin: 6px 0 0; font-size: 15px; line-height: 21px; color: var(--muted); }
+  .ask ol { padding-left: 20px; }
+  .ask label { display: block; margin-top: 14px; font-size: 15px; }
+  .ask input { display: block; width: 100%; max-width: 320px; box-sizing: border-box; margin-top: 6px; height: 44px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+  .ask input:focus-visible, .ask .ubtn:focus-visible, button.viewas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ask .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .ask a.ubtn { display: inline-flex; align-items: center; text-decoration: none; }
+  .ubtn.danger { background: var(--red); color: var(--bg); }
+  #askMsg:not(:empty) { display: block; margin-top: 10px; color: var(--red); font-size: 14px; font-weight: 600; }
   .blink { animation: bwBlink .7s ease-in-out infinite; }
   @keyframes bwBlink { 50% { opacity: .35; } }
   /* Priority buttons (v0.7.40): three ocean blues, pale = Low, light = Normal, dark = High */
@@ -417,13 +435,32 @@
   <aside class="sheet" id="sheet" aria-hidden="true">
     <div class="top">
       <div class="bar"><div class="who" id="dWho"></div><button class="close" id="dClose" aria-label="Close">✕</button></div>
+      <div class="dActs" id="dActs" hidden>
+        <button type="button" class="viewas" id="viewAs">View as this user ↗</button>
+        <button type="button" class="viewas line" data-ask="link">New Home link</button>
+        <button type="button" class="viewas line danger" data-ask="delete">Delete this person</button>
+        <span id="viewMsg" aria-live="polite"></span>
+      </div>
       <form class="tools watchFor" id="watchFor" autocomplete="off" hidden>
         <input id="wLink" type="text" inputmode="url" placeholder="Paste a Buyee link" aria-label="Buyee link" autocapitalize="none">
         <button type="submit" class="viewas" id="wSave">Watch</button>
         <span id="wMsg" aria-live="polite"></span>
       </form>
+      <!-- Asks before a new Home link or a delete (v0.7.66). Outside #dWho, so a refresh never wipes what you typed. -->
+      <form class="ask" id="ask" hidden autocomplete="off" aria-live="polite">
+        <h3 id="askTitle"></h3>
+        <p id="askText"></p>
+        <ol id="askSteps" hidden><li>Press Open Gmail.</li><li>Tick the box above the list. If Gmail offers to select all, press that too.</li><li>Press Delete. Then do the same in Trash.</li></ol>
+        <label id="askType" hidden>Type <b id="askWord"></b> to confirm<input id="askName" type="text" autocapitalize="none" spellcheck="false"></label>
+        <div class="acts">
+          <button type="submit" class="ubtn" id="askGo"></button>
+          <a class="ubtn" id="askGmail" target="_blank" rel="noopener" hidden>Open Gmail ↗</a>
+          <button type="button" class="ubtn ghost" id="askNo">Cancel</button>
+        </div>
+        <span id="askMsg"></span>
+      </form>
       <div class="seg" id="dSeg"></div>
-      <div class="tools"><input id="dq" type="search" placeholder="Search this customer's items" autocomplete="off" style="flex:1;width:auto"></div>
+      <div class="tools" id="dTools"><input id="dq" type="search" placeholder="Search this customer's items" autocomplete="off" style="flex:1;width:auto"></div>
     </div>
     <div class="scroll"><div class="list" id="dList"></div></div>
   </aside>
@@ -488,7 +525,7 @@ const PAGE = { cards: 12, shared: 8, feed: 12, arc: 12 };
 
 // What the person has opened or typed stays put when the data refreshes.
 const arc = { items: [], dir: '', filter: 'all', kind: 'all', show: PAGE.arc, view: store.get('arcView', 'list') };
-const ui = { data: null, showCards: PAGE.cards, showShared: PAGE.shared, showFeed: PAGE.feed, detail: null, dFilter: 'live' };
+const ui = { data: null, showCards: PAGE.cards, showShared: PAGE.shared, showFeed: PAGE.feed, detail: null, dFilter: 'live', deleted: new Set() };
 
 function title(href, text) {
   return '<a class="t" href="' + href + '" target="_blank" rel="noopener" title="' + esc(text) + '">' + esc(text) + '</a>';
@@ -834,11 +871,13 @@ const FILTERS = [['live', 'Watching'], ['off', 'Alerts off'], ['ended', 'Ended �
 function renderDetail() {
   const dt = ui.detail;
   if (!dt) return;
+  $('dSeg').hidden = $('dTools').hidden = Boolean(dt.gone);
+  $('dActs').hidden = Boolean(dt.gone) || dt.id === 'none';
+  if (dt.gone) { $('dWho').innerHTML = $('dList').innerHTML = ''; return; }
   const c = (ui.data && (ui.data.customers.find((x) => (x.id || 'none') === dt.id) || (dt.id === 'none' && ui.data.orphans))) || { name: 'Customer', email: '' };
   $('dWho').innerHTML = avatar(c) + '<div><span class="nm">' + esc(c.name || 'No owner') + '</span><span class="em">' + esc(c.email || 'items from before sign-in') + (c.level ? ' · priority ' + esc(c.level) : '') + '</span>'
     + (dt.id !== 'none' ? '<span class="em">Digests: ' + DIGESTS.map(([k, l]) => '<a style="color:var(--accent)" target="_blank" href="/summary/preview/' + encodeURIComponent(dt.id) + '?slot=' + k + '">' + l + '</a>').join(' · ')
-      + ' · Send test: ' + DIGESTS.map(([k, l]) => '<button class="send" data-send="' + k + '">' + l + '</button>').join(' ') + ' <span id="sendMsg"></span></span>'
-      + '<span class="em"><button class="viewas" id="viewAs">View as this user ↗</button> <span id="viewMsg"></span></span>' : '') + '</div>';
+      + ' · Send test: ' + DIGESTS.map(([k, l]) => '<button class="send" data-send="' + k + '">' + l + '</button>').join(' ') + ' <span id="sendMsg"></span></span>' : '') + '</div>';
   const items = dt.items || [];
   const live = (i) => i.status === 'new' || i.status === 'running';
   const tests = { live: (i) => live(i) && i.alerts, off: (i) => live(i) && !i.alerts, ended: (i) => i.status === 'ended', all: () => true };
@@ -870,11 +909,12 @@ function renderDetail() {
 }
 
 async function openDetail(id) {
+  closeAsk();
   ui.detail = { id, loading: true, items: [] };
   ui.dFilter = 'live';
   $('dq').value = '';
   $('watchFor').hidden = id === 'none';
-  $('wLink').value = $('wMsg').textContent = '';
+  $('wLink').value = $('wMsg').textContent = $('viewMsg').textContent = '';
   document.body.classList.add('locked');
   $('detail').classList.add('open');
   $('sheet').setAttribute('aria-hidden', 'false');
@@ -891,7 +931,7 @@ async function openDetail(id) {
 }
 // Re-read the open sheet quietly, so changes made elsewhere (an email button on a phone) show up (v0.7.41).
 async function refreshDetail() {
-  const id = ui.detail && !ui.detail.loading && ui.detail.id;
+  const id = ui.detail && !ui.detail.loading && !ui.detail.gone && ui.detail.id;
   if (!id) return;
   try {
     const r = await fetch('/monitor/customer/' + encodeURIComponent(id), { cache: 'no-store' });
@@ -903,6 +943,7 @@ async function refreshDetail() {
   } catch {}
 }
 function closeDetail() {
+  closeAsk();
   ui.detail = null;
   document.body.classList.remove('locked');
   $('detail').classList.remove('open');
@@ -956,6 +997,7 @@ async function load() {
     const r = await fetch('/monitor/data', { cache: 'no-store' });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
+    d.customers = d.customers.filter((c) => !ui.deleted.has(c.id)); // the server may still hold the last 5 seconds
     ui.data = d;
     render();
     if (ui.detail && !ui.detail.loading) refreshDetail();
@@ -1157,6 +1199,78 @@ $('watchFor').addEventListener('submit', async (e) => {
   $('wMsg').textContent = (d.existing ? 'Already on the list, reminders are on ✓ ' : 'Watching ✓ ') + d.auction;
   await refreshDetail();
   load();
+});
+
+// New Home link and Delete this person (v0.7.66). The panel asks first; its button blinks until the server
+// is done. Deleting needs the person's first name typed in, so a slip on the wrong card does nothing.
+const ask = { kind: '', id: '', word: '' };
+const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+function closeAsk() {
+  ask.kind = '';
+  $('ask').hidden = true;
+}
+function showAsk({ title, text, go = '', danger = false, word = '', steps = false, gmail = '', no = 'Cancel' }) {
+  ask.word = word;
+  $('askTitle').textContent = title;
+  $('askText').textContent = text;
+  $('askSteps').hidden = !steps;
+  $('askType').hidden = !word;
+  $('askWord').textContent = word;
+  $('askName').value = $('askMsg').textContent = '';
+  $('askGo').hidden = !go;
+  $('askGo').textContent = go;
+  $('askGo').disabled = Boolean(word);
+  $('askGo').classList.toggle('danger', danger);
+  $('askGmail').hidden = !gmail;
+  if (gmail) $('askGmail').href = gmail; else $('askGmail').removeAttribute('href');
+  $('askNo').textContent = no;
+  $('ask').hidden = false;
+}
+async function openAsk(kind) {
+  const id = ui.detail.id;
+  const c = ui.data.customers.find((x) => x.id === id);
+  Object.assign(ask, { kind, id });
+  if (kind === 'link') {
+    showAsk({ title: 'New Home link for ' + c.name + '?', text: 'Every old link stops working at once, also one saved on their phone. Their next digest brings the new link.', go: 'Make a new link' });
+    return $('askGo').focus();
+  }
+  const title = 'Delete ' + c.name + '?';
+  showAsk({ title, text: 'Checking what is kept…' });
+  try {
+    const r = await fetch('/monitor/person/' + encodeURIComponent(id), { cache: 'no-store' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
+    if (ask.kind !== 'delete' || ask.id !== id) return; // closed, or another card, while this was loading
+    if (d.master) return showAsk({ title: 'This is your own account', text: 'It is the master account, so it can’t be deleted here.', no: 'OK' });
+    const kept = ['their account', plural(d.items, 'item'), d.bids && plural(d.bids, 'bid plan'), d.picture && 'their picture', d.terms && 'the terms they accepted', d.emails && plural(d.emails, 'saved email')].filter(Boolean);
+    showAsk({ title, text: 'This deletes ' + kept.slice(0, -1).join(', ') + ' and ' + kept[kept.length - 1] + '. It can’t be undone. Backups that still hold them are gone within 60 days.', go: 'Delete for good', danger: true, word: d.first });
+    $('askName').focus();
+  } catch (err) {
+    if (ask.kind === 'delete' && ask.id === id) $('askText').textContent = err.message;
+  }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ask]');
+  if (b && ui.detail && !ui.detail.loading) openAsk(b.dataset.ask);
+});
+$('askNo').addEventListener('click', () => (ui.detail && ui.detail.gone ? closeDetail() : closeAsk()));
+$('askName').addEventListener('input', () => { $('askGo').disabled = !same($('askName').value, ask.word); });
+$('ask').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const { kind, id, word } = ask;
+  if (!kind || $('askGo').hidden || $('askGo').disabled) return;
+  $('askNo').disabled = $('askName').disabled = true;
+  const d = await savePost($('askGo'), $('askMsg'), '/monitor/person/' + (kind === 'link' ? 'link' : 'delete'), { id, name: $('askName').value });
+  $('askNo').disabled = $('askName').disabled = false;
+  if (!d) return;
+  if (kind === 'link') return showAsk({ title: 'Done ✓', text: 'The old links are closed. ' + d.first + ' gets the new one in the next digest.', no: 'OK' });
+  ui.deleted.add(id);
+  ui.data.customers = ui.data.customers.filter((c) => c.id !== id);
+  ui.detail = { id, gone: true, items: [] };
+  $('watchFor').hidden = true;
+  render();
+  renderDetail();
+  showAsk({ title: word + ' is deleted ✓', text: 'One step is left for you: the emails in your Gmail Sent folder. This server can’t delete email.', steps: true, gmail: d.gmail, no: 'Close' });
 });
 
 // "Send test" in a customer's sheet (v0.7.18): emails that summary now, marked [TEST].

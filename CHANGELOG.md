@@ -1,5 +1,13 @@
 # Changelog (watch server)
 
+## 0.7.66 (26 Dec 2026): Privacy
+What the privacy page promises, the server can now do.
+- **Delete this person** in a customer's sheet. It shows what is kept, asks for their first name, and deletes the account, items, bid plans, price history, picture, invitation, accepted terms and saved emails. Your master account can't be deleted. One step stays yours: the emails in your Gmail Sent folder. The server may only send email, so a button opens Gmail with the right search.
+- **New Home link** in a customer's sheet. Use it when a digest was forwarded: every old Home link of that person stops working at once, and their next digest brings a new one. Links already sent keep working until you press it.
+- **Backups really go after 60 days.** Until now only a snapshot made by hand cleaned up; an install never did. Now it happens once a day. The newest 3 snapshots keep their code, so Roll back always works.
+- **Someone who is not invited leaves nothing behind.** Before, trying to sign in made an empty account, even though the server said no.
+- On a phone, all buttons at the top of a customer's sheet can now be pressed ("Send test" was cut off).
+
 ## 0.7.65 (24 Dec 2026): Comeback
 An auction nobody bought, listed again, is now called a "comeback" everywhere.
 - Digest: a platinum **Comeback** section, before "Ended". Four boxes at the top: ending, price jumps, came back, ended. The subject says it too: "6 came back".

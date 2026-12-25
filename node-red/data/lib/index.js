@@ -17,6 +17,7 @@ const { createArchive } = require('./archive');
 const { createWorth } = require('./worth');
 const { createHome } = require('./home');
 const { createPeople } = require('./people');
+const { createHomeLinks } = require('./homelinks');
 const { createStorage } = require('./storage');
 const { createUpdates } = require('./updates');
 const { createExtApi } = require('./extapi');
@@ -111,6 +112,7 @@ function linkSecret() {
 
 const LINK_BASE = env.PUBLIC_URL || 'http://127.0.0.1:1880';
 const LINK_SECRET = linkSecret();
+const homeLinks = createHomeLinks({ dataDir: DATA_DIR }); // each person's link number (v0.7.66)
 // Signed "stop alerts for this item" links in alert emails (v0.7.12).
 const links = {
   stopItem: (id) => require('./summary').itemLink(LINK_BASE, LINK_SECRET, id),
@@ -242,19 +244,21 @@ const summary = createSummary({
   times: env.SUMMARY_TIMES || '',
   linkBase: LINK_BASE,
   secret: LINK_SECRET,
+  linkNo: homeLinks.number,
   defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low',
 });
 
 // Home page for each account (v0.7.51): personal signed link in every digest, public through Funnel (/home).
-const home = createHome({ pb, worth, archive, fx, secret: LINK_SECRET, dataDir: DATA_DIR, defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low', logger });
+const home = createHome({ pb, worth, archive, fx, secret: LINK_SECRET, linkNo: homeLinks.number, dataDir: DATA_DIR, defaultLevel: env.ALERT_LEVEL_DEFAULT || 'low', logger });
 
 // Install updates from the console, also on the phone (v0.7.45). The Windows task does the work.
 const updates = createUpdates({ root: ROOT, dataDir: DATA_DIR, logger });
 
 // The door for the extension from any PC (v0.7.48): /ext, public through Tailscale Funnel.
-const ext = createExtApi({ dataDir: DATA_DIR, pbUrl: env.PB_URL || 'http://pocketbase:8090', version, logger });
+const ext = createExtApi({ dataDir: DATA_DIR, pbUrl: env.PB_URL || 'http://pocketbase:8090', version, forget: (id) => pb.remove('users', id), logger });
 
-// People without the extension (v0.7.62): their own account, made in the console.
-const people = createPeople({ pb, dataDir: DATA_DIR, logger });
+// People without the extension (v0.7.62): their own account, made in the console. Also: delete a person
+// and close their Home links (v0.7.66).
+const people = createPeople({ pb, dataDir: DATA_DIR, logger, sent, profiles, homeLinks, isMaster: home.isMaster, gmail: env.GMAIL_ADDRESS || '' });
 
 module.exports = { linkBase: LINK_BASE, people, jobs, testEmail, yahoo, logger, monitor, summary, pc, archive, worth, home, storage, profiles, fx: fxStore, updates, ext };
