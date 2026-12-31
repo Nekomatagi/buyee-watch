@@ -8,6 +8,8 @@
 # Progress: data\update-status.json (the console shows it). Log: logs\update-runner.log.
 # Once a day it also deletes old copies of the database (v0.7.66, Clear-OldCopies in common.ps1).
 # What it did last is in data\old-copies.txt.
+# Every 15 minutes it checks that the public address still exists, and puts it back if not (v0.7.66,
+# Repair-PublicAddress in common.ps1). The last result is in data\public-address.txt.
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\common.ps1"
 $data = Join-Path $Root "data"
@@ -30,6 +32,12 @@ try {
     } else { [IO.File]::WriteAllText($mark, "$today no snapshot folder") }
   }
 } catch { try { [IO.File]::WriteAllText($mark, "$today failed: $($_.Exception.Message)") } catch { } }
+
+# Every 15 minutes: is the public address still there? Not while an install is waiting.
+if ((Get-Date).Minute % 15 -eq 5 -and -not (Test-Path -LiteralPath $reqFile)) {
+  $said = try { Repair-PublicAddress } catch { "could not check: $($_.Exception.Message)" }
+  try { [IO.File]::WriteAllText((Join-Path $data "public-address.txt"), (Stamp "yyyy-MM-dd HH:mm") + " " + $said) } catch { }
+}
 
 if (-not (Test-Path -LiteralPath $reqFile)) { exit 0 }
 

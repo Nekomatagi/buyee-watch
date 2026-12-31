@@ -1,4 +1,4 @@
-# Watch server (v0.7.66)
+# Watch server (v0.7.67)
 
 Collects price history for the app's **Watch** tab and sends Gmail alerts.
 Private: keep this folder in the private repo only.
@@ -152,6 +152,7 @@ Open **`Open monitor.url`** in the server folder (or http://127.0.0.1:1880/monit
 ## Day to day
 
 - **Install an update from Claude:** Claude puts the new files in `update\`. Double-click **`install-update.cmd`** and click **Yes**: it takes a snapshot, copies the files in, restarts the server and checks it. A copy of each installed update stays in `updates-installed\`.
+- **The public address repairs itself (v0.7.66):** every 15 minutes the update task asks dns.google if the PC's public name still exists. If not (it can go missing after a restart), it runs `public-links.ps1` again: only `/alerts`, `/ext` and `/home`. Last result: `data\public-address.txt`. Funnel switched off by you stays off. Tailscale must be connected: turn on **Preferences > Run unattended** once, so it also connects before anyone signs in to Windows.
 - **MASTER view (v0.7.53):** `data\roles.json` = `{"master": ["<main account email or user id>"]}`. That account's Home shows every account's auctions (one row per auction, name tags, account chips); priority buttons only on its own items.
 - **Home page (v0.7.51):** `/home?u=<user>&s=<signature>` (`lib/home.js` + `home.html`), opened from the button in every digest (only when `PUBLIC_URL` is https). Data `/home/data`, lookup `/home/worth`, priority `POST /home/priority`, photos `/home/img/…`, all checked against the signed link. Public through Funnel: `public-links.cmd` (or the update task's public-links action) adds `/home`.
 - **Bid steps (v0.7.50):** each ended auction keeps the change-only steps we read (`prices/YYYY/YYYY-MM.steps.jsonl`, `[seconds before end, price, bids]`); Ended auctions shows a step line and what the last hour / 5 min added. Yahoo's bid list (`/jp/show/bid_hist`) is disallowed by robots.txt, so it is never read.

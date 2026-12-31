@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.66)
+# Buyee Watch server (v0.7.67)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.8; 0.4.9 waits in PR #16).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -18,6 +18,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
 ## Status (26 Dec 2026)
+- v0.7.67 26 Dec (on the PC since 26 Dec 08:35 Thai, waits for the CEO's test): one set of curves and edges for Home, console and emails; public address checks itself every 15 min (common.ps1, update-runner.ps1). Copied from the PC to GitHub 1 Jan 2027.
 - v0.7.66 26 Dec, branch `privacy` (NOT on the PC, NOT in `test`: project rule 8, the CEO tests 0.7.65 first): people.about/remove/newHomeLink; routes GET /monitor/person/:id, POST /monitor/person/link and /delete (X-Buyee-Watch: monitor). lib/homelinks.js = link number per person, one line per press in data/home-links.jsonl; signFor/viewSignFor(secret, user, n), n=1 = every link before 0.7.66. remove(): account LAST, so a busy file means press again; PocketBase deletes items + history (cascade). extapi `forget`: a refused NEW Google sign-in (meta.isNew) is deleted. common.ps1 Clear-OldCopies runs once a day from update-runner.ps1 (before: installs never cleaned snapshots, first one over 60 days = 31 Jan 2027). Checked with real Node-RED + PocketBase 0.40.6 + Chrome (computer and phone size) and PowerShell 7.
 - Tailscale (26 Dec): after a PC restart the public name was gone from DNS until the app was opened and the update task ran action `public-links`. Lasting fix is the CEO's: Tailscale > Preferences > Run unattended.
 - v0.7.65 24 Dec (on the PC since 24 Dec 21:33 Thai; "came back" = every running item re-listed at least once, 22 of 22 on day one is right: all were added 14+ days ago): word = "Comeback" / "came back" everywhere. lib/relist.js (pastEnds, markRelisted) is the ONE rule; summary, home (row.bk) and monitor (back) all use it. Email: platinum section (summary.comeback) before Ended, 4 boxes. Gradients only where there is no text: Gmail dark mode inverts plain colours, not gradients. The "% sold" numbers are unchanged: they count final results, not rounds.

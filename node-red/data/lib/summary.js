@@ -122,7 +122,7 @@ function tiles(list) {
     .map(([n, label], k) =>
       // The colour is on the cell itself, so all boxes are as tall as the tallest one (v0.7.64).
       (k ? '<td width="8" style="width:8px;font-size:0;line-height:0">&nbsp;</td>' : '') +
-      '<td width="' + Math.floor(97 / list.length) + '%" style="background:' + SOFT + ';border-radius:14px;padding:12px 10px;vertical-align:top">' +
+      '<td width="' + Math.floor(97 / list.length) + '%" style="background:' + SOFT + ';border-radius:' + look.R.box + ';padding:12px 10px;vertical-align:top">' +
       '<div style="font-size:28px;line-height:34px;font-weight:600;letter-spacing:-0.5px;color:' + INK + '">' + n + '</div>' +
       '<div style="font-size:13px;line-height:18px;color:' + GRAY + '">' + esc(label) + '</div></td>'
     )
@@ -151,16 +151,16 @@ function row(i, { rate, ended, today, stop, prio, prioOf = () => 'normal', inCom
     ? plural(i.bids || 0, 'bid') + ' · ended ' + hm(end)
     : yen(price) + baht(price, rate) + ' · ' + plural(i.bids || 0, 'bid');
   const img = i.image_url
-    ? '<img src="' + esc(i.image_url) + '" width="56" height="56" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px;display:block">'
-    : '<div style="width:56px;height:56px;border-radius:10px;background:' + SOFT + '"></div>';
+    ? '<img src="' + esc(i.image_url) + '" width="56" height="56" alt="" style="width:56px;height:56px;object-fit:cover;box-sizing:border-box;border:' + look.R.edge + ';border-radius:' + look.R.box + ';display:block">'
+    : '<div style="width:56px;height:56px;border-radius:' + look.R.box + ';background:' + SOFT + '"></div>';
   return (
     '<tr><td style="padding:12px 14px 12px 0;vertical-align:top;width:56px;border-top:1px solid ' + LINE + '">' + img + '</td>' +
     '<td style="padding:12px 0;vertical-align:top;border-top:1px solid ' + LINE + '">' +
     '<div style="font-size:14px;line-height:19px;font-weight:600;color:' + ORANGE + '">' + top + '</div>' +
     '<div style="font-size:15px;line-height:20px;color:' + INK + '">' + esc(cleanTitle(i.title_en || i.title_ja) || i.auction_id) + '</div>' +
-    '<div style="font-size:13px;line-height:18px;color:' + GRAY + '">' + meta + ' · <a href="' + buyee(i.auction_id) + '" style="color:' + ORANGE + ';text-decoration:none">Open on Buyee</a>' +
+    '<div style="font-size:13px;line-height:18px;color:' + GRAY + '">' + meta + '<br><a href="' + buyee(i.auction_id) + '" style="color:' + ORANGE + ';text-decoration:none">Open on Buyee</a>' +
     (!ended && stop && i.id ? ' · <a href="' + esc(stop(i.id)) + '" style="color:' + GRAY + ';text-decoration:underline">Stop alerts</a>' : '') +
-    (!ended && prio && i.id ? '<div style="margin-top:5px">' + look.prioButtons(prioOf(i), (p) => prio(i.id, p)) + '</div>' : '') + '</div>' +
+    (!ended && prio && i.id ? '<div style="margin-top:7px">' + look.prioButtons(prioOf(i), (p) => prio(i.id, p)) + '</div>' : '') + '</div>' +
     '</td></tr>'
   );
 }
@@ -212,8 +212,8 @@ function grouped(list, slot, day, opts) {
 const PLATINUM = 'linear-gradient(90deg,#aab2bc 0%,#f3f5f7 22%,#c3cad2 45%,#ffffff 62%,#b4bcc6 82%,#e3e7eb 100%)';
 function comeback(note, body) {
   return (
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:28px 0 0;border:1px solid #b9c0c9;border-radius:18px;background:#f7f8fa">' +
-    '<tr><td height="10" style="height:10px;font-size:0;line-height:0;border-radius:17px 17px 0 0;background-color:#c3cad2;background-image:' + PLATINUM + '">&nbsp;</td></tr>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:28px 0 0;border:1px solid #b9c0c9;border-radius:' + look.R.card + ';background:#f7f8fa">' +
+    '<tr><td height="10" style="height:10px;font-size:0;line-height:0;border-radius:19px 19px 0 0;background-color:#c3cad2;background-image:' + PLATINUM + '">&nbsp;</td></tr>' +
     '<tr><td style="padding:16px 16px 6px">' +
     '<div style="font-size:20px;line-height:26px;font-weight:600;letter-spacing:-0.3px;color:' + INK + '">Comeback</div>' +
     '<div style="font-size:14px;line-height:20px;color:#6b7078;margin:2px 0 8px">' + esc(note) + '</div>' +
@@ -235,7 +235,7 @@ function section(title, note, body) {
 // The customer's default priority for all their items, with two big blue buttons (v0.7.21).
 function bluePill(href, label, p, on) {
   const c = look.PRIO[p] || look.PRIO.low;
-  return '<a href="' + esc(href) + '" style="display:inline-block;min-width:76px;text-align:center;padding:7px 12px;border-radius:6px;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid ' + c.line + ';background:' + (on ? c.fill : '#ffffff') + ';color:' + (on ? c.ink : c.off) + '">' + esc(label) + '</a>';
+  return '<a href="' + esc(href) + '" style="display:inline-block;min-width:76px;text-align:center;padding:7px 12px;border-radius:' + look.R.pill + ';font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid ' + c.line + ';background:' + (on ? c.fill : '#ffffff') + ';color:' + (on ? c.ink : c.off) + '">' + esc(label) + '</a>';
 }
 
 function alertBox(user, level, linkBase, secret) {
@@ -248,7 +248,7 @@ function alertBox(user, level, linkBase, secret) {
     )
     .join('');
   return (
-    '<div style="background:' + SOFT + ';border-radius:18px;padding:20px 20px 18px;margin-top:28px">' +
+    '<div style="background:' + SOFT + ';border-radius:' + look.R.card + ';padding:20px 20px 18px;margin-top:28px">' +
     '<div style="font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.7px;color:' + GRAY + '">YOUR PRIORITY</div>' +
     '<div style="font-size:24px;line-height:30px;font-weight:600;letter-spacing:-0.5px;color:' + INK + ';margin:2px 0 4px">' + L.name + '</div>' +
     '<div style="font-size:15px;line-height:21px;color:' + INK + '">For all your items. Each item can have its own: use the small blue buttons next to it.</div>' +
@@ -367,9 +367,9 @@ function page(body, { close = false } = {}) {
     : '';
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Buyee Watch</title>' + FAVICON +
     '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f5f7;color:#1d1d1f;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}' +
-    'main{background:#fff;border-radius:24px;padding:40px 36px;max-width:420px;margin:24px;text-align:center}.big{font-size:44px;color:' + ORANGE + ';line-height:1}' +
-    'h1{font-size:28px;margin:12px 0 8px;letter-spacing:-.02em}.btn{display:inline-block;margin-top:8px;padding:10px 22px;border-radius:999px;border:1.5px solid ' + ORANGE + ';background:#fff;color:' + ORANGE + ';font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer}.btn.ghost{border-color:#d2d2d7;color:#1d1d1f}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.m{color:#86868b;font-size:13px}.brand{font-size:13px;color:#86868b;font-weight:600;margin-bottom:18px}.brand b{color:' + ORANGE + '}' +
-    '.tag{display:inline-block;padding:2px 10px;border-radius:5px;font-weight:600;font-size:15px}</style></head>' +
+    'main{background:#fff;border-radius:20px;padding:36px 28px;max-width:420px;margin:24px;text-align:center}h1{text-wrap:balance}a,button{-webkit-tap-highlight-color:transparent}.btn:active{opacity:.6}.big{font-size:44px;color:' + ORANGE + ';line-height:1}' +
+    'h1{font-size:28px;margin:12px 0 8px;letter-spacing:-.02em}.btn{display:inline-flex;box-sizing:border-box;align-items:center;justify-content:center;height:44px;margin-top:8px;padding:0 24px;border-radius:999px;border:1px solid ' + ORANGE + ';background:#fff;color:' + ORANGE + ';font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer}.btn.ghost{border-color:#d2d2d7;color:#1d1d1f}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.m{color:#86868b;font-size:13px}.brand{font-size:13px;color:#86868b;font-weight:600;margin-bottom:18px}.brand b{color:' + ORANGE + '}' +
+    '.tag{display:inline-block;padding:0 14px;border-radius:999px;font-weight:600;font-size:20px;line-height:34px;letter-spacing:0;vertical-align:2px}</style></head>' +
     '<body><main><div class="brand"><b>●</b> Buyee Watch</div>' + body + (body.includes('data-dismiss') ? '' : '<p class="row">' + DISMISS + '</p>') + auto + '</main>' + DISMISS_JS + '</body></html>';
 }
 const BAD = '<div class="big" style="color:#86868b">?</div><h1>This link doesn\'t work</h1><p>Open your newest Buyee Watch email and try again.</p>';
