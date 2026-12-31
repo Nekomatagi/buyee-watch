@@ -1,5 +1,13 @@
 # Changelog (watch server)
 
+## 0.7.68 (1 Jan 2027): Right final prices
+- **Fixed: wrong final prices when the PC has no internet.** The server thought Yahoo had closed the page and saved the last price it saw. Now only a real answer from Yahoo can close an auction. Without internet it stays open, and is read again within about a minute after the internet is back.
+- **One Yahoo error no longer decides a price,** also long after the end. The server asks 5 times in about an hour and a half. Only then does it keep the last price it saw, marked "last seen".
+- **The 12 wrong prices from December are read again,** one time, about 2 minutes after the install. If Yahoo shows the end, the real price and the photo replace the wrong line. If it was listed again, it is watched again. If Yahoo only gives errors, the old price stays. The old lines are kept in `prices\corrections.jsonl`, with a copy of the month's file beside it.
+- **Quiet while offline.** One try every 15 seconds for all auctions together, and one log line when the internet goes and one when it is back. The digests do the same: before, each account wrote a "failed" line every minute.
+- An auction added while offline is no longer marked as an error. It is set up when the internet is back.
+- No "ended" email for an auction that ended more than a day ago.
+
 ## 0.7.67 (26 Dec 2026): Nice edges
 One small set of curves and edges for every screen and email. Before, Home and the console each used 12 corner sizes.
 - **What you press is a pill. Cards have 20, photos and fields have 12.** Low / Normal / High, ฿ / ¥ and Bid / Sniper bid are now the same switch everywhere: the chosen part is a pill inside the pill.

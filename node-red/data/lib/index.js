@@ -14,6 +14,7 @@ const { createPc } = require('./pc');
 const { createSentStore } = require('./sent');
 const { createSummary } = require('./summary');
 const { createArchive } = require('./archive');
+const { createRepair } = require('./repair');
 const { createWorth } = require('./worth');
 const { createHome } = require('./home');
 const { createPeople } = require('./people');
@@ -138,6 +139,9 @@ setTimeout(() => archive.backfill(pb).catch((e) => logger.warn('archive.backfill
 setTimeout(() => archive.backfillPaths(pb).catch((e) => logger.warn('archive.paths_failed', { error: e })), 3 * 60 * 1000);
 // Bid steps for auctions archived before v0.7.50 (one time, while their reads are still in PocketBase).
 setTimeout(() => archive.backfillSteps(pb).catch((e) => logger.warn('archive.steps_failed', { error: e })), 5 * 60 * 1000);
+// The 12 wrong final prices of December 2026: read again on Yahoo, one time (v0.7.68).
+const repair = createRepair({ pb, archive, file: path.join(DATA_DIR, 'repair-0.7.68.json'), logger });
+setTimeout(repair.run, 2 * 60 * 1000);
 // What it's worth (v0.7.49, Sprint 2B): search the archive; "similar items sold for" in alert emails.
 const worth = createWorth({ archive, fx });
 

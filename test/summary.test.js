@@ -94,7 +94,7 @@ test('summary: nothing watched and nothing ended = no email; nothing ending toni
   assert.match(m.html, /Coming up next/, 'what ends next instead (CEO, 2 Dec)');
 });
 
-function rig(start, { failFirst = false } = {}) {
+function rig(start, { failFirst = false, offline = () => false } = {}) {
   const clock = { t: start };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sum-'));
   const sent = [];
@@ -107,8 +107,8 @@ function rig(start, { failFirst = false } = {}) {
     list: async (c) => (c === 'users' ? users : items),
     update: async (c, id, d) => (updates.push({ c, id, d }), { id, email: mai.email }),
   };
-  const mailer = { send: async (m) => { if (fail) { fail = false; throw new Error('Gmail down'); } sent.push(m); } };
-  const logger = { info: (ev, d) => logs.push({ ev, ...d }), warn: () => {}, error: (ev, d) => logs.push({ ev, ...d }) };
+  const mailer = { send: async (m) => { if (offline()) throw new TypeError('fetch failed'); if (fail) { fail = false; throw new Error('Gmail down'); } sent.push(m); } };
+  const logger = { info: (ev, d) => logs.push({ ev, ...d }), warn: (ev, d) => logs.push({ ev, ...d }), error: (ev, d) => logs.push({ ev, ...d }) };
   const make = () => createSummary({ pb, mailer, logger, now: () => new Date(clock.t), stateFile: path.join(dir, 'state.json'), times: '', secret: SECRET });
   return { clock, sent, logs, updates, make };
 }
@@ -144,6 +144,20 @@ test('schedule: a failed send is tried again the next minute', async () => {
   assert.equal(r.sent.length, 1);
   await s.tick();
   assert.equal(r.sent.length, 1);
+});
+
+test('schedule (v0.7.68): no internet = one log line, quiet tries, then every digest goes out once', async () => {
+  let off = true;
+  const r = rig(bkk('2026-12-02T17:30:10'), { offline: () => off });
+  const s = r.make();
+  for (let k = 0; k < 30; k++) { await s.tick(); r.clock.t += 60e3; }
+  assert.equal(r.sent.length, 0);
+  assert.equal(r.logs.filter((l) => l.ev === 'email.waiting').length, 1);
+  assert.equal(r.logs.filter((l) => l.ev === 'email.failed').length, 0);
+  off = false;
+  for (let k = 0; k < 3; k++) { await s.tick(); r.clock.t += 60e3; }
+  assert.equal(r.sent.length, 1);
+  assert.equal(r.logs.find((l) => l.ev === 'email.back').minutes, 30);
 });
 
 test('level buttons: a signed link saves the level; a changed link is refused', async () => {

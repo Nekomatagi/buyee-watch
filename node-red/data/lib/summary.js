@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { cleanTitle, productName, rateLine } = require('./mail');
+const { noAnswer } = require('./net');
 const { LEVELS, levelOf } = require('./alerts');
 const { pastEnds, markRelisted } = require('./relist');
 const look = require('./look');
@@ -397,6 +398,7 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
     state = { done: {}, sent: {}, ...JSON.parse(fs.readFileSync(stateFile, 'utf8')) };
   } catch {}
   let busy = false;
+  let offlineSince = 0; // digests wait quietly while there is no internet (v0.7.68)
 
   function save() {
     if (!stateFile) return;
@@ -439,6 +441,10 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
         // Mark it sent first: nothing after the send may cause a second email to the same person.
         done.add(u.id);
         count++;
+        if (offlineSince) {
+          logger.info('email.back', { minutes: Math.round((now().getTime() - offlineSince) / 60000) });
+          offlineSince = 0;
+        }
         try {
           if (sent) sent.save({ kind: 'summary-' + slot.key, owner: u.id, subject: mail.subject, html: mail.html });
         } catch (e) {
@@ -446,6 +452,14 @@ function createSummary({ pb, mailer, fx, logger, sent = null, now = () => new Da
         }
         logger.info('email.sent', { kind: 'summary-' + slot.key, owner: u.id, to: u.email, upcoming: mail.upcoming, ended: mail.ended, jumps: mail.jumps, relisted: mail.relisted });
       } catch (e) {
+        if (noAnswer(e)) {
+          // No internet: the others would fail too. One log line, then one quiet try a minute.
+          if (!offlineSince) {
+            offlineSince = now().getTime();
+            logger.warn('email.waiting', { kind: 'summary-' + slot.key, why: 'no internet', error: e });
+          }
+          break;
+        }
         logger.error('email.failed', { kind: 'summary-' + slot.key, owner: u.id, to: u.email, error: e });
       }
     }

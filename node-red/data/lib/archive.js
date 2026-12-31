@@ -1,6 +1,7 @@
 'use strict';
 // Price archive (v0.7.24): the long-term record of what things really sold for.
-// One line per ended auction, written once, never changed. Kept outside PocketBase, so
+// One line per ended auction, written once. A line changes only when its auction is reopened to correct a
+// wrong price (v0.7.68): the old line stays in corrections.jsonl. Kept outside PocketBase, so
 // deleting an item, a user, or old data never deletes the price history.
 //
 // Folder (default C:\BuyeeWatchData on Windows):
@@ -8,6 +9,7 @@
 //   prices/2026/2026-12.csv     the same, for Excel
 //   images/2026-12/<auction>.jpg  one main product photo (kept small; optimize later)
 //   archived.txt                auction IDs already written, so nothing is written twice
+//   prices/corrections.jsonl    every correction: what was asked, the old line and the new one
 //
 // No customer data: no owner, no email, no "who watched it". Only facts about the product.
 
@@ -138,6 +140,84 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
     return done;
   }
 
+  // Corrections (v0.7.68). reopen(id) = "this line may be wrong": the next record() of that auction replaces it.
+  // Until then the old line stays, so nothing is ever lost.
+  const fixesFile = path.join(dir, 'prices', 'corrections.jsonl');
+  let reopened = null;
+  function loadReopened() {
+    if (reopened) return reopened;
+    reopened = new Set();
+    let text = '';
+    try {
+      text = fs.readFileSync(fixesFile, 'utf8');
+    } catch {}
+    for (const line of text.split(/\r?\n/)) {
+      try {
+        const r = JSON.parse(line);
+        if (r.op === 'reopen') reopened.add(r.auction_id);
+        if (r.op === 'replaced') reopened.delete(r.auction_id);
+      } catch {}
+    }
+    return reopened;
+  }
+  function logFix(op, auction, more = {}) {
+    fs.mkdirSync(path.dirname(fixesFile), { recursive: true });
+    fs.appendFileSync(fixesFile, JSON.stringify({ at: now().toISOString(), op, auction_id: auction, ...more }) + '\n');
+  }
+  function reopen(auction) {
+    if (!loadDone().has(auction) || loadReopened().has(auction)) return false;
+    logFix('reopen', auction);
+    reopened.add(auction);
+    return true;
+  }
+  const monthFile = (m, ext) => path.join(dir, 'prices', m.slice(0, 4), m + ext);
+  const csvHead = (csv) => fs.readFileSync(csv, 'utf8').split(/\r?\n/)[0].replace(/^\uFEFF/, '').split(',');
+  const parse = (line) => {
+    try {
+      return JSON.parse(line);
+    } catch {
+      return null;
+    }
+  };
+  function findLine(auction) {
+    const root = path.join(dir, 'prices');
+    for (const y of fs.existsSync(root) ? fs.readdirSync(root).filter((d) => /^\d{4}$/.test(d)) : []) {
+      for (const f of fs.readdirSync(path.join(root, y))) {
+        if (!/^\d{4}-\d{2}\.jsonl$/.test(f)) continue;
+        const old = fs.readFileSync(path.join(root, y, f), 'utf8').split('\n').map(parse).find((r) => r && r.auction_id === auction);
+        if (old) return { m: f.slice(0, 7), old };
+      }
+    }
+    return null;
+  }
+  // Writes a whole file beside the old one, then swaps: a power cut never leaves half a file.
+  function swap(file, text) {
+    fs.writeFileSync(file + '.tmp', text);
+    fs.renameSync(file + '.tmp', file);
+  }
+  // The old line becomes the new one (same month), or goes away (the new one is added to its own month).
+  function replaceLine({ m, old }, rec) {
+    const file = monthFile(m, '.jsonl');
+    const text = fs.readFileSync(file, 'utf8');
+    if (!fs.existsSync(file + '.before-fix')) fs.writeFileSync(file + '.before-fix', text);
+    const out = text.split('\n').flatMap((line) => {
+      const r = parse(line);
+      return !r || r.auction_id !== old.auction_id ? [line] : rec ? [JSON.stringify(rec)] : [];
+    }).join('\n');
+    swap(file, out);
+    // The Excel copy is made again from the lines, with the columns it already has. Open in Excel? Then
+    // Windows refuses: the .jsonl is right, and the .csv catches up at the next correction.
+    const csv = monthFile(m, '.csv');
+    try {
+      if (!fs.existsSync(csv)) return;
+      if (!fs.existsSync(csv + '.before-fix')) fs.copyFileSync(csv, csv + '.before-fix');
+      const head = csvHead(csv);
+      swap(csv, '\uFEFF' + head.join(',') + '\r\n' + out.split('\n').map(parse).filter(Boolean).map((r) => head.map((c) => csvCell(r[c])).join(',') + '\r\n').join(''));
+    } catch (e) {
+      logger.warn('archive.csv_failed', { auction: old.auction_id, error: e });
+    }
+  }
+
   // One small main photo. A failed download never blocks the price record.
   async function saveImage(auction, url, m) {
     if (!url || !/^https:\/\//.test(url)) return '';
@@ -162,7 +242,8 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
   async function record(item, { source = 'final read' } = {}) {
     const sum = summaries(item);
     const auction = String(item.auction_id || '').trim();
-    if (!auction || loadDone().has(auction)) return null;
+    if (!auction || (loadDone().has(auction) && !loadReopened().has(auction))) return null;
+    const was = loadDone().has(auction) ? findLine(auction) : null; // a line to correct (v0.7.68)
     // An auction closed early (seller ended it, or it was removed) has a planned end time in the future:
     // then the real end is when we last saw it (v0.7.28).
     const planned = item.end_time ? Date.parse(item.end_time) : NaN;
@@ -198,7 +279,24 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
       image_url: item.image_url || (item.image_urls || [])[0] || '',
       image_file: '',
     };
+    if (was && was.old.ended_at === rec.ended_at && was.old.yen_to_thb) {
+      rec.yen_to_thb = was.old.yen_to_thb; // the baht rate of that day, not of today
+      rec.final_thb = Math.round(finalYen * rec.yen_to_thb);
+    }
     rec.image_file = await saveImage(auction, rec.image_url, m);
+    if (was) {
+      logFix('replacing', auction, { old: was.old, new: rec }); // both lines are safe before a file changes
+      replaceLine(was, was.m === m ? rec : null);
+    }
+    if (loadReopened().has(auction)) {
+      logFix('replaced', auction);
+      reopened.delete(auction);
+      logger.info('archive.corrected', { auction, from_yen: was && was.old.final_yen, to_yen: finalYen, bids: rec.bids, source, image: !!rec.image_file });
+    }
+    if (was && was.m === m) {
+      if (Array.isArray(item.steps) && item.steps.length) saveSteps(auction, m, item.steps); // the last line counts
+      return rec;
+    }
 
     const year = m.slice(0, 4);
     const folder = path.join(dir, 'prices', year);
@@ -208,9 +306,9 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
     if (!fs.existsSync(csv)) fs.writeFileSync(csv, '\uFEFF' + COLUMNS.join(',') + '\r\n'); // BOM so Excel shows Japanese
     // Rows follow the header already in the file, so a new column never shifts Excel's columns
     // mid-month; it appears from the next month's file. The .jsonl always has everything.
-    const head = fs.readFileSync(csv, 'utf8').split(/\r?\n/)[0].replace(/^\uFEFF/, '').split(',');
+    const head = csvHead(csv);
     fs.appendFileSync(csv, head.map((c) => csvCell(rec[c])).join(',') + '\r\n');
-    fs.appendFileSync(idsFile, auction + '\n');
+    if (!done.has(auction)) fs.appendFileSync(idsFile, auction + '\n');
     done.add(auction);
     if (Array.isArray(item.steps) && item.steps.length) saveSteps(auction, m, item.steps);
     logger.info('archive.saved', { auction, final_yen: finalYen, bids: rec.bids, source, image: !!rec.image_file });
@@ -222,7 +320,7 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
     const ended = await pb.list('items', { filter: 'status = "ended"', sort: 'end_time' });
     let added = 0;
     for (const item of ended) {
-      if (item.status !== 'ended') continue;
+      if (item.status !== 'ended' || loadDone().has(item.auction_id)) continue; // a reopened line waits for its new read
       try {
         if (await record(item, { source: item.final_price ? 'final read' : 'last seen' })) added++;
       } catch (e) {
@@ -386,7 +484,7 @@ function createArchive({ dir, fx = null, fetchImpl = fetch, logger = NO_LOG, now
     }
   }
 
-  return { record, backfill, backfillPaths, backfillSteps, list, image, dir };
+  return { record, reopen, backfill, backfillPaths, backfillSteps, list, image, dir };
 }
 
 module.exports = { createArchive, COLUMNS, summaries, guessCategory, pathFrom, stepsFrom, lateFrom, sparkFrom };

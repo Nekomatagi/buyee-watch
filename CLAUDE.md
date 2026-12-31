@@ -1,4 +1,4 @@
-# Buyee Watch server (v0.7.67)
+# Buyee Watch server (v0.7.68)
 
 Server for the **Watch** tab of the Buyee Search Builder app (public repo Nekomatagi/buyee-search-builder, now at v0.4.8; 0.4.9 waits in PR #16).
 Owner is the CEO; answer in plain, simple English (they are learning English).
@@ -7,7 +7,7 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - Reads watched Yahoo Auctions items on a per-auction schedule (`check-rules.json`: 30 min → 2 h far away, 5 → 15 min, 1 min in the last hour, 5 s in the last 5 min). Buyee links accepted, read via the Yahoo page; never read Buyee.
 - Change-only price/bid history. Emails via Gmail API: 1 hour left, 5 min left, auto-extend, price jump.
 - English title (DeepL) + English and Japanese 2-line summaries from ONE Ollama call per item (v0.7.56: ai.summarizeBoth, /api/chat with JSON schema en1/en2/ja1/ja2, cleaned listing, Seller facts, one worked example). Never repeated; only retried when Ollama is unreachable (aiDownUntil, 30 min).
-- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (194 tests).
+- Stack: PocketBase (127.0.0.1:8090), Node-RED (127.0.0.1:1880), Ollama. Logic in `node-red/data/lib/*.js`; `npm test` (206 tests).
 - Customer monitor: http://127.0.0.1:1880/monitor (`lib/monitor.js` + `monitor.html`, Node-RED http nodes from `tools/build-flows.js`).
 - Installs: put changed files in `update\` on the PC; CEO double-clicks `install-update.cmd` (snapshot → copy → restart), or taps Install in the console (phone, v0.7.45).
 - Simulator: `npm run simulate` (CEO 77 items + testers A–J, real scheduler, frozen test sets in `tools/sim/sets/`).
@@ -17,7 +17,8 @@ Owner is the CEO; answer in plain, simple English (they are learning English).
 - Snapshots: `snapshot.cmd` → C:\buyee-watch-snapshots (60 days); `rollback.cmd` to go back. **Snapshot before every install.**
 - BIOS: AC power back on, SVM enabled (2 Dec).
 
-## Status (26 Dec 2026)
+## Status (1 Jan 2027)
+- v0.7.68 1 Jan (NOT on the PC yet): lib/net.js noAnswer(e) = fetch itself failed (offline), never an HTTP error. jobs: check() marks e.offline / e.fromYahoo (a dead database is not "offline"); onNoAnswer/onAnswer (60 s per item, from 2 in a row 15 s for all; log internet.lost / internet.back once); closeUnreadable needs e.status and 5 answers (FINAL_WAITS_S 60/300/1200/3600 s, counted from the first error, not from the end). summary: email.waiting / email.back once. lib/repair.js (one time, data/repair-0.7.68.json) sets the 12 auctions of Dec back to running and calls archive.reopen(id): the next archive.record() replaces that line (old + new in prices/corrections.jsonl, *.before-fix copies; the csv is rebuilt from the jsonl with its own header). Dry run on the real December file: exactly 12 of 799 lines change.
 - v0.7.67 26 Dec (on the PC since 26 Dec 08:35 Thai, waits for the CEO's test): one set of curves and edges for Home, console and emails; public address checks itself every 15 min (common.ps1, update-runner.ps1). Copied from the PC to GitHub 1 Jan 2027.
 - v0.7.66 26 Dec, branch `privacy` (NOT on the PC, NOT in `test`: project rule 8, the CEO tests 0.7.65 first): people.about/remove/newHomeLink; routes GET /monitor/person/:id, POST /monitor/person/link and /delete (X-Buyee-Watch: monitor). lib/homelinks.js = link number per person, one line per press in data/home-links.jsonl; signFor/viewSignFor(secret, user, n), n=1 = every link before 0.7.66. remove(): account LAST, so a busy file means press again; PocketBase deletes items + history (cascade). extapi `forget`: a refused NEW Google sign-in (meta.isNew) is deleted. common.ps1 Clear-OldCopies runs once a day from update-runner.ps1 (before: installs never cleaned snapshots, first one over 60 days = 31 Jan 2027). Checked with real Node-RED + PocketBase 0.40.6 + Chrome (computer and phone size) and PowerShell 7.
 - Tailscale (26 Dec): after a PC restart the public name was gone from DNS until the app was opened and the update task ran action `public-links`. Lasting fix is the CEO's: Tailscale > Preferences > Run unattended.

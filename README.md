@@ -1,4 +1,4 @@
-# Watch server (v0.7.67)
+# Watch server (v0.7.68)
 
 Collects price history for the app's **Watch** tab and sends Gmail alerts.
 Private: keep this folder in the private repo only.
@@ -109,6 +109,8 @@ Change the limits in `.env`: `LOG_KEEP_DAYS`, `LOG_MAX_MB`.
   - **Watchdog:** every 5 minutes; restarts the server if it stops answering (`logs\watchdog.txt`).
   - **Windows Update:** restarts only between 01:00 and 07:00.
 - **`always-on-undo.cmd`** puts every one of those settings back. **`stop-server.cmd`** stops the server (the watchdog starts it again within 5 minutes).
+- **Wrong price in the archive?** (v0.7.68) `archive.reopen(id)` lets the next final read replace that line; old lines stay in `prices\corrections.jsonl`
+- **No internet:** auctions stay open and nothing is saved until Yahoo really answers. The log says `internet.lost` and `internet.back` once each; for digests `email.waiting` and `email.back`
 - **Downtime email:** after more than 10 minutes offline (sleep, power cut, restart, crash) you get one email with the times.
 - **BIOS (by hand):** `Settings > Platform Power > AC BACK = Always On` and `Tweaker > Advanced CPU Settings > SVM Mode = Enabled`.
 
