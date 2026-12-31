@@ -17,18 +17,19 @@ const ID_RE = /^[a-z0-9]{15}$/;
 const PRIOS = ['low', 'normal', 'high'];
 const FIELDS = 'id,owner,auction_id,status,priority,title_en,title_ja,price,final_price,bids,start_price,end_time,image_url,image_urls,bid_kind,bid_max,bid_at,bid_warned';
 
-const signFor = (secret, user) => crypto.createHmac('sha256', secret).update('home:' + user + ':v1').digest('hex').slice(0, 32);
+// n = the person's link number (homelinks.js, v0.7.66): "New Home link" adds 1 and closes the older links.
+const signFor = (secret, user, n = 1) => crypto.createHmac('sha256', secret).update('home:' + user + ':v' + n).digest('hex').slice(0, 32);
 // "View as this user" from the console (v0.7.58): a different signature that can only look, never change.
-const viewSignFor = (secret, user) => crypto.createHmac('sha256', secret).update('view:' + user + ':v1').digest('hex').slice(0, 32);
-function homeLink(linkBase, secret, user) {
-  return linkBase + '/home?u=' + encodeURIComponent(user) + '&s=' + signFor(secret, user);
+const viewSignFor = (secret, user, n = 1) => crypto.createHmac('sha256', secret).update('view:' + user + ':v' + n).digest('hex').slice(0, 32);
+function homeLink(linkBase, secret, user, n = 1) {
+  return linkBase + '/home?u=' + encodeURIComponent(user) + '&s=' + signFor(secret, user, n);
 }
 
 const pbDate = (ms) => new Date(ms).toISOString().replace('T', ' ');
 const viewOnly = () => Object.assign(new Error('View only: this page is open as another account from the console.'), { status: 403 });
 const notFound = () => Object.assign(new Error('This link is not valid. Open Home from your latest digest email.'), { status: 403 });
 
-function createHome({ pb, worth = null, archive = null, fx = null, secret, defaultLevel = 'low', dir = __dirname, dataDir = null, now = () => new Date(), logger = undefined }) {
+function createHome({ pb, worth = null, archive = null, fx = null, secret, linkNo = () => 1, defaultLevel = 'low', dir = __dirname, dataDir = null, now = () => new Date(), logger = undefined }) {
   if (!secret) throw new Error('home needs the link secret');
 
   // MASTER (v0.7.53, CEO 8 Dec): the owner's own account sees every account's watched auctions.
@@ -55,7 +56,7 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
     const view = !q.s && !!q.v;
     const s = String(view ? q.v : q.s || '');
     if (!ID_RE.test(u) || !/^[a-f0-9]{32}$/.test(s)) throw notFound();
-    const good = view ? viewSignFor(secret, u) : signFor(secret, u);
+    const good = view ? viewSignFor(secret, u, linkNo(u)) : signFor(secret, u, linkNo(u));
     if (!crypto.timingSafeEqual(Buffer.from(s), Buffer.from(good))) throw notFound();
     return { u, view, auth: 'u=' + u + (view ? '&v=' : '&s=') + s };
   }
@@ -216,7 +217,7 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
   // The console's "View as this user" link (v0.7.58). Relative when there is no public address.
   function viewLink(linkBase, user) {
     if (!ID_RE.test(String(user || ''))) throw Object.assign(new Error('Unknown account'), { status: 400 });
-    return (linkBase || '') + '/home?u=' + encodeURIComponent(user) + '&v=' + viewSignFor(secret, user);
+    return (linkBase || '') + '/home?u=' + encodeURIComponent(user) + '&v=' + viewSignFor(secret, user, linkNo(user));
   }
 
   // The home-screen icon for "Add to Home Screen" (v0.7.60): 180 px, no corners, iPhone rounds it.
@@ -226,7 +227,7 @@ function createHome({ pb, worth = null, archive = null, fx = null, secret, defau
     return touch;
   }
 
-  return { page, data, lookup, setPriority, setBid, clearBid, image, viewLink, bids, touchIcon, link: (linkBase, user) => homeLink(linkBase, secret, user) };
+  return { page, data, lookup, setPriority, setBid, clearBid, image, viewLink, bids, touchIcon, isMaster, link: (linkBase, user) => homeLink(linkBase, secret, user, linkNo(user)) };
 }
 
 module.exports = { createHome, homeLink, signFor, viewSignFor };

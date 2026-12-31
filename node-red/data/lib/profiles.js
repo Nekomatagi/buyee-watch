@@ -72,7 +72,11 @@ function createProfiles({ dir, pbUrl, fetchImpl = fetch, logger = NO_LOG } = {})
     return ID_RE.test(id || '') && fs.existsSync(file(id));
   }
 
-  return { save, image, has, dir };
+  function remove(id) {
+    if (ID_RE.test(id || '')) fs.rmSync(file(id), { force: true });
+  }
+
+  return { save, image, has, remove, dir };
 }
 
 module.exports = { createProfiles, tokenUserId, biggerPicture, verifyUser };

@@ -117,6 +117,59 @@ function Get-SnapTime($dir) {
   if ([datetime]::TryParseExact($head, "yyyy-MM-dd_HHmmss", [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$t)) { return $t }
   $dir.CreationTime
 }
+# Old copies go by themselves (v0.7.66). The privacy page says backups are deleted after 60 days, but only a
+# snapshot made by hand cleaned up, never an install. Older than keepDays: the whole snapshot goes. The newest 3
+# keep their code, so Roll back always works, but their database copy goes too. The same for a database that a
+# rollback set aside in the data folder. Gives back how many were cleaned.
+function Clear-OldCopies($set) {
+  $cut = (Get-Date).AddDays(-$set.keepDays)
+  $n = 0; $gone = 0
+  foreach ($s in Get-Snapshots $set.folder) {
+    $n++
+    if ((Get-SnapTime $s) -ge $cut) { continue }
+    if ($n -gt 3) { Remove-Item -LiteralPath $s.FullName -Recurse -Force; $gone++; continue }
+    $db = Join-Path $s.FullName "db.zip"
+    if (Test-Path -LiteralPath $db) { Remove-Item -LiteralPath $db -Force; $gone++ }
+  }
+  $data = if ($env:DATA_DIR) { $env:DATA_DIR } else { Join-Path $Root "data" }
+  $aside = "pocketbase-set-aside-"
+  foreach ($d in @(Get-ChildItem -LiteralPath $data -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name.StartsWith($aside) })) {
+    $t = [datetime]::MinValue
+    if (-not [datetime]::TryParseExact($d.Name.Substring($aside.Length), "yyyyMMdd-HHmmss", [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$t)) { continue }
+    if ($t -lt $cut) { Remove-Item -LiteralPath $d.FullName -Recurse -Force; $gone++ }
+  }
+  $hist = Join-Path $set.folder "history.log"
+  if (Test-Path -LiteralPath $hist) {
+    $from = $cut.ToString("yyyy-MM-dd", [Globalization.CultureInfo]::InvariantCulture)
+    $all = @(Get-Content -LiteralPath $hist -Encoding UTF8)
+    $keep = @($all | Where-Object { $_.Length -lt 10 -or $_.Substring(0, 10) -ge $from })
+    if ($keep.Count -ne $all.Count) { Set-Content -LiteralPath $hist -Value $keep -Encoding UTF8 }
+  }
+  $gone
+}
+# The public address heals itself (v0.7.66). After a PC restart its name can be missing from public DNS while all
+# looks fine on this PC (22 and 25 Dec 2026): nobody could sign in and the buttons in emails opened nothing.
+# So ask a public DNS service, never this PC. Only when Funnel is on: if it was switched off, it stays off.
+# Gives back one line for data\public-address.txt.
+function Repair-PublicAddress([string]$DnsUrl = "https://dns.google/resolve") {
+  $exe = (Get-Command tailscale -ErrorAction SilentlyContinue).Source
+  if (-not $exe) { $exe = "C:\Program Files\Tailscale\tailscale.exe" }
+  if (-not (Test-Path -LiteralPath $exe)) { return "Tailscale is not installed" }
+  $st = & $exe status --json 2>$null | ConvertFrom-Json
+  if (-not $st -or $st.BackendState -ne "Running") { return "Tailscale is not connected" }
+  $name = "$($st.Self.DNSName)".TrimEnd(".")
+  $cfg = & $exe serve status --json 2>$null | ConvertFrom-Json
+  $on = $false
+  if ($cfg -and $cfg.AllowFunnel) { foreach ($p in $cfg.AllowFunnel.PSObject.Properties) { if ($p.Name -eq "${name}:443" -and $p.Value) { $on = $true } } }
+  if (-not $name -or -not $on) { return "Funnel is off, nothing to do" }
+  [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+  $dns = Invoke-RestMethod -Uri "${DnsUrl}?name=$name&type=A&edns_client_subnet=0.0.0.0/0" -TimeoutSec 15 -UseBasicParsing
+  if ($dns.Status -eq 0 -and $dns.Answer) { return "ok" }
+  if ($dns.Status -ne 0 -and $dns.Status -ne 3) { return "public DNS has a problem ($($dns.Status)), nothing changed" }
+  & "$PSScriptRoot\public-links.ps1" -NoPrompt | Out-Null
+  if ($LASTEXITCODE) { return "missing, and putting it back failed (code $LASTEXITCODE)" }
+  "was missing, put back"
+}
 # A folder inside the server folder could be wiped by a rollback, so only its own "snapshots" folder is allowed there.
 function Test-SnapFolderOk([string]$path) {
   try { $full = [IO.Path]::GetFullPath($path).TrimEnd('\') } catch { return $false }

@@ -1,4 +1,4 @@
-# Watch server (v0.7.65)
+# Watch server (v0.7.68)
 
 Collects price history for the app's **Watch** tab and sends Gmail alerts.
 Private: keep this folder in the private repo only.
@@ -109,6 +109,8 @@ Change the limits in `.env`: `LOG_KEEP_DAYS`, `LOG_MAX_MB`.
   - **Watchdog:** every 5 minutes; restarts the server if it stops answering (`logs\watchdog.txt`).
   - **Windows Update:** restarts only between 01:00 and 07:00.
 - **`always-on-undo.cmd`** puts every one of those settings back. **`stop-server.cmd`** stops the server (the watchdog starts it again within 5 minutes).
+- **Wrong price in the archive?** (v0.7.68) `archive.reopen(id)` lets the next final read replace that line; old lines stay in `prices\corrections.jsonl`
+- **No internet:** auctions stay open and nothing is saved until Yahoo really answers. The log says `internet.lost` and `internet.back` once each; for digests `email.waiting` and `email.back`
 - **Downtime email:** after more than 10 minutes offline (sleep, power cut, restart, crash) you get one email with the times.
 - **BIOS (by hand):** `Settings > Platform Power > AC BACK = Always On` and `Tweaker > Advanced CPU Settings > SVM Mode = Enabled`.
 
@@ -136,20 +138,23 @@ Open **`Open monitor.url`** in the server folder (or http://127.0.0.1:1880/monit
 - **Click a customer** for their full list (watching, alerts off, ended in the last 7 days), with search.
 - Many customers: search and sort, 12 cards at a time. The page stays fast: it loads live items and the last 7 days only, and one customer's list only when opened.
 - Top right: **฿ THB / ¥ JPY** (baht by default) and the theme dot (Dark → Paper white → Red, like the app). Both are remembered.
-- Emails are masked (m***@gmail.com). Refreshes every 30 s. Read-only.
+- Emails are masked (m***@gmail.com). Refreshes every 10 s.
+- **Delete this person** (v0.7.66): in their sheet. Shows what is kept, asks for their first name, then deletes everything about them on this PC. Do the last step yourself: their emails in the server Gmail's Sent folder and Trash (the button opens the right search). Not deleted at once: the event log (masked, 90 days) and snapshots (60 days). If you ever put back an old database, delete the person again.
+- **New Home link** (v0.7.66): in their sheet. Closes every Home link they have (`data\home-links.jsonl`); the next digest has the new one. The Low / Normal / High and Stop alerts buttons in old emails keep working: they can only change alerts, not show the list.
 - **Ended auctions**: the price archive in `C:\BuyeeWatchData` (prices, one photo each, 2-line summaries). Filters: sold, not sold, **Low start (¥1–1,000)**, category. For low-start items it shows how the price climbed: 1 day, 1 hour and 5 minutes before the end, and the median for all of them (v0.7.43). These are the prices we saw at read times, not every single bid.
 
 ## Snapshots and rollback
 
 - **`snapshot.cmd`**: saves one snapshot folder: `code.zip` (code), `db.zip` (database) and `pc\` (power plan, sleep, startup task). Optional Windows restore point (asks for admin). Make one **before every change**.
 - **Where:** picked automatically: another internal disk if the PC has one (one broken disk can't take both), otherwise `D:\buyee-watch-snapshots`. Never a USB disk. The window shows the folder; it's kept in `data\snapshot-settings.json` (edit it to change).
-- **How long:** 60 days (the newest 3 are always kept). `history.log` in that folder lists every snapshot.
+- **How long:** 60 days. The update task cleans up once a day (v0.7.66; the last result is in `data\old-copies.txt`). The newest 3 snapshots keep their code, but not their database copy. A database that a rollback set aside in `data\` goes after 60 days too. `history.log` in the snapshot folder lists every snapshot.
 - **`rollback.cmd`**: lists the snapshots and puts the code back (and the database, if you say so). It saves the current state first, so a rollback can be undone too.
 - Never in a snapshot: `.env`, Google key files, logs, programs in `bin\`.
 
 ## Day to day
 
 - **Install an update from Claude:** Claude puts the new files in `update\`. Double-click **`install-update.cmd`** and click **Yes**: it takes a snapshot, copies the files in, restarts the server and checks it. A copy of each installed update stays in `updates-installed\`.
+- **The public address repairs itself (v0.7.66):** every 15 minutes the update task asks dns.google if the PC's public name still exists. If not (it can go missing after a restart), it runs `public-links.ps1` again: only `/alerts`, `/ext` and `/home`. Last result: `data\public-address.txt`. Funnel switched off by you stays off. Tailscale must be connected: turn on **Preferences > Run unattended** once, so it also connects before anyone signs in to Windows.
 - **MASTER view (v0.7.53):** `data\roles.json` = `{"master": ["<main account email or user id>"]}`. That account's Home shows every account's auctions (one row per auction, name tags, account chips); priority buttons only on its own items.
 - **Home page (v0.7.51):** `/home?u=<user>&s=<signature>` (`lib/home.js` + `home.html`), opened from the button in every digest (only when `PUBLIC_URL` is https). Data `/home/data`, lookup `/home/worth`, priority `POST /home/priority`, photos `/home/img/…`, all checked against the signed link. Public through Funnel: `public-links.cmd` (or the update task's public-links action) adds `/home`.
 - **Bid steps (v0.7.50):** each ended auction keeps the change-only steps we read (`prices/YYYY/YYYY-MM.steps.jsonl`, `[seconds before end, price, bids]`); Ended auctions shows a step line and what the last hour / 5 min added. Yahoo's bid list (`/jp/show/bid_hist`) is disallowed by robots.txt, so it is never read.

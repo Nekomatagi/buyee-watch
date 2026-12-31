@@ -15,10 +15,14 @@ const alerts = require('./alerts');
 const schedule = require('./schedule');
 const { buildEmail } = require('./mail');
 const { needsSnipeWarning } = require('./bids');
+const { noAnswer } = require('./net');
 
 const NO_LOG = { info() {}, warn() {}, error() {} };
 const LIST_EVERY_MS = 30 * 1000;
 const SAVE_QUIET_EVERY_MS = 30 * 60 * 1000;
+const OFFLINE_ITEM_MS = 60 * 1000; // no answer: this auction waits a minute...
+const OFFLINE_GAP_MS = 15 * 1000; // ...and after 2 in a row, one try every 15 s for all of them
+const FINAL_WAITS_S = [60, 300, 1200, 3600]; // waits between tries for a final price while Yahoo gives errors
 const thaiDay = (d) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
 const sameTime = (a, b) => (!a && !b) || (a && b && new Date(a).getTime() === new Date(b).getTime());
 
@@ -41,6 +45,8 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
   const finalTries = new Map(); // item id -> tries to read the final price after Yahoo said 500
   const fiveHundreds = []; // times of recent HTTP 5xx answers (evening-rush detector)
   let rushSlowAt = 0;
+  // No answer from Yahoo at all = we are offline (v0.7.68). Kept in memory only: nothing is known, so nothing is saved.
+  const offline = { fails: 0, since: 0, until: 0, waiting: new Map() }; // waiting: item id -> try again at (ms)
   let aiDownUntil = 0; // Ollama not reachable: wait before asking again (v0.7.56)
 
   const nowMs = () => now().getTime();
@@ -137,14 +143,18 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
 
   // Yahoo closes some pages after the end (HTTP 500). An auction past its end time that
   // can't be read is finished: save the last price we saw, stop reading it (v0.7.24).
+  // Only a real answer from Yahoo (an HTTP status) may close it (v0.7.68): "fetch failed" means we are
+  // offline, and in December 2026 that saved 12 wrong final prices.
   async function closeUnreadable(item, e) {
     const end = item.end_time ? new Date(item.end_time).getTime() : 0;
-    if (e.slowDown || item.status !== 'running' || !end || nowMs() < end) return false;
+    if (!e.status || e.slowDown || item.status !== 'running' || !end || nowMs() < end) return false;
     // A few more tries first (v0.7.42): in the evening rush Yahoo's 500s pass, and a real final price
-    // beats "last seen". Up to 4 tries within 10 minutes of the end, then close with the last price.
+    // beats "last seen". Counted from Yahoo's first error, not from the end (v0.7.68): the PC may have slept
+    // through the end. So one passing error never decides a price: 5 answers, 1, 5, 20 and 60 minutes apart.
     const n = finalTries.get(item.id) || 0;
-    if (n < 4 && nowMs() - end < 10 * 60e3) {
+    if (n < FINAL_WAITS_S.length) {
       finalTries.set(item.id, n + 1);
+      e.waitS = FINAL_WAITS_S[n];
       return false;
     }
     finalTries.delete(item.id);
@@ -152,7 +162,7 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
     await pb.update('items', item.id, rec);
     Object.assign(item, rec);
     due.set(item.id, { at: Infinity, every: 0 });
-    logger.info('item.ended', { auction: item.auction_id, final_price: rec.final_price, bids: item.bids, reason: 'Yahoo closed the page (HTTP ' + (e.status || '?') + ')' });
+    logger.info('item.ended', { auction: item.auction_id, final_price: rec.final_price, bids: item.bids, reason: 'Yahoo closed the page (HTTP ' + e.status + ')' });
     await keep(item, 'last seen');
     return true;
   }
@@ -167,6 +177,32 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
       rushSlowAt = t;
       await onSlowDown(Object.assign(new Error('Yahoo is busy: ' + fiveHundreds.length + ' HTTP ' + e.status + ' answers in 5 minutes'), { slowDown: true }));
     }
+  }
+
+  // ---- Offline: wait quietly, decide nothing (v0.7.68) ----
+  function onNoAnswer(item, e) {
+    const t = nowMs();
+    offline.fails++;
+    offline.waiting.set(item.id, t + OFFLINE_ITEM_MS);
+    if (offline.fails === 1) {
+      offline.since = t;
+      problem(item, e); // can be one slow page: the next auction is still tried
+      return;
+    }
+    offline.until = t + OFFLINE_GAP_MS;
+    if (offline.fails === 2) logger.warn('internet.lost', { since: new Date(offline.since).toISOString(), error: e }); // once, not per try
+  }
+
+  // Yahoo answered (a page or an HTTP error): everything that waited is due again.
+  function onAnswer() {
+    if (!offline.fails) return;
+    const t = nowMs();
+    if (offline.fails > 1) {
+      logger.info('internet.back', { minutes: Math.round((t - offline.since) / 60000), waited: offline.waiting.size });
+      offline.waiting.clear();
+    }
+    offline.fails = 0;
+    offline.until = 0;
   }
 
   // ---- Slowing down when Yahoo asks (never stopping) ----
@@ -211,7 +247,17 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
     const isNew = item.status === 'new';
     const wasEnded = item.status === 'ended';
     const id = isNew ? parseAuctionId(item.auction_id || item.url) : item.auction_id;
-    const fresh = await readItem(id);
+    let fresh;
+    try {
+      fresh = await readItem(id);
+    } catch (e) {
+      // Marked here, so a database that does not answer is never mistaken for being offline.
+      if (noAnswer(e)) e.offline = true;
+      else onAnswer();
+      e.fromYahoo = true;
+      throw e;
+    }
+    onAnswer();
     day.reads++;
 
     if (isNew && fresh.removed) {
@@ -308,7 +354,8 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
     }
 
     // Final price email (v0.7.13): once, when the auction ends, for items still watched.
-    if (rec.status === 'ended' && !wasEnded && !isNew && !fresh.removed && (item.alert_1h || item.alert_5m || item.alert_jump)) {
+    // Not for one that ended more than a day ago (v0.7.68): that is a correction, not news.
+    if (t - new Date(rec.end_time || 0) < 24 * 3600e3 && rec.status === 'ended' && !wasEnded && !isNew && !fresh.removed && (item.alert_1h || item.alert_5m || item.alert_jump)) {
       await email('ended', { ...merged, final_price: rec.final_price });
     }
 
@@ -336,6 +383,7 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
   }
 
   function isDue(item, t) {
+    if ((offline.waiting.get(item.id) || 0) > t) return false;
     if (item.status === 'new') return true;
     if (item.status !== 'running') return false;
     const d = due.get(item.id);
@@ -382,6 +430,7 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
 
       let read = 0;
       for (const item of items.filter((i) => isDue(i, t))) {
+        if (nowMs() < offline.until) break; // offline: wait for a later tick
         // Slowed down: one read per gap, then wait for a later tick (the most urgent item goes first).
         if (slow.level) {
           if (nowMs() < Math.max(slow.until, slow.lastReadAt + slowGap())) break;
@@ -393,6 +442,10 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
         try {
           Object.assign(item, await check(item));
         } catch (e) {
+          if (e.offline) {
+            onNoAnswer(item, e);
+            continue;
+          }
           if (await closeUnreadable(item, e).catch(() => false)) continue;
           problem(item, e);
           if (e.slowDown) await onSlowDown(e);
@@ -403,7 +456,9 @@ function createJobs({ pb, readItem, ai, mailer, fx, links = null, sent = null, a
             Object.assign(item, rec);
           } else {
             // Slow-down: try again after the slow gap. Other errors: at least a minute.
-            const waitS = e.slowDown ? slowGap() / 1000 : Math.max(60, (due.get(item.id) || {}).every || item.check_every || 0);
+            // Ended over an hour ago and the page still makes no sense: every 30 minutes is enough (v0.7.68).
+            const longOver = e.fromYahoo && !e.status && item.end_time && nowMs() - new Date(item.end_time).getTime() > 3600e3;
+            const waitS = e.slowDown ? slowGap() / 1000 : e.waitS ? e.waitS : longOver ? 1800 : Math.max(60, (due.get(item.id) || {}).every || item.check_every || 0);
             const at = nowMs() + waitS * 1000;
             due.set(item.id, { at, every: (due.get(item.id) || {}).every || item.check_every || 0 });
             await pb.update('items', item.id, { next_check_at: new Date(at).toISOString(), error: e.message.slice(0, 300) }).catch(() => {});

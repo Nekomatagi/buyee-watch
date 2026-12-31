@@ -3,7 +3,8 @@
 #   code.zip  the server's code (no .env, keys, logs or programs)
 #   db.zip    the database (a PocketBase backup, taken while the server runs)
 #   pc\       your PC settings (power plan, sleep, startup task) - read only, nothing is changed
-# Snapshots are kept 60 days (the newest 3 are always kept). history.log lists every snapshot.
+# Snapshots are kept 60 days (the code of the newest 3 always stays). The update task cleans up once a day too
+# (v0.7.66). history.log lists every snapshot.
 # Optional at the end: a Windows restore point (asks for admin).
 # Run: double-click snapshot.cmd
 # The folder is picked automatically: another internal disk if there is one. To change it, edit data\snapshot-settings.json.
@@ -118,21 +119,12 @@ Read-Host 'Press Enter to close'
   }
 }
 
-# 5. History, then clean up: remove snapshots older than keepDays (never the newest 3).
+# 5. History, then clean up (Clear-OldCopies in common.ps1). Not during a rollback: it may still need an old one.
 $hist = Join-Path $set.folder "history.log"
 Add-Content -LiteralPath $hist -Encoding UTF8 -Value ("{0}  {1}  {2}" -f (Stamp "yyyy-MM-dd HH:mm:ss"), $name, ($report -join " | "))
 if (-not $NoPrompt) {
-  $cut = (Get-Date).AddDays(-$set.keepDays)
-  $n = 0; $removed = 0
-  foreach ($s in Get-Snapshots $set.folder) {
-    $n++
-    if ($n -le 3) { continue }
-    if ((Get-SnapTime $s) -lt $cut) { Remove-Item -LiteralPath $s.FullName -Recurse -Force; $removed++ }
-  }
-  $from = $cut.ToString("yyyy-MM-dd", [Globalization.CultureInfo]::InvariantCulture)
-  $lines = @(Get-Content -LiteralPath $hist -Encoding UTF8 | Where-Object { $_.Length -lt 10 -or $_.Substring(0, 10) -ge $from })
-  Set-Content -LiteralPath $hist -Value $lines -Encoding UTF8
-  if ($removed) { Write-Host "Removed $removed snapshots older than $($set.keepDays) days." }
+  $removed = Clear-OldCopies $set
+  if ($removed) { Write-Host "Removed $removed old copies (older than $($set.keepDays) days)." }
 }
 Write-Host ""
 Write-Host "Snapshot saved: $snapPath" -ForegroundColor Green

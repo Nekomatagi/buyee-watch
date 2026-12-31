@@ -77,5 +77,5 @@ test('5 min email: since-added block and the preview line', () => {
   assert.match(e.html, /href="http:\/\/x\/prio\/low"[^>]*background:#ffffff[^>]*>Low</, 'Low button too (v0.7.40)');
   assert.match(e.html, /href="http:\/\/x\/prio\/normal"[^>]*background:#48cae4[^>]*>✓ Normal</, 'Normal is ticked, light blue');
   assert.match(e.html, /href="http:\/\/x\/prio\/high"[^>]*background:#ffffff[^>]*>High</);
-  assert.match(e.html, /●<\/span>&nbsp; Buyee Watch · Tue 1 Dec 2026 · 20:01/, 'the same header as the summaries, with the year (v0.7.40)');
+  assert.match(e.html.replace(/<\/?span[^>]*>/g, ''), /●&nbsp; Buyee Watch · Tue 1 Dec 2026&nbsp;&nbsp; {1,2}20:01/, 'the same header as the summaries, with the year (v0.7.40)');
 });

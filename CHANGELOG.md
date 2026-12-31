@@ -1,5 +1,31 @@
 # Changelog (watch server)
 
+## 0.7.68 (1 Jan 2027): Right final prices
+- **Fixed: wrong final prices when the PC has no internet.** The server thought Yahoo had closed the page and saved the last price it saw. Now only a real answer from Yahoo can close an auction. Without internet it stays open, and is read again within about a minute after the internet is back.
+- **One Yahoo error no longer decides a price,** also long after the end. The server asks 5 times in about an hour and a half. Only then does it keep the last price it saw, marked "last seen".
+- **The 12 wrong prices from December are read again,** one time, about 2 minutes after the install. If Yahoo shows the end, the real price and the photo replace the wrong line. If it was listed again, it is watched again. If Yahoo only gives errors, the old price stays. The old lines are kept in `prices\corrections.jsonl`, with a copy of the month's file beside it.
+- **Quiet while offline.** One try every 15 seconds for all auctions together, and one log line when the internet goes and one when it is back. The digests do the same: before, each account wrote a "failed" line every minute.
+- An auction added while offline is no longer marked as an error. It is set up when the internet is back.
+- No "ended" email for an auction that ended more than a day ago.
+
+## 0.7.67 (26 Dec 2026): Nice edges
+One small set of curves and edges for every screen and email. Before, Home and the console each used 12 corner sizes.
+- **What you press is a pill. Cards have 20, photos and fields have 12.** Low / Normal / High, ฿ / ¥ and Bid / Sniper bid are now the same switch everywhere: the chosen part is a pill inside the pill.
+- **Home on the phone:** the bid buttons share the row evenly, long status words sit in a soft box, names and "Comeback" have their own line, and no line starts or ends with a lonely dot. Prices, times and switches stand in straight columns on the computer.
+- **Console:** a person's sheet has "See digest" and "Send a test" in two straight lines, and equal buttons under them. In the paper theme every card has a fine edge. The last lists no longer stick out on a phone.
+- **Emails:** the small blue buttons are pills, white photos keep their edge, and the two times at the top stay together.
+- Fixed: an empty rounded bar on top of the console, "Search customers" showing for fewer than 5 people, and Home staying on its error page after a server restart.
+- Every small button has a touch area of about 44 px, and shows at once that you pressed it.
+
+## 0.7.66 (26 Dec 2026): Privacy
+What the privacy page promises, the server can now do.
+- **Delete this person** in a customer's sheet. It shows what is kept, asks for their first name, and deletes the account, items, bid plans, price history, picture, invitation, accepted terms and saved emails. Your master account can't be deleted. One step stays yours: the emails in your Gmail Sent folder. The server may only send email, so a button opens Gmail with the right search.
+- **New Home link** in a customer's sheet. Use it when a digest was forwarded: every old Home link of that person stops working at once, and their next digest brings a new one. Links already sent keep working until you press it.
+- **Backups really go after 60 days.** Until now only a snapshot made by hand cleaned up; an install never did. Now it happens once a day. The newest 3 snapshots keep their code, so Roll back always works.
+- **The public address repairs itself.** After a PC restart its name was missing twice (22 and 25 Dec): nobody could sign in and the buttons in emails opened nothing. The PC now asks a public DNS service every 15 minutes and puts the 3 public paths back if the name is gone. If you switch Funnel off, it stays off.
+- **Someone who is not invited leaves nothing behind.** Before, trying to sign in made an empty account, even though the server said no.
+- On a phone, all buttons at the top of a customer's sheet can now be pressed ("Send test" was cut off).
+
 ## 0.7.65 (24 Dec 2026): Comeback
 An auction nobody bought, listed again, is now called a "comeback" everywhere.
 - Digest: a platinum **Comeback** section, before "Ended". Four boxes at the top: ending, price jumps, came back, ended. The subject says it too: "6 came back".

@@ -388,16 +388,18 @@ test('Yahoo closed the page (HTTP 500) after the end: item ends with the last pr
   const kept = [];
   const archive = { record: async (item, o) => kept.push({ id: item.auction_id, price: item.final_price, source: o.source }) };
   const e500 = Object.assign(new Error('Yahoo returned HTTP 500 for x1'), { status: 500 });
-  const { jobs, db, reads, logs, advance } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 9100, bids: 83, end_time: '2026-12-02T09:45:00Z', next_check_at: '' }], { pages: { x1: e500 }, archive }); // ended 15 min ago: no more tries
+  const { jobs, db, reads, logs, advance } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 9100, bids: 83, end_time: '2026-12-02T09:45:00Z', next_check_at: '' }], { pages: { x1: e500 }, archive });
+  // v0.7.68: 5 answers over about 1.5 hours before the last price is used, also long after the end.
+  for (const wait of [1, 5, 20, 60]) { await jobs.tick(); assert.equal(db.items[0].status, 'running'); advance(wait * M); }
   await jobs.tick();
   assert.equal(db.items[0].status, 'ended');
   assert.equal(db.items[0].final_price, 9100);
   assert.equal(db.items[0].next_check_at, '');
   assert.deepEqual(kept, [{ id: 'x1', price: 9100, source: 'last seen' }]);
-  assert.equal(logs.filter((l) => l.ev === 'item.error').length, 0, 'no error line');
+  assert.equal(logs.filter((l) => l.ev === 'item.error').length, 4, 'one line per failed try');
   advance(60 * M);
   await jobs.tick();
-  assert.equal(reads.length, 1, 'never read again');
+  assert.equal(reads.length, 5, 'never read again');
 });
 
 test('HTTP 500 before the end is still an error and is tried again (v0.7.24)', async () => {

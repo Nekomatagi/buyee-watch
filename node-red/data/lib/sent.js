@@ -79,7 +79,40 @@ function createSentStore({ dir, now = () => new Date(), keepDays = KEEP_DAYS }) 
     }
   }
 
-  return { save, list, read };
+  // Deletes every copy of one person's emails ("Delete this person", v0.7.66). Other people's stay.
+  function remove(owner) {
+    if (!owner) throw new Error('No owner'); // '' = emails to the server Gmail, never by mistake
+    let days = [];
+    try {
+      days = fs.readdirSync(dir).filter((d) => DAY_RE.test(d));
+    } catch {}
+    let gone = 0;
+    for (const day of days) {
+      const file = path.join(dir, day, 'index.jsonl');
+      let lines = [];
+      try {
+        lines = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean);
+      } catch {
+        continue;
+      }
+      const keep = lines.filter((line) => {
+        try {
+          const e = JSON.parse(line);
+          if (e.owner !== owner) return true;
+          if (ID_RE.test(String(e.id))) fs.rmSync(path.join(dir, day, e.id + '.html'), { force: true });
+          gone++;
+          return false;
+        } catch (err) {
+          if (err instanceof SyntaxError) return true; // a damaged line is not theirs to judge
+          throw err; // a file is busy: say so, the button can be pressed again
+        }
+      });
+      if (keep.length !== lines.length) fs.writeFileSync(file, keep.map((l) => l + '\n').join(''));
+    }
+    return gone;
+  }
+
+  return { save, list, read, remove };
 }
 
 module.exports = { createSentStore };

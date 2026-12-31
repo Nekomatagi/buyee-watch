@@ -6,12 +6,39 @@
 #   rollback  back to the snapshot taken before the version you have now (code only; data stays).
 #   public-links  (v0.7.48) runs public-links.ps1 again, so new public paths (like /ext) go online.
 # Progress: data\update-status.json (the console shows it). Log: logs\update-runner.log.
+# Once a day it also deletes old copies of the database (v0.7.66, Clear-OldCopies in common.ps1).
+# What it did last is in data\old-copies.txt.
+# Every 15 minutes it checks that the public address still exists, and puts it back if not (v0.7.66,
+# Repair-PublicAddress in common.ps1). The last result is in data\public-address.txt.
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\common.ps1"
 $data = Join-Path $Root "data"
 $reqFile = Join-Path $data "update-request.json"
 New-Item -ItemType Directory -Force -Path $data | Out-Null
 [IO.File]::WriteAllText((Join-Path $data "update-runner-seen.txt"), (Get-Date).ToUniversalTime().ToString("o"))
+
+# Once a day: old copies go. The date is written first, so a problem is tried again tomorrow, not every minute,
+# and nothing here can ever stop an install.
+try {
+  $mark = Join-Path $data "old-copies.txt"
+  $today = Stamp "yyyy-MM-dd"
+  $last = if (Test-Path -LiteralPath $mark) { "$(Get-Content -LiteralPath $mark -Raw)" } else { "" }
+  if (-not $last.StartsWith($today)) {
+    [IO.File]::WriteAllText($mark, "$today started")
+    $set = Get-SnapSettings
+    if ($set.folder -and (Test-Path -LiteralPath $set.folder)) {
+      $gone = Clear-OldCopies $set
+      [IO.File]::WriteAllText($mark, "$today ok, cleaned $gone")
+    } else { [IO.File]::WriteAllText($mark, "$today no snapshot folder") }
+  }
+} catch { try { [IO.File]::WriteAllText($mark, "$today failed: $($_.Exception.Message)") } catch { } }
+
+# Every 15 minutes: is the public address still there? Not while an install is waiting.
+if ((Get-Date).Minute % 15 -eq 5 -and -not (Test-Path -LiteralPath $reqFile)) {
+  $said = try { Repair-PublicAddress } catch { "could not check: $($_.Exception.Message)" }
+  try { [IO.File]::WriteAllText((Join-Path $data "public-address.txt"), (Stamp "yyyy-MM-dd HH:mm") + " " + $said) } catch { }
+}
+
 if (-not (Test-Path -LiteralPath $reqFile)) { exit 0 }
 
 $req = Get-Content -LiteralPath $reqFile -Raw | ConvertFrom-Json

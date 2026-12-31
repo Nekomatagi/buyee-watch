@@ -198,7 +198,7 @@ function tiles(list) {
       .map(
         (r) =>
           '<tr>' +
-          r.map((x, k) => '<td width="50%" style="padding:' + (k === 0 ? '0 5px 0 0' : '0 0 0 5px') + '"><div style="padding:12px;border-radius:12px;background:' + SOFT + '"><div style="font-size:12px;color:' + MUTE + '">' + esc(x[0]) + '</div><div style="font-size:17px;font-weight:700;color:' + INK + '">' + esc(x[1]) + '</div></div></td>').join('') +
+          r.map((x, k) => '<td width="50%" style="padding:' + (k === 0 ? '0 5px 0 0' : '0 0 0 5px') + '"><div style="padding:12px 14px;border-radius:' + look.R.box + ';background:' + SOFT + '"><div style="font-size:12px;color:' + MUTE + '">' + esc(x[0]) + '</div><div style="font-size:17px;font-weight:700;color:' + INK + '">' + esc(x[1]) + '</div></div></td>').join('') +
           (r.length === 1 ? '<td width="50%"></td>' : '') +
           '</tr>'
       )
@@ -258,12 +258,12 @@ function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', p
     '<div style="font-family:' + FONT + ';max-width:600px;margin:0 auto;color:' + INK + '">',
     look.header(t), // same header as the summaries (v0.7.21)
     pics[0]
-      ? '<a href="' + buyee + '" style="display:block;margin-top:14px"><img src="' + esc(pics[0]) + '" width="600" alt="" style="width:100%;max-width:600px;height:auto;border-radius:16px;display:block;background:' + SOFT + '"></a>'
+      ? '<a href="' + buyee + '" style="display:block;margin-top:14px"><img src="' + esc(pics[0]) + '" width="600" alt="" style="width:100%;max-width:600px;height:auto;box-sizing:border-box;border:' + look.R.edge + ';border-radius:' + look.R.card + ';display:block;background:' + SOFT + '"></a>'
       : '',
     // Orange text only, centred, italic (CEO, 2 Dec, v0.7.21).
     noBids ? '<div style="margin-top:16px;text-align:center;color:' + ORANGE + ';font-style:italic;font-size:15px;line-height:21px;font-weight:600">No bids yet · you could win it at ' + esc(yen(price) + baht(price, rate)) + '</div>' : '',
     kind === 'snipe'
-      ? '<div style="margin-top:16px;padding:14px 16px;border-radius:14px;background:#fdecea;color:#7a1a12;font-size:15px;line-height:22px"><b>The price is ' + esc(yen(price)) + ', at or over your sniper max ' + esc(yen(item.bid_max)) + '.</b><br>Buyee cancels a sniper bid when someone bids higher before it fires. Raise your max on Buyee (then on your Home page), or let it go.</div>'
+      ? '<div style="margin-top:16px;padding:14px 18px;border-radius:' + look.R.card + ';background:#fdecea;color:#7a1a12;font-size:15px;line-height:22px"><b>The price is ' + esc(yen(price)) + ', at or over your sniper max ' + esc(yen(item.bid_max)) + '.</b><br>Buyee cancels a sniper bid when someone bids higher before it fires. Raise your max on Buyee (then on your Home page), or let it go.</div>'
       : '',
     '<div style="font-size:21px;line-height:26px;font-weight:700;letter-spacing:-0.2px;margin-top:16px">' + esc(title) + '</div>',
     lines[0] && !ended ? '<div style="font-size:15px;line-height:21px;color:' + MUTE + ';margin-top:4px">' + esc(lines[0]) + '</div>' : '',
@@ -278,21 +278,21 @@ function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', p
     ended ? '' : worthBlock(similar, price, rate),
     ended
       ? ''
-      : '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;background:' + SOFT + ';border-radius:14px"><tr><td style="padding:14px 16px">' +
+      : '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;background:' + SOFT + ';border-radius:' + look.R.card + '"><tr><td style="padding:14px 18px">' +
         '<div style="font-size:16px;font-weight:700">Ends in ' + duration(minsLeft * 60000) + ' · ' + look.timePair(endMs) + '</div>' +
         '<div style="font-size:13px;color:' + MUTE + ';margin-top:2px">' + look.dayIn(endMs, 'Asia/Bangkok') + (item.auto_extend ? ' · late bids add 5 minutes' : '') +
         (kind === 'extended' ? '<br>The auction was extended (自動延長).' : '') + '</div></td></tr></table>',
     '<a href="' + buyee + '" style="display:block;margin-top:20px;text-align:center;background:' + ORANGE + ';color:#141414;text-decoration:none;font-weight:700;font-size:17px;line-height:52px;border-radius:999px">' + (ended ? 'See the result on Buyee ↗' : 'Open on Buyee ↗') + '</a>',
     !ended && stopUrl
-      ? '<a href="' + esc(stopUrl) + '" style="display:block;margin-top:10px;text-align:center;border:1px solid #dcdcd6;color:' + INK + ';text-decoration:none;font-weight:600;font-size:15px;line-height:46px;border-radius:999px">Pause alerts until it ends</a>'
+      ? '<a href="' + esc(stopUrl) + '" style="display:block;margin-top:10px;text-align:center;border:1px solid ' + LINE + ';color:' + INK + ';text-decoration:none;font-weight:600;font-size:15px;line-height:46px;border-radius:999px">Pause alerts until it ends</a>'
       : '',
     !ended && priorityUrl
       ? '<div style="margin-top:12px;text-align:center;font-size:13px;line-height:20px;color:' + MUTE + '">Priority for this item&nbsp; ' + look.prioButtons(level, priorityUrl) + '</div>'
       : '',
     !ended && pics.length > 1
       ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;table-layout:fixed"><tr>' +
-        pics.slice(1, 4).map((u) => '<td style="padding:0 3px 0 0"><a href="' + esc(u) + '"><img src="' + esc(u) + '" width="100%" alt="" style="width:100%;height:78px;object-fit:cover;border-radius:10px;display:block"></a></td>').join('') +
-        (pics.length > 4 ? '<td style="padding:0"><a href="' + buyee + '" style="display:block;height:78px;line-height:78px;text-align:center;border-radius:10px;background:#e4e4de;color:' + INK + ';font-weight:700;text-decoration:none">+' + (pics.length - 4) + '</a></td>' : '') +
+        pics.slice(1, 4).map((u) => '<td style="padding:0 3px 0 0"><a href="' + esc(u) + '"><img src="' + esc(u) + '" width="100%" alt="" style="width:100%;height:78px;object-fit:cover;box-sizing:border-box;border:' + look.R.edge + ';border-radius:' + look.R.box + ';display:block"></a></td>').join('') +
+        (pics.length > 4 ? '<td style="padding:0"><a href="' + buyee + '" style="display:block;height:78px;line-height:78px;text-align:center;border-radius:' + look.R.box + ';background:#e4e4de;color:' + INK + ';font-weight:700;text-decoration:none">+' + (pics.length - 4) + '</a></td>' : '') +
         '</tr></table>'
       : '',
     metricsBlock(kind, m && m.points > 1 ? m : null, rate),
@@ -323,7 +323,7 @@ function worthBlock(sim, price, rate) {
   const now = Number(price) || 0;
   const where = now < sim.yen.low ? 'Now below the usual range' : now > sim.yen.high ? 'Now above the usual range' : 'Now inside the usual range';
   return (
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;border:1px solid ' + LINE + ';border-radius:14px"><tr><td style="padding:14px 16px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;border:1px solid ' + LINE + ';border-radius:' + look.R.card + '"><tr><td style="padding:14px 18px">' +
     '<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:' + MUTE + '">What it\'s worth</div>' +
     '<div style="font-size:17px;line-height:24px;font-weight:700;margin-top:4px">Similar sold for ' + money(sim.yen.median) + '</div>' +
     '<div style="font-size:14px;line-height:21px;color:' + MUTE + ';margin-top:2px">Usual range ' + money(sim.yen.low) + '–' + money(sim.yen.high) +
