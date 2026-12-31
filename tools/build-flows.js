@@ -155,6 +155,24 @@ web({
 });
 
 web({
+  key: 'monitorWorth',
+  url: '/monitor/worth',
+  note: "What it's worth: search the price archive for a brand + model (v0.7.49)",
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    "  const q = String((msg.req.query && msg.req.query.q) || '');",
+    '  msg.payload = await watch.worth.lookup(q);',
+    "  msg.headers = { 'Cache-Control': 'no-store' };",
+    '} catch (e) {',
+    '  msg.statusCode = 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
   key: 'monitorStorage',
   url: '/monitor/storage',
   note: 'Storage budget card: sizes, growth per day, budget (v0.7.27)',
@@ -181,6 +199,25 @@ web({
     "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
     'try {',
     "  msg.payload = await watch.profiles.save({ token: msg.req.get('Authorization') || '', url: (msg.payload && msg.payload.url) || '' });",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'fxBuyee',
+  url: '/fx/buyee',
+  method: 'post',
+  note: "Extension sends one yen/baht pair Buyee showed; the server uses Buyee's own rate (v0.7.44)",
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  const b = msg.payload || {};",
+    "  msg.payload = await watch.fx.report({ token: msg.req.get('Authorization') || '', yen: b.yen, baht: b.baht });",
     '} catch (e) {',
     '  msg.statusCode = e.status || 500;',
     '  msg.payload = { error: e.message };',
@@ -238,6 +275,77 @@ web({
     '} catch (e) {',
     '  msg.statusCode = e.status || 500;',
     '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+// Home page for each account (v0.7.51). Public through Tailscale Funnel (/home); the signed ?u=&s= in the
+// link from the digest email decides whose page it is.
+const homeJson = (call) => [
+  "const watch = global.get('watch');",
+  'try {',
+  '  msg.payload = await ' + call + ';',
+  "  msg.headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };",
+  '} catch (e) {',
+  '  msg.statusCode = e.status || 500;',
+  '  msg.payload = { error: e.message };',
+  '}',
+  'return msg;',
+];
+web({
+  key: 'home_page',
+  url: '/home',
+  note: 'Home page for each account (v0.7.51), opened from the digest email',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = watch.home.page();',
+    "  msg.headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' };",
+    '} catch (e) {',
+    '  msg.statusCode = 500;',
+    "  msg.payload = 'Home page missing: ' + e.message;",
+    '}',
+    'return msg;',
+  ],
+});
+web({ key: 'home_data', url: '/home/data', note: "Home: this person's items, prices by kind (signed)", func: homeJson('watch.home.data(msg.req.query)') });
+web({ key: 'home_worth', url: '/home/worth', note: "Home: What it's worth lookup (signed, prices only)", func: homeJson('watch.home.lookup(msg.req.query)') });
+web({ key: 'home_priority', url: '/home/priority', method: 'post', note: 'Home: Low / Normal / High for one own item (signed)', func: homeJson('watch.home.setPriority(msg.req.query, msg.payload)') });
+web({ key: 'home_bid', url: '/home/bid', method: 'post', note: 'Home: "I bid" sets your bid or sniper bid on one auction (signed, v0.7.58)', func: homeJson('watch.home.setBid(msg.req.query, msg.payload)') });
+web({ key: 'home_bid_clear', url: '/home/bid/clear', method: 'post', note: 'Home: remove your bid from one item; the watch stays (signed, v0.7.58)', func: homeJson('watch.home.clearBid(msg.req.query, msg.payload)') });
+web({
+  key: 'home_icon',
+  url: '/home/icon.png',
+  note: 'Home: the icon for Add to Home Screen (public, no account data), v0.7.60',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  msg.payload = watch.home.touchIcon();',
+    "  msg.headers = { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' };",
+    '} catch (e) {',
+    '  msg.statusCode = 404;',
+    "  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8' };",
+    "  msg.payload = 'No icon';",
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'home_img',
+  url: '/home/img/:month/:file',
+  note: 'Home: a saved product photo from the price archive (signed)',
+  func: [
+    "const watch = global.get('watch');",
+    'try {',
+    '  const img = watch.home.image(msg.req.query, msg.req.params.month, msg.req.params.file);',
+    '  msg.payload = img.body;',
+    "  msg.headers = { 'Content-Type': img.type, 'Cache-Control': 'private, max-age=86400' };",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    "  msg.headers = { 'Content-Type': 'text/plain; charset=utf-8' };",
+    '  msg.payload = e.message;',
     '}',
     'return msg;',
   ],
@@ -311,6 +419,87 @@ web({
 });
 
 web({
+  key: 'monitor_viewas',
+  url: '/monitor/viewas/:id',
+  note: "View as this user: a look-only link to that person's Home (v0.7.58). Console only.",
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  const base = /^https:/.test(watch.linkBase || '') ? watch.linkBase : '';",
+    '  msg.payload = { url: watch.home.viewLink(base, msg.req.params.id) };',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'monitor_bid',
+  url: '/monitor/bid',
+  method: 'post',
+  note: "Add a bid for an account from the console (v0.7.58). POST from the monitor only.",
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    "if (msg.req.get('X-Buyee-Watch') !== 'monitor') { msg.statusCode = 403; msg.payload = { error: 'Only from the monitor' }; return msg; }",
+    'try {',
+    '  msg.payload = await watch.home.bids.set(String((msg.payload && msg.payload.owner) || ""), msg.payload || {});',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+// People without the extension (v0.7.62): console only.
+for (const [key, call, note] of [
+  ['person', 'watch.people.add(msg.payload || {})', 'Add a person by Gmail: their emails go to them (v0.7.62). POST from the monitor only.'],
+  ['watch', 'watch.people.watch(msg.payload || {})', 'Watch an auction for a person (v0.7.62). POST from the monitor only.'],
+  ['person_link', 'watch.people.newHomeLink(msg.payload || {})', 'New Home link: closes the links a person has (v0.7.66). POST from the monitor only.'],
+  ['person_delete', 'watch.people.remove(msg.payload || {})', 'Delete a person and everything we keep about them (v0.7.66). POST from the monitor only.'],
+]) {
+  web({
+    key: 'monitor_' + key,
+    url: '/monitor/' + key.replace('_', '/'),
+    method: 'post',
+    note,
+    func: [
+      "const watch = global.get('watch');",
+      "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+      "if (msg.req.get('X-Buyee-Watch') !== 'monitor') { msg.statusCode = 403; msg.payload = { error: 'Only from the monitor' }; return msg; }",
+      'try {',
+      '  msg.payload = await ' + call + ';',
+      '} catch (e) {',
+      '  msg.statusCode = e.status || 500;',
+      '  msg.payload = { error: e.status ? e.message : "Not saved. Try again; if it repeats, tell Claude." };',
+      '}',
+      'return msg;',
+    ],
+  });
+}
+
+web({
+  key: 'monitor_person_about',
+  url: '/monitor/person/:id',
+  note: 'What the server keeps about a person, counts only (v0.7.66). Console only.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    '  msg.payload = await watch.people.about(msg.req.params.id);',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.status ? e.message : "Could not read this. Try again; if it repeats, tell Claude." };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
   key: 'monitorPriority',
   url: '/monitor/item/:id',
   method: 'post',
@@ -346,6 +535,197 @@ web({
     '  msg.payload = { error: e.message };',
     '}',
     'return msg;',
+  ],
+});
+
+web({
+  key: 'monitorUpdate',
+  url: '/monitor/update',
+  method: 'get',
+  note: 'Updates card: version, what waits in the update folder, progress (v0.7.45). The update task also uses it to check a new version runs.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    '  msg.payload = watch.updates.info();',
+    '} catch (e) {',
+    '  msg.statusCode = 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'monitorUpdateDo',
+  url: '/monitor/update/:action',
+  method: 'post',
+  note: 'Install / Roll back buttons (v0.7.45): only writes the request; the Windows task "Buyee Watch update" does it. POST from the monitor only.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    "if (msg.req.get('X-Buyee-Watch') !== 'monitor') { msg.statusCode = 403; msg.payload = { error: 'Only from the monitor' }; return msg; }",
+    'try {',
+    '  msg.payload = watch.updates.request(msg.req.params.action);',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message };',
+    '}',
+    'return msg;',
+  ],
+});
+
+web({
+  key: 'extHello',
+  url: '/ext/hello',
+  method: 'get',
+  note: 'Extension finds its server (v0.7.48): app name, version, terms version.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    '  msg.payload = watch.ext.hello();',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extTermsGet',
+  url: '/ext/terms',
+  method: 'get',
+  note: 'Has this signed-in person accepted the current terms? (v0.7.48)',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  msg.payload = await watch.ext.termsStatus({ token: msg.req.get('Authorization') || '' });",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extTermsPost',
+  url: '/ext/terms',
+  method: 'post',
+  note: 'The tick box: records who accepted which terms version, and when (v0.7.48).',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  msg.payload = await watch.ext.acceptTerms({ token: msg.req.get('Authorization') || '', version: (msg.payload || {}).version, agent: msg.req.get('User-Agent') || '' });",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extPbGet',
+  url: '/ext/pb/*',
+  method: 'get',
+  note: 'Only the PocketBase calls the extension needs: sign-in and its own items (v0.7.48). Everything else 404.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  const q = (msg.req.originalUrl.split('?')[1]) || '';",
+    "  const r = await watch.ext.pb({ method: 'GET', path: '/' + msg.req.params[0], query: q, token: msg.req.get('Authorization') || '', body: msg.payload });",
+    '  msg.statusCode = r.status;',
+    '  msg.payload = r.body;',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extPbPost',
+  url: '/ext/pb/*',
+  method: 'post',
+  note: 'Only the PocketBase calls the extension needs: sign-in and its own items (v0.7.48). Everything else 404.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  const q = (msg.req.originalUrl.split('?')[1]) || '';",
+    "  const r = await watch.ext.pb({ method: 'POST', path: '/' + msg.req.params[0], query: q, token: msg.req.get('Authorization') || '', body: msg.payload });",
+    '  msg.statusCode = r.status;',
+    '  msg.payload = r.body;',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extPbPatch',
+  url: '/ext/pb/*',
+  method: 'patch',
+  note: 'Only the PocketBase calls the extension needs: sign-in and its own items (v0.7.48). Everything else 404.',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  const q = (msg.req.originalUrl.split('?')[1]) || '';",
+    "  const r = await watch.ext.pb({ method: 'PATCH', path: '/' + msg.req.params[0], query: q, token: msg.req.get('Authorization') || '', body: msg.payload });",
+    '  msg.statusCode = r.status;',
+    '  msg.payload = r.body;',
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extProfilePicture',
+  url: '/ext/profile/picture',
+  method: 'post',
+  note: 'Same as /profile/picture, through the door (v0.7.48).',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  msg.payload = await watch.profiles.save({ token: msg.req.get('Authorization') || '', url: (msg.payload && msg.payload.url) || '' });",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
+  ],
+});
+
+web({
+  key: 'extFxBuyee',
+  url: '/ext/fx/buyee',
+  method: 'post',
+  note: 'Same as /fx/buyee, through the door (v0.7.48).',
+  func: [
+    "const watch = global.get('watch');",
+    "msg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };",
+    'try {',
+    "  const b = msg.payload || {};",
+    "  msg.payload = await watch.fx.report({ token: msg.req.get('Authorization') || '', yen: b.yen, baht: b.baht });",
+    '} catch (e) {',
+    '  msg.statusCode = e.status || 500;',
+    '  msg.payload = { error: e.message, terms: e.terms };',
+    '}',
+    'return msg;'
   ],
 });
 

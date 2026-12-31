@@ -11,15 +11,29 @@
   a { color: #f39200; }
   .count { font-size: 15px; margin: 4px 0 10px; }
   .count b { color: #f39200; }
+  .chip { background: #f39200; color: #fff; border-radius: 9px; padding: 1px 8px; font-size: 11px; font-weight: 600; margin-left: 4px; }
+  .report { border-top: 1px solid #e3e3e3; margin-top: 12px; padding-top: 10px; }
+  .report button { font: inherit; width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+  .report label { display: flex; gap: 6px; align-items: center; margin-top: 8px; color: #666; }
+  .report input { accent-color: #f39200; }
+  .report textarea { box-sizing: border-box; width: 100%; height: 130px; margin-top: 8px; font: 11px/1.4 ui-monospace, monospace; color: #1e1e1e; background: #fafafa; border: 1px solid #e3e3e3; border-radius: 8px; padding: 8px; }
+  .blink { animation: blink .7s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-  <img src="icons/icon-16.png" alt="" width="16" height="16" style="vertical-align:-3px;margin-right:4px"><b>Buyee Watch</b> <span class="muted" id="ver"></span>
+  <img src="icons/icon-16.png" alt="" width="16" height="16" style="vertical-align:-3px;margin-right:4px"><b>Buyee Watch</b> <span class="muted" id="ver"></span><span class="chip" id="testerChip" hidden>Tester mode</span>
   <p id="who" class="muted"></p>
   <p id="count" class="count" hidden></p>
   <b>Recent</b>
   <ul id="log"><li class="muted">Nothing yet. Click Watch on a Buyee item.</li></ul>
   <a href="welcome.html" target="_blank">Account and help</a>
+  <div class="report">
+    <button id="report" type="button">Report a problem</button>
+    <label><input type="checkbox" id="withItems"> Include the item numbers</label>
+    <textarea id="reportText" readonly hidden aria-label="The copied report"></textarea>
+  </div>
   <script type="module" src="popup.js"></script>
 </body>
 </html>

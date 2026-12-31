@@ -1,5 +1,198 @@
 # Changelog (watch server)
 
+## 0.7.68 (1 Jan 2027): Right final prices
+- **Fixed: wrong final prices when the PC has no internet.** The server thought Yahoo had closed the page and saved the last price it saw. Now only a real answer from Yahoo can close an auction. Without internet it stays open, and is read again within about a minute after the internet is back.
+- **One Yahoo error no longer decides a price,** also long after the end. The server asks 5 times in about an hour and a half. Only then does it keep the last price it saw, marked "last seen".
+- **The 12 wrong prices from December are read again,** one time, about 2 minutes after the install. If Yahoo shows the end, the real price and the photo replace the wrong line. If it was listed again, it is watched again. If Yahoo only gives errors, the old price stays. The old lines are kept in `prices\corrections.jsonl`, with a copy of the month's file beside it.
+- **Quiet while offline.** One try every 15 seconds for all auctions together, and one log line when the internet goes and one when it is back. The digests do the same: before, each account wrote a "failed" line every minute.
+- An auction added while offline is no longer marked as an error. It is set up when the internet is back.
+- No "ended" email for an auction that ended more than a day ago.
+
+## 0.7.67 (26 Dec 2026): Nice edges
+One small set of curves and edges for every screen and email. Before, Home and the console each used 12 corner sizes.
+- **What you press is a pill. Cards have 20, photos and fields have 12.** Low / Normal / High, ฿ / ¥ and Bid / Sniper bid are now the same switch everywhere: the chosen part is a pill inside the pill.
+- **Home on the phone:** the bid buttons share the row evenly, long status words sit in a soft box, names and "Comeback" have their own line, and no line starts or ends with a lonely dot. Prices, times and switches stand in straight columns on the computer.
+- **Console:** a person's sheet has "See digest" and "Send a test" in two straight lines, and equal buttons under them. In the paper theme every card has a fine edge. The last lists no longer stick out on a phone.
+- **Emails:** the small blue buttons are pills, white photos keep their edge, and the two times at the top stay together.
+- Fixed: an empty rounded bar on top of the console, "Search customers" showing for fewer than 5 people, and Home staying on its error page after a server restart.
+- Every small button has a touch area of about 44 px, and shows at once that you pressed it.
+
+## 0.7.66 (26 Dec 2026): Privacy
+What the privacy page promises, the server can now do.
+- **Delete this person** in a customer's sheet. It shows what is kept, asks for their first name, and deletes the account, items, bid plans, price history, picture, invitation, accepted terms and saved emails. Your master account can't be deleted. One step stays yours: the emails in your Gmail Sent folder. The server may only send email, so a button opens Gmail with the right search.
+- **New Home link** in a customer's sheet. Use it when a digest was forwarded: every old Home link of that person stops working at once, and their next digest brings a new one. Links already sent keep working until you press it.
+- **Backups really go after 60 days.** Until now only a snapshot made by hand cleaned up; an install never did. Now it happens once a day. The newest 3 snapshots keep their code, so Roll back always works.
+- **The public address repairs itself.** After a PC restart its name was missing twice (22 and 25 Dec): nobody could sign in and the buttons in emails opened nothing. The PC now asks a public DNS service every 15 minutes and puts the 3 public paths back if the name is gone. If you switch Funnel off, it stays off.
+- **Someone who is not invited leaves nothing behind.** Before, trying to sign in made an empty account, even though the server said no.
+- On a phone, all buttons at the top of a customer's sheet can now be pressed ("Send test" was cut off).
+
+## 0.7.65 (24 Dec 2026): Comeback
+An auction nobody bought, listed again, is now called a "comeback" everywhere.
+- Digest: a platinum **Comeback** section, before "Ended". Four boxes at the top: ending, price jumps, came back, ended. The subject says it too: "6 came back".
+- Home page: "came back" and "ended, last 30 days" in the numbers, a "Came back" filter, and a platinum label on each comeback.
+- Console: "Came back" at the top, on each customer's card and in the activity list. Midday and night digests now have their right names there.
+- All of them use the same rule, so the numbers match.
+
+## 0.7.64 (24 Dec 2026): Listed again
+When nobody buys an auction, Yahoo often lists it again by itself: same number, one more week.
+- **Fixed: reminders work in the new round.** Before, an item that had its 1-hour and 5-minute emails in the first week got none in the second week (Normal), or only an "extended" email (High).
+- The digest tells you: "6 did not sell and are listed again", with a "Listed again" label and its own list.
+- Dates are clear: "18:49 · Wed 30 Dec" instead of "18:49 Wed".
+- The three number boxes at the top have the same height on a phone.
+- Fixed: the "was offline" email was lost when the network was not up yet right after a PC start. Now it is tried again after 1, 3 and 10 minutes.
+
+## 0.7.63 (23 Dec 2026): Ready for extension 0.2.3
+- The server now lets the store copy of the extension call /ext by its store ID. With that, extension 0.2.3 no longer has to ask Chrome for the server's address: the install window names only buyee.jp.
+- Nothing else is opened. The console and every other page still refuse other web sites, and sign-in, invitations and terms work as before. Extension 0.2.0 and 0.2.2 keep working.
+
+## 0.7.62 (22 Dec 2026): Friends get their own emails, no extension needed
+- **+ Add a person** in the console: type a first name and a Gmail address. They get their own list, and every email goes to their own Gmail (sent from the server's Gmail): the 4 digests, 1 hour and 5 minutes before the end, price jumps, and their own Home page link.
+- **Watch for them**: open their card, paste a Buyee link, press Watch. It starts on Normal, so the reminders are on.
+- They are invited at the same time. If they sign in with Google later with that address, it is the same account and the same list.
+- New items say "Reading…" in the console until the first price is in (it said "ended").
+- The RustDesk light is gone from Server health (RustDesk was removed from the PC on 20 Dec).
+
+## 0.7.61 (12 Dec 2026): The PC double-click checks itself too
+- install-update.cmd now does what the phone's Install button does: after the restart it checks for up to 3 minutes that the new version really answers. If it does not, it goes back to the snapshot by itself and says so in the window. Nothing to type, no rollback.cmd needed.
+- The check and the go-back are now one shared piece (common.ps1), used by both ways, so they can never drift apart.
+
+## 0.7.60 (11 Dec 2026): Home on your phone's home screen
+- Open Home from the orange button in a digest, in Safari, then Share → Add to Home Screen. It gets our icon (the orange-handle magnifier) and the name "Buyee Watch", and opens full screen like an app, straight into your own Home.
+- Works without Tailscale (Home uses the public door with your personal signed link). The console stays private.
+
+## 0.7.59 (11 Dec 2026): Snipe time in Japan time
+- Buyee's email gives the snipe time in Japan time (your WM-150: snipe 22:07, auction ends 22:13 Japan). The "I bid" form now asks for Japan time, and each snipe shows both: "20:07 TH (22:07 JP)".
+- A bid on an auction we have not read yet says "Reading the auction…" instead of guessing.
+
+## 0.7.58 (11 Dec 2026): Your bids on Home · View as this user · Sprint 3 starts
+- **Your bids** at the top of Home. Tap "+ I bid", paste the Buyee link, your maximum in yen, and for a sniper bid the time Buyee places it. Each bid shows in plain words: likely highest, outbid, at your max, snipe waits, likely won, lost. Change or remove it any time; the watch stays.
+- **Snipe at risk email.** Buyee cancels a sniper bid when someone bids higher before it fires, and does not tell you. We do: one email as soon as the price reaches your max, whatever the item's priority. Raise your max = a new warning.
+- Items you bid on are read closely (like High), so the warning comes in time. Emails still follow the item's priority. Normal bids get no extra email: Buyee already sends "You have been outbid".
+- **View as this user** in the console: a button in each customer's sheet opens their Home in a new tab, look-only (a black bar says so; nothing can be changed).
+- Every button on Home blinks until the server confirms (priority buttons too).
+- Storage budget 20 GB (was 100 GB): we keep about 0.4 GB and grow about 50 MB a day.
+- Not yet: the extension noticing your bids by itself (next).
+
+## 0.7.57 (8 Dec 2026): Seller facts as tags
+- Every new summary ends with the seller's facts in brackets, easy to scan: "… [does not work · no returns]", "… [not tested · sold as junk]", "… [powers on · no returns]". The Japanese lines get the same in Japanese: "[不動 · 返品不可]".
+- The tags come from the seller's own keywords, not from the model, so they are always there and always right. Still one model call per item.
+
+## 0.7.56 (8 Dec 2026): One good summary, one model call
+- **Ollama is asked once per item**, and that one answer gives both the English lines (for buyers) and the Japanese lines (for the price archive). Before, it was 2 calls (English, Japanese) plus retries.
+- **Better answers from that one call**, tested on 8 real listings on your PC (8 of 8 right language, about 2 seconds each):
+  - The listing is cleaned first: shipping tables, payment, cancellation and greeting text are dropped, so the model reads only about the item.
+  - "Seller facts" are written out in plain English from keywords: does not work (不動), not tested (動作未確認), sold as junk, powers on, works, no returns. A 不動 Seiko is now "does not work", not "fine".
+  - One worked example shows the model exactly what a good answer looks like, and the answer has a fixed shape.
+- **No repeats**: no second "stricter" call, no retries, no repair job. If one language comes out wrong, that part stays empty. Only when Ollama can't be reached at all (switched off) does the server ask again, at most once every 30 minutes.
+
+## 0.7.55 (8 Dec 2026): English summaries repaired
+- **Ollama is working** (checked 8 Dec 00:35: qwen2.5:3b answers in about 6 seconds, on the graphics card). The missing English lines came from before 4 Dec: the small model then often answered in Japanese or Chinese, and those answers were kept as "done", so they were never made again.
+- Now a summary in the wrong language is made again, one item every 30 seconds, so reads stay on time (up to 3 tries per item). If a retry fails, the old text stays. Each repair is logged as ai.repaired.
+- Auctions that already ended keep what they had: Yahoo closes their pages, so there is nothing to read again.
+- "Search again" words for a title written as a sentence: "This is a bundle of four Dragon Ball figures" now searches "Dragon Ball figures", not "This is a". (That title itself is right: the seller wrote it as a sentence in Japanese.)
+
+## 0.7.54 (8 Dec 2026): MASTER chips tell same-name accounts apart
+- Two accounts with the same first name (like two Google accounts of one person) now show their email name too, so the account chips on the MASTER Home are clear.
+
+## 0.7.53 (8 Dec 2026): MASTER view on Home
+- **Your main account's Home page shows every account's watched auctions** (CEO, 8 Dec 00:21). A MASTER badge at the top, and chips to switch: All accounts, or one account at a time (with how many each watches).
+- An auction watched by several accounts shows once, with a name tag for each account. Your own items keep their Low · Normal · High buttons; other people's show their names instead (their priorities stay theirs).
+- Only the account listed in data/roles.json on the server PC is master. Every other account still sees only its own items.
+
+## 0.7.52 (8 Dec 2026): Near-the-end numbers fixed
+- "Last 5 minutes" was nearly always 0 bids, and that is not a bug in the data: with auto-extend, an auction only ends after 5 minutes without a bid. So the console and Home now show **the last hour** instead (on your account today: the middle auction got 5 bids and +23% of its final price in its last hour).
+- Home: a ¥1 price showed as "฿0". Tiny amounts now stay in yen.
+
+## 0.7.51 (8 Dec 2026): Home page for each account (Sprint 2B, story 2)
+- **Your own Home page**, built from the "Buyee Watch Home" draft: your next 24 hours as a board (each auction is a dot at the minute it ends, higher = pricier, blue = priority), the next auction with "Similar sold for", Watching (Today / Tomorrow / Later / Has bids / High) with Low · Normal · High buttons, your Results of the last 30 days (with the price climb and the last 5 minutes), and What it's worth (the price lookup, plus prices by kind).
+- **Opens from every digest email**: an orange "Open your Home page" button. It works on the phone too (public through Tailscale Funnel, like the email buttons).
+- **The link is the key**: it is signed for one person and shows only their own items. The price lookup shows prices and photos only, no names. Keep the link to yourself.
+- Updates itself every minute while open. Baht or yen, light or dark (follows the phone).
+- What it's worth also finds a kind of item by name ("cameras", "watches").
+
+## 0.7.50 (8 Dec 2026): Bid steps near the end (Sprint 2B, story 3)
+- **Ended auctions now show how the price moved near the end**: a small step line, and "Near the end: last hour +฿… · N bids · last 5 min +฿… · N bids".
+- A new summary line above the list: in the last 5 minutes, how many bids the middle auction got and how much of its final price came then. This tells you how much happens at the very end, before you decide when to bid.
+- The steps come from our own reads (every minute in the last hour, every 5 seconds in the last 5 minutes, for Normal and High items). Yahoo's own bid list page is on a path Yahoo's robots.txt asks visitors not to read, so we don't read it: the reader stays a good guest.
+- Kept beside each month's prices (prices/2026/2026-12.steps.jsonl); the price lines are never changed. Auctions that ended before this update get their steps once, from the reads still in the database.
+
+## 0.7.49 (7 Dec 2026): What it's worth (Sprint 2B, story 1)
+- **New in the console: "What it's worth".** Type a brand and model (like "IXY 650" or "DMC-GF2") and see what it really sold for, from every ended auction we saved: the middle price, the usual range (middle half of sales), cheapest and highest, how many sold, and every sale with its photo. Taps on the brand + model chips narrow a broad search ("canon").
+- Finds the same model however the seller wrote it: "IXY650", "IXY 650", "ixy-650". Japanese words search the Japanese titles.
+- Baht at today's Buyee rate, so old and new sales compare fairly. Low-start sales (¥1–1,000) get their own middle price.
+- **Alert emails** (1 hour, 15 min, 5 min, extended, jumps) now show "Similar sold for ฿…" with the usual range and whether the price now is below, inside or above it. Only when 2 or more auctions with the same model number sold, so it is a real price, not a guess.
+
+## 0.7.48 (5 Dec 2026): Friends can use the extension from their own PC · terms · install from the phone, take 3
+- **A door for the extension (/ext).** Through Tailscale Funnel, only the calls the extension needs reach the server: Google sign-in and the person's own items. PocketBase, the console and the Node-RED editor stay private. Anything else answers "Not available".
+- **Invited people only.** A Google account must be on the invite list (data/allowed-emails.json) to sign in. Everyone who was already a customer stays in.
+- **Terms before use.** Adding or changing items needs the current terms (v1) accepted. Each acceptance is kept in data/terms-accepted.jsonl (who, email, version, time). The console's customer cards say "terms v1 accepted".
+- **Extension 0.2.0** (ready for the Chrome Web Store): finds the server by itself, Thai terms with a tick box before "Sign in with Google", clear messages. `npm run pack-extension` makes the store zip.
+- **Install from the phone, take 3.** If Windows refuses the start task again, the restart now makes its own copy of the start task for the same Windows user and runs that; last, it starts the server directly. No more crash on the way (the 0.7.47 problem).
+- The update task can also put new public paths online when asked (public-links, used once for /ext).
+
+## 0.7.47 (5 Dec 2026): Install from the phone, fixed
+- The first install from the phone (0.7.46, 13:22) stopped at "restart": Windows answered "Access is denied" when the update task asked the server's start task to run. The server went back to 0.7.45 by itself and the watchdog started it again.
+- Now the restart tries 3 ways: the start task, then schtasks, then it starts the server itself (the same way the watchdog does). The log also notes how the start task is set up, so the first way can be fixed for good later.
+- Includes 0.7.46 (install time on the result card, earlier installs list).
+
+## 0.7.46 (5 Dec 2026): First install from the phone (small test update)
+- The result card says how long the install took ("took 1 min 20 s").
+- Server health > Updates lists the earlier installs (version and time).
+- Made small on purpose, to try the new Install button safely before you travel.
+
+## 0.7.45 (5 Dec 2026): Install updates from your phone
+- **Install button in the console.** When an update waits in the update folder, the console shows "Update ready" with what is new and an **Install** button (tap twice). Works on the iPhone through Tailscale, like the rest of the console.
+- **Same safe steps as install-update.cmd:** snapshot first, copy, restart, then a check that the new version really answers. If it does not answer within about 3 minutes, the server goes back to the snapshot **by itself**. The console shows the 3 steps while it works, and the result after.
+- **Roll back** button under Server health > Updates: back to the version before (code only; your data stays).
+- **One time at home:** double-click remote-update.cmd and click Yes. It adds the Windows task "Buyee Watch update" (runs every minute as SYSTEM, does nothing unless the console asked). install-update.cmd still works as before.
+- The watchdog leaves the server alone while an install restarts it. A rollback keeps the install tools at their newest version.
+
+## 0.7.44 (4 Dec 2026): Baht exactly like Buyee · extension 0.1.7
+- **Buyee's own rate, not a guess** (CEO: "take the calculation from Buyee so the numbers match"). Buyee does not publish how it sets its rate; it changes it once a day (11:00–12:00 Japan time). The extension now reads it from a price Buyee shows on a page you already have open ("7,000 YEN (1,566.81฿)" → ¥1 = ฿0.22383) and sends the two numbers to the server. Every baht price (emails, digests, console, archive) then uses exactly that rate. The server itself still never reads Buyee.
+- Until the first report, or if none comes for 36 hours: the market rate + the last markup learned from Buyee (5.8% today). Console footer says which one: "Buyee's rate, seen 12:05" or "estimate".
+- Safe: only signed-in extension accounts can send it, prices of ¥1,000 and up only, and a rate more than 15% away from the market is refused.
+- Install the extension update (0.1.7) in the 4 Chrome profiles, then open any Buyee page once.
+
+## 0.7.43 (4 Dec 2026): Sprint 2A part 3 · price climb, Buyee's baht, better Ollama
+- **How low-start auctions climb** (story 6). Ended auctions has a **Low start · ¥1–1,000** filter. Each sold low-start item shows its path: start → 1 day → 1 hour → 5 minutes before the end → final. One line above the list gives the median for all of them (in the data so far: about 30% of the final a day before, 70% an hour before). Honest note: these are the prices at our read times, not every bid; Yahoo's bid list is not read.
+- The path is saved with each new ended auction (3 new columns, from next month's Excel file). Auctions archived before today get it once, 3 minutes after the update, from the price history (a small side file; archive lines are never changed).
+- **Baht like Buyee** (story 7). Every baht price (emails, digests, console, archive) uses Buyee's rate: the market rate + 5.8% (seen 4 Dec: Buyee ฿0.22383 for ¥1, market about ฿0.212). Every email with baht says "Baht at Buyee's rate, about ¥1 = ฿…". Console footer shows the rate and the markup. `BUYEE_FX_MARKUP` in `.env` changes it (0 = market rate). Buyee is never read; the markup is a setting.
+- **Ollama answers in the right language** (story 8). The long Japanese description could push the "answer in English" rule out of the model's memory window. Now: a system rule, the rule first and last, the description cut to 1,500 characters, the English title as a hint, a bigger window (4,096), the model kept in memory for 30 min, low temperature, and one strict retry before giving up. Works with qwen2.5:3b.
+- README brought up to date: 3 priorities, 4 digests, baht rate, Ended auctions.
+
+## 0.7.42 (4 Dec 2026): Sprint 2A part 2 · read by priority, polite in the evening rush
+- **Read Yahoo by priority** (story 4). High reads as before. Normal: every 15–30 min from 1 to 48 h left, 5 min in the last hour, 1 min in the last 5 min. Low: every 1–2 h from 1 to 48 h left (2–4 h further out), 15 min in the last hour, 2 min in the last 5 min. Every priority keeps the reads at the 1 h / 15 min / 5 min marks and the final read after the end, so every final price is still caught. With most items on Low, daily reads should fall from about 32,000 to well under 10,000.
+- **Polite in Yahoo's evening rush** (story 5). 20 HTTP 500 answers within 5 minutes now count as "Yahoo is busy": the reader slows down (as for a CAPTCHA), then speeds up again after a calm half hour.
+- **Final prices kept exact**: after a 500 just after the end, the auction is tried up to 4 more times within 10 minutes before the last seen price is saved.
+
+## 0.7.41 (4 Dec 2026): Live numbers in the console
+- **Numbers update at once after a click** in the console (priority buttons): the customer's card moves its Low / Normal / High count straight away, then reads the real numbers. Changes made elsewhere (an email button on a phone) show within about 10 seconds, and at once when you come back to the tab. The open customer sheet refreshes too.
+- **Fix:** the customer sheet's "Emails · 7 d" tab was always empty (the list was loaded but not kept).
+- The Low / Normal / High boxes show the label under the number, so "Normal" is no longer cut off.
+
+## 0.7.40 (4 Dec 2026): Sprint 2A part 1 · three priorities and 4 digests a day
+- **Three priorities** (CEO, 4 Dec): **Low** = only the 4 daily digests; **Normal** = digests + 1 hour + 5 minutes before the end + real-time price jumps (at most 1 per item every 6 h); **High** = every movement: new bids (at most 1 per item every 30 min), 1 hour, 15 and 5 minutes, extensions, jumps and the final price. New customers and items start on **Low**. Three ocean blues (pale / light / dark) in every email, the console sheet and the customer cards (Low / Normal / High counts). Migration 1796600000 lets "low" be saved.
+- **4 digests a day for everyone** instead of morning/evening: **08:00, 11:45, 17:30, 22:30** Thai time (from the data: jumps peak 19:00–20:59, most auctions end in the evening, so 17:30 comes just before the rush and 22:30 brings tonight's results). Each one: **ending first** with encouraging, urgent words ("Still time to bid"), then **📈 Price jumps** since the last digest (+30% and +¥1,000), then results with **sold first** and **"Not sold · no bids" in dark red**. If nothing ends before the next digest, it shows **"Coming up next"**. Console: preview and Send test for all 4.
+- **The year in every email's date**: "Fri 4 Dec 2026".
+- Price-jump emails are back for Normal and High; every jump is still logged.
+
+## 0.7.39 (4 Dec 2026): Fix: summary emails sent 2–4 times
+- Found in the data review: since 0.7.22, in each morning/evening summary run, the 2nd customer got the email twice, the 3rd three times, the 4th four times (18 "email.failed: sent.save is not a function" on 3–4 Dec). A counter named `sent` hid the sent-email store, so saving the copy crashed **after** the email went out, and the server sent it again a minute later.
+- Fixed: the counter has its own name; a customer is marked "sent" right after the send, and a failed copy can never cause a second email (summaries and alert emails). New test with 3 customers.
+
+## 0.7.38 (4 Dec 2026): console-access.cmd safety check fixed
+- The 0.7.37 check read all of Tailscale's status text, saw "Funnel on" for the public email pages (:443) and wrongly said :8443 was public, then offered to delete the console. Now it reads only :8443's own Funnel switch, says "Checked: port 8443 is private", and never deletes anything by itself.
+
+## 0.7.37 (4 Dec 2026): Console on the iPhone
+- **console-access.cmd**: puts the console on the CEO's private Tailscale address, port 8443 (`https://<pc>.<tailnet>.ts.net:8443/monitor`). Only devices signed in to the CEO's Tailscale can open it; only /monitor and /summary are served (no Node-RED editor, no PocketBase). The public Funnel (port 443) still serves only /alerts. The script checks that 8443 is not public.
+- **iPhone layout**: the page no longer scrolls sideways (the Shared auctions / Ending next lists pushed it to 558 px); catalog tiles 2 per row; ended-auction prices and the customer sheet's buttons move under the name; full-screen customer sheet; smaller Server health part buttons and graph.
+- **Add to Home Screen**: our orange-handle icon and the name "Buyee Watch".
+
+## 0.7.36 (4 Dec 2026): Dismiss button; search unsold items again
+- **Dismiss** next to Undo on every page opened from an email button (CEO, 3 Dec 01:11). On a PC it closes the tab; on an iPhone it switches back to the Gmail app. Pages that close by themselves have it too.
+- **Unsold library:** every ended auction now has search words (brand + model, like "YAMAHA GB-100"). On "Not sold · no bids" items the console shows them in a small chip with the Buyee Search Builder icon; click it to search Buyee again for that product. Older archive lines get their search words when the console reads them. Use the "Not sold" filter to see the whole library.
+- Product names that came out as junk (one item showed only "]") now fall back to the cleaned title.
+
 ## 0.7.35 (3 Dec 2026): Email buttons that work on a phone
 - Email buttons (Stop alerts, Normal, High, the summary's priority) pointed to 127.0.0.1, which only works on the server PC (CEO, 3 Dec 00:58: nothing worked from Gmail on the iPhone).
 - New **public-links.cmd**: uses Tailscale Funnel (free) to give the PC one HTTPS address and puts **only the /alerts pages** on it. The console, PocketBase and the Node-RED editor stay private. The links are signed, so nobody can change an item without the exact link from the email.

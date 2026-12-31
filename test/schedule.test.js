@@ -108,3 +108,19 @@ test('schedule: a read is booked exactly at 15 minutes left (v0.7.15)', () => {
   const n = nextCheck({ endTime: end.toISOString(), now: new Date(end - 15.5 * 60e3) });
   assert.equal(n.at.toISOString(), new Date(end - 15 * 60e3).toISOString());
 });
+
+test('reading by priority (v0.7.42): Low and Normal read less, but all keep the key marks and the final read', () => {
+  const { nextCheck } = require('../node-red/data/lib/schedule');
+  const now = new Date('2026-12-04T10:00:00Z');
+  const endIn = (min) => new Date(now.getTime() + min * 60e3).toISOString();
+  const gap = (level, min, o = {}) => (nextCheck({ endTime: endIn(min), now, level, ...o }).at - now) / 1000;
+  assert.equal(gap('high', 40), 60);
+  assert.equal(gap('normal', 40), 300);
+  assert.equal(gap('low', 40), 900, 'Low: every 15 min in the last hour');
+  assert.equal(gap('low', 20), 300, 'never past the 15-minute mark (5 min away)');
+  assert.equal(gap('low', 3), 120);
+  assert.equal(gap('high', 3), 5);
+  assert.equal(gap('low', 600), 3600);
+  assert.equal(gap('low', 1), 65, 'the final read 5 s after the end is never skipped');
+  assert.equal(gap('normal', 70), 600, 'the 1-hour mark is kept');
+});

@@ -1,17 +1,27 @@
-import { SERVER, getAuth, getLog } from './shared.js';
+import { pb, getAuth, getLog, isTester } from './shared.js';
+import { wireReport } from './report.js';
 
 chrome.action.setBadgeText({ text: '' });
 
 const a = await getAuth();
 document.getElementById('ver').textContent = chrome.runtime.getManifest().version;
-document.getElementById('who').textContent = a ? 'Signed in as ' + a.email : 'Not signed in yet.';
+const tester = await isTester();
+document.getElementById('testerChip').hidden = !tester;
+document.getElementById('who').textContent = tester ? 'Your test list stays in this browser. No emails are sent.' : a ? 'Signed in as ' + a.email : 'Not signed in yet.';
+wireReport();
+if (tester) {
+  const { testItems = [] } = await chrome.storage.local.get('testItems');
+  const count = document.getElementById('count');
+  count.innerHTML = 'On your test list: <b>' + Number(testItems.length) + '</b> item' + (testItems.length === 1 ? '' : 's');
+  count.hidden = false;
+}
 
 // How many items this account is watching (alerts on), straight from the server.
-if (a) {
+if (a && !tester) {
   const count = document.getElementById('count');
   try {
     const filter = 'status != "ended" && status != "error" && (alert_1h = true || alert_5m = true || alert_jump = true)';
-    const res = await fetch(SERVER + '/api/collections/items/records?perPage=1&fields=id&filter=' + encodeURIComponent(filter), {
+    const res = await fetch((await pb()) + '/api/collections/items/records?perPage=1&fields=id&filter=' + encodeURIComponent(filter), {
       headers: { Authorization: a.token },
     });
     if (res.status === 401 || res.status === 403) {
@@ -23,7 +33,7 @@ if (a) {
       count.innerHTML = 'Watching <b>' + Number(n) + '</b> item' + (n === 1 ? '' : 's');
     }
   } catch {
-    count.textContent = 'Watch server not reachable on this PC.';
+    count.textContent = 'Watch server not reachable. Check your internet.';
     count.className = 'err';
   }
   count.hidden = false;

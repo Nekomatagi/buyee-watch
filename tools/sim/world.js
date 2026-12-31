@@ -251,7 +251,7 @@ async function run({ samples, script, mode = 'per-item', seed = 20261202, pageKb
   const jobs = createJobs({
     pb,
     readItem,
-    ai: { translateTitle: async () => 'Sim item', summarize: async () => 'Line 1\nLine 2' },
+    ai: { translateTitle: async () => 'Sim item', summarizeBoth: async () => ({ en: 'Line 1\nLine 2', ja: '1行\n2行' }) },
     mailer: { send: async (msg) => { if (/slow down/i.test(msg.subject)) slowEmails++; } },
     sleep: async (ms) => { clock.t += ms; },
     now: () => new Date(clock.t),

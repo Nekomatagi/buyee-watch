@@ -11,3 +11,4 @@ bin/
 logs/
 snapshots/
 client_secret*.json
+out/

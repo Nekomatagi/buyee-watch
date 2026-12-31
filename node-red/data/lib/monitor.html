@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buyee Watch · Console</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Buyee Watch">
+<meta name="theme-color" content="#121212">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>
   /* The app's three themes (dark, paper white, red), picked with the dot top-right. */
@@ -12,20 +16,34 @@
     --bg: #141414; --card: #1f1f1f; --text: #f2f2f2; --muted: #a3a3a3; --line: #2e2e2e; --sel: #2c2c2c;
     --accent: #f39200; --accent-bg: #f39200; --accent-ink: #ffffff; --soft: #3a2a10;
     --green: #4ade80; --red: #f87171; --shade: rgba(0,0,0,.6); --swatch: #fbfbf8;
+    --edge: 0 0 0 0 transparent; --hair: rgba(255,255,255,.12);
   }
   [data-theme="paper"] {
     color-scheme: light;
     --bg: #fbfbf8; --card: #ffffff; --text: #1c1c1c; --muted: #6b6b6b; --line: #e2e2dd; --sel: #efefea;
     --accent: #f39200; --accent-bg: #f39200; --accent-ink: #ffffff; --soft: #fff1dc;
     --green: #15803d; --red: #d93025; --shade: rgba(0,0,0,.3); --swatch: #ba0c2f;
+    --edge: 0 0 0 1px var(--line); --hair: rgba(0,0,0,.09); /* white cards on white paper: a hairline shows their curve */
   }
   [data-theme="red"] {
     color-scheme: dark;
     --bg: #ba0c2f; --card: #a00a28; --text: #ffffff; --muted: #ffd0d8; --line: #d9475f; --sel: #8f0923;
     --accent: #ffe27a; --accent-bg: #ffffff; --accent-ink: #ba0c2f; --soft: #8f0923;
     --green: #ffffff; --red: #ffe27a; --shade: rgba(0,0,0,.45); --swatch: #141414;
+    --edge: 0 0 0 0 transparent; --hair: rgba(255,255,255,.16);
   }
+  /* Curves and edges (v0.7.67), the same as Home: what you press = a pill · a card = --r · a photo, field or box = --ri. */
+  :root { --r: 20px; --ri: 12px; --h: 40px; }
+  @media (pointer: coarse) { :root { --h: 44px; } }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; } /* an empty rounded bar stayed on top of the page */
+  .kpi, .card, .list, .upd, .tile, .tmMain, .tmItem, .ask { border-radius: var(--r); box-shadow: var(--edge); }
+  /* Small buttons look small but are easy to hit: the touch area is about 44 px high. */
+  .cur button, .vt button, .prio button, .seg button, .themeBtn, .again, .send { position: relative; }
+  .cur button::after, .vt button::after, .prio button::after, .seg button::after, .themeBtn::after, .again::after, .send::after { content: ""; position: absolute; inset: -6px 0; }
+  .prio button::after { inset: -7px 0; } .seg button::after, .themeBtn::after { inset: -4px 0; } .send::after { inset: -3px 0; }
+  a, button, .card { -webkit-tap-highlight-color: transparent; }
+  button:active, a.ubtn:active, a.send:active, a.again:active, .card:active { opacity: .6; }
   body { margin: 0; background: var(--bg); color: var(--text); transition: background .2s, color .2s;
     font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   body.locked { overflow: hidden; }
@@ -43,9 +61,9 @@
   .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
   .ctl { display: flex; gap: 8px; align-items: center; }
   .cur { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
-  .cur button { border: 0; background: transparent; color: var(--muted); font-weight: 600; font-size: 13px; padding: 4px 11px; border-radius: 999px; cursor: pointer; }
+  .cur button { border: 0; background: transparent; color: var(--muted); font-weight: 600; font-size: 13px; height: 32px; padding: 0 12px; border-radius: 999px; cursor: pointer; }
   .cur button.on { background: var(--accent-bg); color: var(--accent-ink); }
-  .themeBtn { width: 32px; height: 32px; display: inline-grid; place-items: center; border: 0; border-radius: 999px; background: transparent; cursor: pointer; padding: 0; }
+  .themeBtn { width: 38px; height: 38px; display: inline-grid; place-items: center; border: 0; border-radius: 999px; background: transparent; cursor: pointer; padding: 0; }
   .themeBtn:hover { background: var(--sel); }
   .swatch { width: 18px; height: 18px; border-radius: 50%; background: var(--swatch); box-shadow: 0 0 0 1px var(--line); }
   .status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
@@ -53,21 +71,23 @@
   .status.down b { background: var(--red); }
 
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-  .kpi { background: var(--card); border-radius: 18px; padding: 18px 20px; }
+  .kpi { background: var(--card); padding: 18px 20px; }
   .kpi .n { font-size: 34px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
   .kpi .l { font-size: 13px; color: var(--muted); margin-top: 4px; }
   .kpi.main .n { color: var(--accent); }
 
   .tools { display: flex; gap: 8px; }
   .tools input, .tools select { font: inherit; font-size: 14px; color: var(--text); background: var(--card); border: 1px solid var(--line);
-    border-radius: 10px; padding: 7px 12px; outline: none; }
+    border-radius: var(--ri); height: var(--h); padding: 0 12px; outline: none; }
+  .tools select { -webkit-appearance: none; appearance: none; padding-right: 32px; background-repeat: no-repeat; background-position: right 12px center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"); }
   .tools input:focus, .tools select:focus { border-color: var(--accent); }
   .tools input { width: 200px; }
 
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
-  .card { background: var(--card); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  .card { background: var(--card); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0;
     border: 0; text-align: left; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
-  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--edge), 0 8px 24px rgba(0,0,0,.08); }
   .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .who > div { min-width: 0; }
@@ -82,10 +102,11 @@
   .big .l { color: var(--muted); }
   .sub { font-size: 12px; color: var(--muted); margin-top: -6px; }
   .facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-  .facts > div { grid-column: span 2; } .facts > .pn, .facts > .ph2 { grid-column: span 3; display: flex; align-items: baseline; gap: 8px; }
+  .facts > div { grid-column: span 2; } .facts > .pl, .facts > .pn, .facts > .ph2 { grid-column: span 2; }
+  .facts .pl { background: #ade8f4; color: #03323d; } .facts .pl span { color: #03323d; opacity: .75; }
   .facts .pn { background: #48cae4; color: #03323d; } .facts .pn span { color: #03323d; opacity: .75; }
   .facts .ph2 { background: #0077b6; color: #fff; } .facts .ph2 span { color: #fff; opacity: .8; }
-  .facts div { background: var(--bg); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+  .facts div { background: var(--bg); border-radius: var(--ri); padding: 8px 10px; min-width: 0; }
   .facts b { display: block; font-size: 17px; font-weight: 600; }
   .facts span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .facts .bad b { color: var(--red); }
@@ -96,53 +117,94 @@
   .t { font-weight: 500; }
   .m { font-size: 12px; color: var(--muted); }
 
-  .more { display: block; width: 100%; margin-top: 12px; padding: 10px; border-radius: 12px; border: 1px solid var(--line);
-    background: transparent; color: var(--accent); font-weight: 600; font-size: 14px; cursor: pointer; }
-  .more:hover { background: var(--card); }
+  .more { display: inline-flex; align-items: center; height: var(--h); margin-top: 14px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-weight: 600; font-size: 14px; cursor: pointer; }
+  .more:hover { border-color: var(--accent); }
   .note { margin-top: 12px; font-size: 13px; color: var(--muted); }
   .note button { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font-weight: 600; }
 
-  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 0 24px; }
-  .list { background: var(--card); border-radius: 20px; overflow: hidden; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 0 24px; }
+  .cols > div, .list, .row, .main { min-width: 0; }
+  .list { background: var(--card); overflow: hidden; }
   .row { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line); font-size: 14px; min-width: 0; }
   .row:first-child { border-top: 0; }
   .row .main { flex: 1 1 auto; min-width: 0; }
   .row .r { flex: none; text-align: right; font-size: 13px; padding-left: 8px; }
   .row .r .when { color: var(--accent); font-weight: 600; white-space: nowrap; }
-  .ph { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--soft); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .ph { flex: none; width: 56px; height: 56px; border-radius: var(--ri); object-fit: cover; background: var(--soft); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--muted); }
   .stTop { padding: 16px 18px; }
   .stTop .big { font-size: 28px; font-weight: 600; letter-spacing: -.01em; }
   .stTop .meter { height: 10px; }
   .stTop .say { margin-top: 8px; font-size: 14px; }
   .warnTxt { color: var(--red); font-weight: 600; }
+  /* Updates from the phone (v0.7.45) */
+  .upd { background: var(--card); padding: 18px 20px; margin: 0 0 22px; display: grid; gap: 10px; }
+  .upd .uh { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .upd h3 { margin: 0; font-size: 19px; letter-spacing: -.01em; }
+  .upd .m { color: var(--muted); font-size: 14px; }
+  .upd ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--text); display: grid; gap: 2px; }
+  .upd .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ubtn { height: var(--h); padding: 0 20px; border-radius: 999px; border: 0; background: var(--accent-bg); color: var(--accent-ink); font-weight: 700; font-size: 15px; cursor: pointer; }
+  .ubtn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); font-weight: 600; }
+  .ubtn:disabled { opacity: .45; cursor: default; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .steps i { height: 6px; border-radius: 999px; background: var(--line); }
+  .steps i.on { background: var(--accent); }
+  .steps i.now { background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .steps i.now { animation: none; } }
+  .okTxt { color: var(--green); font-weight: 600; }
+
   .hl { display: flex; align-items: center; gap: 14px; }
-  .vt { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
-  .vt button { width: 34px; height: 28px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; transition: background .15s, color .15s; }
+  .vt { display: inline-flex; padding: 2px; gap: 2px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+  .vt button { width: 40px; height: 32px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; transition: background .15s, color .15s; }
   .vt button svg { width: 17px; height: 17px; fill: currentColor; }
   .vt button:hover { color: var(--text); }
   .vt button.on { background: var(--accent-bg); color: var(--accent-ink); }
   .vt button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
-  .tile { background: var(--card); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .tile { background: var(--card); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
   .tile .phb, .tile .ph { width: 100%; height: auto; aspect-ratio: 1; border-radius: 0; }
   .tile .phb img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
   .tile .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
   .tile .t { font-weight: 600; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
   .tile .foot { margin-top: auto; padding-top: 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   @media (prefers-reduced-motion: reduce) { .vt button { transition: none; } }
-  .phb { flex: none; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 12px; }
+  .phb { position: relative; flex: none; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: var(--ri); }
+  .phb::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--hair); pointer-events: none; } /* a white photo keeps its curve */
+  .phb img { display: block; } .tile .phb::after { content: none; }
   .phb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   #lb { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; cursor: zoom-out; }
   #lb.on { display: flex; }
-  #lb img { max-width: 100%; max-height: calc(100vh - 96px); object-fit: contain; border-radius: 12px; background: #fff; }
+  #lb img { max-width: 100%; max-height: calc(100vh - 96px); object-fit: contain; border-radius: var(--r); background: #fff; }
   #lb p { margin: 0; color: #fff; font-size: 14px; text-align: center; max-width: 70ch; }
-  .ph.sm { width: 44px; height: 44px; border-radius: 10px; }
+  .ph.sm { width: 48px; height: 48px; }
+  /* What it's worth (v0.7.49) */
+  .worth { display: flex; align-items: center; gap: 8px; max-width: 620px; height: calc(var(--h) + 12px); margin: 0 0 14px; padding: 0 5px 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  .worth:focus-within { border-color: var(--accent); }
+  .worth input { flex: 1; min-width: 0; height: 100%; font: inherit; font-size: 16px; padding: 0; border: 0; background: none; color: var(--text); outline: none; }
+  .worth button { flex: none; height: var(--h); border: 0; border-radius: 999px; padding: 0 22px; background: var(--accent-bg); color: var(--accent-ink); font-weight: 600; cursor: pointer; }
+  .kpi.rng .n { font-size: 26px; line-height: 1.25; }
+  .wNote { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+  .wNote b { color: var(--text); font-weight: 600; }
+  .climb { margin: 10px 0 12px; font-size: 14px; color: var(--muted); }
+  .climb b { color: var(--text); font-weight: 600; }
+  .path { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .path b { color: var(--text); font-weight: 600; }
+  .path.late { display: flex; align-items: center; gap: 2px 8px; } .tile .path.late { flex-wrap: wrap; } .tile .spk { width: 100%; height: auto; } .nw { white-space: nowrap; }
+  .spk { flex: none; width: 96px; height: 24px; }
+  .spk path { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+  .again { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 6px 0 2px; height: 32px; padding: 0 12px 0 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 12px; font-weight: 600; text-decoration: none; }
+  .again img { width: 24px; height: 24px; border-radius: 50%; flex: none; }
+  .again span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .again:hover { border-color: var(--accent); }
   .ki { width: 12px; height: 12px; fill: currentColor; vertical-align: -1px; margin-right: 6px; }
   .sum { font-size: 12px; line-height: 1.45; color: var(--muted); margin-top: 3px; }
   .ns { color: var(--red); font-weight: 600; white-space: nowrap; }
   .price { font-weight: 600; font-size: 15px; white-space: nowrap; }
   .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-  .chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--soft); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip { font-size: 12px; line-height: 18px; padding: 1px 9px; border-radius: 999px; background: var(--soft); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dList .row .r { min-width: 74px; } /* the switches stand in one straight column */
   .chip.off { background: transparent; border: 1px solid var(--line); color: var(--muted); text-decoration: line-through; }
   .ic { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: var(--bg); }
   .empty { padding: 18px; color: var(--muted); font-size: 14px; }
@@ -157,44 +219,73 @@
   .meter i.hot { background: var(--accent); }
   .tm { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 12px; }
   .tmSide { display: flex; flex-direction: column; gap: 6px; }
-  .tmItem { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 16px; border: 1px solid transparent; background: var(--card); color: var(--text); cursor: pointer; font: inherit; }
+  .tmItem { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border: 1px solid transparent; background: var(--card); color: var(--text); cursor: pointer; font: inherit; }
   .tmItem:hover { border-color: var(--line); }
   .tmItem.on { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
   .tmItem:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .tmItem svg { flex: none; width: 64px; height: 40px; border: 1px solid var(--c); border-radius: 6px; background: color-mix(in srgb, var(--c) 6%, transparent); }
+  .tmItem svg { flex: none; width: 64px; height: 40px; border: 1px solid var(--c); border-radius: 10px; background: color-mix(in srgb, var(--c) 6%, transparent); }
   .tmItem b { display: block; font-size: 15px; }
   .tmItem span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tmMain { background: var(--card); border-radius: 20px; padding: 18px 20px; min-width: 0; }
+  .tmMain { background: var(--card); padding: 18px 20px; min-width: 0; }
   .tmHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
   .tmHead h3 { margin: 0; font-size: 26px; font-weight: 600; }
   .tmHead span { color: var(--muted); font-size: 14px; }
   .tmTop { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
-  .tmChart { position: relative; height: 220px; border: 1px solid var(--c); border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--c) 4%, transparent); }
+  .tmChart { position: relative; height: 220px; border: 1px solid var(--c); border-radius: var(--ri); overflow: hidden; background: color-mix(in srgb, var(--c) 4%, transparent); }
   .tmChart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .tmStats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 20px; margin-top: 16px; }
   .tmStats div { min-width: 0; }
   .tmStats small { display: block; font-size: 12px; color: var(--muted); }
   .tmStats b { font-size: 20px; font-weight: 600; white-space: nowrap; }
   .tmStats b.s { font-size: 14px; font-weight: 500; white-space: normal; }
-  @media (max-width: 760px) { .tm { grid-template-columns: 1fr; } .tmSide { flex-direction: row; overflow-x: auto; } .tmItem { flex: none; width: 200px; } }
+  /* On a phone the parts slide under the edge of the screen, not against an invisible wall. */
+  @media (max-width: 760px) { .tm { grid-template-columns: minmax(0, 1fr); } .tmSide { flex-direction: row; overflow-x: auto; margin: 0 -24px; padding: 1px 24px; scroll-padding: 0 24px; scrollbar-width: none; } .tmSide::-webkit-scrollbar { display: none; } .tmItem { flex: none; width: 200px; } }
   .spark { display: flex; align-items: flex-end; gap: 2px; height: 56px; padding: 14px 18px 0; }
   .spark i { flex: 1; background: var(--text); opacity: .85; border-radius: 2px 2px 0 0; min-height: 2px; }
   .spark i.m { background: var(--muted); opacity: .5; }
   .spark i.hot { background: var(--accent); opacity: 1; }
-  .pcGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-  @media (max-width: 760px) { .pcGrid { grid-template-columns: 1fr; } }
+  .pcGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  @media (max-width: 760px) { .pcGrid { grid-template-columns: minmax(0, 1fr); } }
   .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
   .dot.down { background: var(--red); }
   .row a.log { color: var(--accent); font-weight: 600; }
-  button.send { border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 999px; padding: 0 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
-  button.send:disabled { opacity: .5; cursor: default; }
-  /* Priority buttons (v0.7.21): ocean blue, light = Normal, dark = High */
-  .prio { flex: none; display: flex; gap: 4px; }
-  .prio button { font-size: 11px; line-height: 17px; font-weight: 600; padding: 0 7px; border-radius: 4px; cursor: pointer; background: transparent; }
-  .prio .normal { border: 1px solid #48cae4; color: #48cae4; }
-  .prio .high { border: 1px solid #0096c7; color: #0096c7; }
-  .prio .normal.on { background: #48cae4; color: #03506f; }
-  .prio .high.on { background: #0077b6; border-color: #0077b6; color: #fff; }
+  .send { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 12px; border: 1px solid var(--line); background: var(--card); color: var(--accent); border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .send:hover { border-color: var(--accent); }
+  .send:disabled { opacity: .5; cursor: default; }
+  /* The 4 digests of one person (v0.7.67): see one, or send it as a test. Two lines with straight columns. */
+  .dg { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 6px 8px; align-items: center; max-width: 460px; font-size: 13px; color: var(--muted); }
+  .dg .send { padding: 0; } .dg #sendMsg { grid-column: 1 / -1; } .dg #sendMsg:empty { display: none; }
+  /* View as this user (v0.7.58): opens their Home, look-only. Blinks until the link is ready. */
+  button.viewas { margin-top: 6px; border: 0; background: var(--accent-bg); color: var(--accent-ink); border-radius: 999px; height: var(--h); padding: 0 16px; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .addp { margin: 14px 0 4px; } .addp form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .addp input, .watchFor input { font: inherit; font-size: 16px; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: var(--ri); height: var(--h); padding: 0 12px; flex: 1 1 200px; min-width: 0; width: auto; }
+  .addp .viewas, .watchFor .viewas { margin: 0; } .addp .hint { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+  .watchFor { flex-wrap: wrap; align-items: center; } #wMsg, #pMsg { font-size: 13px; color: var(--muted); } #wMsg { flex-basis: 100%; } #wMsg:empty, #viewMsg:empty { display: none; } #pMsg:not(:empty) { display: block; margin-top: 8px; }
+  /* New Home link and Delete this person (v0.7.66): quiet buttons, then a question that needs an answer. */
+  button.viewas.line { background: transparent; border: 1px solid var(--line); color: var(--text); }
+  button.viewas.danger { color: var(--red); }
+  .dActs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .dActs .viewas { margin: 0; }
+  .ask { background: var(--card); border: 1px solid var(--line); box-shadow: none; padding: 18px 20px; }
+  .ask h3 { margin: 0; font-size: 18px; line-height: 24px; }
+  .ask p, .ask ol { margin: 6px 0 0; font-size: 15px; line-height: 21px; color: var(--muted); }
+  .ask ol { padding-left: 20px; }
+  .ask label { display: block; margin-top: 14px; font-size: 15px; }
+  .ask input { display: block; width: 100%; max-width: 320px; margin-top: 6px; height: 44px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: var(--ri); }
+  .ask input:focus-visible, .ask .ubtn:focus-visible, button.viewas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ask .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .ask a.ubtn { display: inline-flex; align-items: center; text-decoration: none; }
+  .ubtn.danger { background: var(--red); color: var(--bg); }
+  #askMsg:not(:empty) { display: block; margin-top: 10px; color: var(--red); font-size: 14px; font-weight: 600; }
+  .blink { animation: bwBlink .7s ease-in-out infinite; }
+  @keyframes bwBlink { 50% { opacity: .35; } }
+  /* Priority buttons (v0.7.40): three ocean blues, pale = Low, light = Normal, dark = High */
+  /* The same switch as on Home (v0.7.67). The touch area is 44 px high, the look stays small. */
+  .prio { flex: none; display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+  .prio button { height: 30px; padding: 0 11px; border: 0; border-radius: 999px; background: transparent; color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer; }
+  .prio .low.on { background: #ade8f4; color: #063a4a; }
+  .prio .normal.on { background: #48cae4; color: #05313d; }
+  .prio .high.on { background: #0077b6; color: #fff; }
   .prio button:disabled { opacity: .5; }
   .warn { color: var(--accent); font-weight: 600; }
 
@@ -206,11 +297,11 @@
   .open .sheet { transform: none; visibility: visible; box-shadow: -12px 0 40px rgba(0,0,0,.15); }
   .sheet .top { padding: 24px 24px 12px; display: flex; flex-direction: column; gap: 14px; }
   .sheet .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .close { border: 0; background: var(--card); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; flex: none; }
+  .close { border: 0; background: var(--card); box-shadow: var(--edge); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 16px; flex: none; }
   .seg { display: flex; gap: 6px; flex-wrap: wrap; }
-  .seg button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
-  .seg button.on { background: var(--accent); border-color: var(--accent-bg); color: var(--accent-ink); }
-  .sheet .scroll { overflow: auto; padding: 0 24px 24px; flex: 1; }
+  .seg button { height: 36px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 0 13px; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .seg button.on { background: var(--accent-bg); border-color: var(--accent-bg); color: var(--accent-ink); }
+  .sheet .scroll { overflow: auto; padding: 1px 24px 24px; flex: 1; }
   .tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--soft); margin-left: 6px; }
   .tag.off { background: transparent; border: 1px solid var(--line); color: var(--muted); }
 
@@ -221,7 +312,29 @@
     .tools { width: 100%; }
     .tools input { flex: 1; width: auto; min-width: 0; }
     .tools select { flex: none; max-width: 48%; }
-    .cols { grid-template-columns: 1fr; }
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    /* iPhone (v0.7.37): 2 catalog tiles per row, smaller part buttons, room for the home bar */
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .tile .body { padding: 10px 11px 12px; }
+    .tmSide { margin: 0 -16px; padding: 1px 16px; scroll-padding: 0 16px; }
+    .tmItem { width: 172px; }
+    .tmChart { height: 170px; }
+    .tmMain { padding: 14px; }
+    .sheet { width: 100%; }
+    main { padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
+    .hl { gap: 10px; }
+    #arc.list .row { flex-wrap: wrap; }
+    #arc.list .row .main { flex: 1 1 calc(100% - 72px); }
+    /* One person's items: photo, words, time on the first line; the switch under the words. */
+    #dList .row { flex-wrap: wrap; align-items: flex-start; row-gap: 10px; padding: 14px 16px; }
+    #dList .row .main { flex: 1 1 0; }
+    #dList .row .prio { order: 3; margin-left: 60px; }
+    #wList .m.one { white-space: normal; }
+    .row .t, .row .main > .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .sheet .top { padding: 20px 16px 12px; } .sheet .scroll { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+    .dActs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .dActs #viewAs, .dActs #viewMsg { grid-column: 1 / -1; } .dActs .viewas { padding: 0 8px; }
+    .ask .acts .ubtn { flex: 1 1 auto; justify-content: center; }
+    #arc.list .row .r { flex-basis: 100%; display: flex; gap: 10px; align-items: baseline; justify-content: flex-start; text-align: left; padding-left: 68px; }
   }
 </style>
 </head>
@@ -244,6 +357,7 @@
     <div class="status" id="status"><b></b><span>Loading…</span></div>
   </header>
 
+  <section class="upd" id="upd" hidden aria-live="polite"></section>
   <section class="kpis" id="kpis"></section>
 
   <div class="head">
@@ -262,6 +376,17 @@
   <div class="cards" id="customers"></div>
   <div id="custMore"></div>
   <div class="note" id="orphans" hidden></div>
+  <!-- Add a person (v0.7.62): their own list, emails to their own Gmail, no extension needed. -->
+  <div class="addp">
+    <button type="button" class="viewas" id="addPerson" aria-expanded="false">+ Add a person</button>
+    <form id="personForm" hidden autocomplete="off">
+      <input id="pName" type="text" placeholder="First name" maxlength="60" aria-label="First name">
+      <input id="pEmail" type="email" placeholder="Their Gmail address" aria-label="Their Gmail address" autocapitalize="none">
+      <button type="submit" class="viewas" id="pSave">Add</button>
+      <p class="hint">Ask them first. They get up to 4 emails a day, plus reminders before each auction ends.</p>
+    </form>
+    <span id="pMsg" aria-live="polite"></span>
+  </div>
 
   <div class="cols">
     <div>
@@ -275,6 +400,17 @@
     </div>
   </div>
 
+  <div class="head"><h2>What it’s worth <small id="wCount"></small></h2><small class="status">Real final prices from every ended auction we saved</small></div>
+  <form class="worth" id="wForm" role="search" autocomplete="off">
+    <input id="wq" type="search" placeholder="Brand + model, e.g. Canon IXY 650" aria-label="Brand and model" enterkeyhint="search">
+    <button type="submit">Look up</button>
+  </form>
+  <section class="kpis" id="wTop"></section>
+  <div class="wNote" id="wNote"></div>
+  <div class="seg" id="wKeys" style="margin:12px 0"></div>
+  <div class="list" id="wList" hidden></div>
+  <div class="wNote" id="wMore"></div>
+
   <div class="head"><div class="hl"><h2>Ended auctions <small id="arcCount"></small></h2>
     <div class="vt" role="group" aria-label="View">
       <button data-view="list" aria-label="List" title="List">
@@ -285,6 +421,7 @@
       </button>
     </div></div><small class="status" id="arcWhere"></small></div>
   <section class="kpis" id="arcTop"></section>
+  <div class="climb" id="arcClimb"></div>
   <div class="seg" id="arcSeg" style="margin:0 0 12px"></div>
   <div class="list" id="arc"></div>
   <div id="arcMore"></div>
@@ -304,6 +441,8 @@
       <div class="tmStats" id="tmStats"></div>
     </div>
   </section>
+  <div class="head"><h2>Updates <small id="updVer"></small></h2><small class="status" id="updWhen"></small></div>
+  <div class="list" id="updRow"><div class="empty">Checking…</div></div>
   <div class="head"><h2>Storage <small id="stBudget"></small></h2><small class="status" id="stWhen"></small></div>
   <div class="list" id="storage"><div class="empty">Measuring…</div></div>
   <div class="pcGrid">
@@ -321,8 +460,33 @@
   <aside class="sheet" id="sheet" aria-hidden="true">
     <div class="top">
       <div class="bar"><div class="who" id="dWho"></div><button class="close" id="dClose" aria-label="Close">✕</button></div>
+      <div class="dg" id="dDig" hidden></div>
+      <div class="dActs" id="dActs" hidden>
+        <button type="button" class="viewas" id="viewAs">View as this user ↗</button>
+        <button type="button" class="viewas line" data-ask="link">New Home link</button>
+        <button type="button" class="viewas line danger" data-ask="delete">Delete this person</button>
+        <span id="viewMsg" aria-live="polite"></span>
+      </div>
+      <form class="tools watchFor" id="watchFor" autocomplete="off" hidden>
+        <input id="wLink" type="text" inputmode="url" placeholder="Paste a Buyee link" aria-label="Buyee link" autocapitalize="none">
+        <button type="submit" class="viewas" id="wSave">Watch</button>
+        <span id="wMsg" aria-live="polite"></span>
+      </form>
+      <!-- Asks before a new Home link or a delete (v0.7.66). Outside #dWho, so a refresh never wipes what you typed. -->
+      <form class="ask" id="ask" hidden autocomplete="off" aria-live="polite">
+        <h3 id="askTitle"></h3>
+        <p id="askText"></p>
+        <ol id="askSteps" hidden><li>Press Open Gmail.</li><li>Tick the box above the list. If Gmail offers to select all, press that too.</li><li>Press Delete. Then do the same in Trash.</li></ol>
+        <label id="askType" hidden>Type <b id="askWord"></b> to confirm<input id="askName" type="text" autocapitalize="none" spellcheck="false"></label>
+        <div class="acts">
+          <button type="submit" class="ubtn" id="askGo"></button>
+          <a class="ubtn" id="askGmail" target="_blank" rel="noopener" hidden>Open Gmail ↗</a>
+          <button type="button" class="ubtn ghost" id="askNo">Cancel</button>
+        </div>
+        <span id="askMsg"></span>
+      </form>
       <div class="seg" id="dSeg"></div>
-      <div class="tools"><input id="dq" type="search" placeholder="Search this customer's items" autocomplete="off" style="flex:1;width:auto"></div>
+      <div class="tools" id="dTools"><input id="dq" type="search" placeholder="Search this customer's items" autocomplete="off" style="flex:1;width:auto"></div>
     </div>
     <div class="scroll"><div class="list" id="dList"></div></div>
   </aside>
@@ -330,6 +494,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
+document.addEventListener('touchstart', () => {}, { passive: true }); // iPhone: lets a pressed button show it at once
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const yenText = (n) => '¥' + Math.round(n || 0).toLocaleString('en-US');
 // Settings this viewer picked (theme, currency). Kept in this browser only.
@@ -361,6 +526,8 @@ function applyCur(c) {
 }
 const TZ = 'Asia/Bangkok';
 const time = (d) => d ? new Date(d).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }) : '–';
+// "" today, "Sun " this week, "5 Jan " later: short, so titles get the room (v0.7.67).
+const soonDay = (d) => { const k = (x) => new Date(x).toLocaleDateString('en-CA', { timeZone: TZ }); return k(d) === k(Date.now()) ? '' : new Date(d).toLocaleDateString('en-GB', { timeZone: TZ, ...(new Date(d) - Date.now() < 6 * 864e5 ? { weekday: 'short' } : { day: 'numeric', month: 'short' }) }) + ' '; };
 const day = (d) => d ? new Date(d).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }) : '–';
 const short = (d) => new Date(d).toLocaleDateString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short' });
 const buyee = (id) => 'https://buyee.jp/item/jdirectitems/auction/' + encodeURIComponent(id);
@@ -380,13 +547,14 @@ function ago(d) {
   if (s < 86400) return Math.round(s / 3600) + ' h ago';
   return day(d);
 }
-const EV = { 'item.added': '＋', 'item.ended': '◼︎', 'email.sent': '✉︎' };
-const KIND = { '1h': '1 hour left', '15m': '15 min left', '5m': '5 min left', ended: 'final price', extended: 'extended', jump: 'price jump', 'summary-morning': 'morning summary', 'summary-evening': 'evening summary' };
+const EV = { 'item.relisted': '↻', 'item.added': '＋', 'item.ended': '◼︎', 'email.sent': '✉︎' };
+const DIGESTS = [['morning', '08:00'], ['noon', '11:45'], ['evening', '17:30'], ['night', '22:30']]; // v0.7.40
+const KIND = { '1h': '1 hour left', '15m': '15 min left', '5m': '5 min left', ended: 'final price', extended: 'extended', jump: 'price jump', 'summary-morning': 'morning digest', 'summary-noon': 'midday digest', 'summary-evening': 'evening digest', 'summary-night': 'night digest', move: 'new bid' };
 const PAGE = { cards: 12, shared: 8, feed: 12, arc: 12 };
 
 // What the person has opened or typed stays put when the data refreshes.
 const arc = { items: [], dir: '', filter: 'all', kind: 'all', show: PAGE.arc, view: store.get('arcView', 'list') };
-const ui = { data: null, showCards: PAGE.cards, showShared: PAGE.shared, showFeed: PAGE.feed, detail: null, dFilter: 'live' };
+const ui = { data: null, showCards: PAGE.cards, showShared: PAGE.shared, showFeed: PAGE.feed, detail: null, dFilter: 'live', deleted: new Set() };
 
 function title(href, text) {
   return '<a class="t" href="' + href + '" target="_blank" rel="noopener" title="' + esc(text) + '">' + esc(text) + '</a>';
@@ -402,6 +570,7 @@ function renderTop(d) {
   $('kpis').innerHTML = [
     ['Customers', t.customers, 'main'],
     ['Watching', t.watching, ''],
+    ['Came back', t.back || 0, ''],
     ['Shared auctions', t.shared, ''],
     ['Emails · 24 h', t.emails24h, ''],
     ['Reads today', today.reads || 0, ''],
@@ -420,11 +589,12 @@ function cardHtml(c) {
   return '<button class="card" data-customer="' + esc(c.id || 'none') + '">'
     + '<div class="who">' + avatar(c) + '<div><span class="nm">' + esc(c.name) + '</span><span class="em">' + esc(c.email) + '</span></div></div>'
     + '<div class="big"><div class="n">' + c.watching + '</div><div class="l">watching</div></div>'
-    + '<div class="sub one">Latest added ' + ago(c.lastAdded) + '</div>'
+    + '<div class="sub one">' + (c.back ? c.back + ' came back · ' : '') + 'Latest added ' + ago(c.lastAdded) + (c.terms ? ' · terms v' + esc(c.terms.version) + ' accepted' : '') + '</div>'
     + '<div class="facts">'
     + '<div><b>' + c.emails24h + '</b><span title="last 24 hours">emails</span></div>'
     + '<div><b>' + c.shared + '</b><span>shared</span></div>'
     + (c.errors ? '<div class="bad"><b>' + c.errors + '</b><span>errors</span></div>' : '<div><b>' + c.alertsOff + '</b><span>alerts off</span></div>')
+    + '<div class="pl"><b>' + (c.low || 0) + '</b><span>Low</span></div>'
     + '<div class="pn"><b>' + (c.normal || 0) + '</b><span>Normal</span></div>'
     + '<div class="ph2"><b>' + (c.high || 0) + '</b><span>High</span></div>'
     + '</div>' + nx + '</button>';
@@ -466,13 +636,13 @@ function renderLists(d) {
 
   $('ending').innerHTML = d.endingNext.length ? d.endingNext.map((e) =>
     '<div class="row"><div class="main">' + title(buyee(e.auction), e.title)
-    + '<div class="m one">' + yen(e.price) + ' · ' + plural(e.bids, 'bid') + ' · ' + esc(e.owners.join(', ')) + '</div></div>'
+    + '<div class="m one">' + yen(e.price) + ' · ' + plural(e.bids, 'bid') + (e.back ? ' · comeback' : '') + ' · ' + esc(e.owners.join(', ')) + '</div></div>'
     + '<div class="r"><div class="when">' + left(e.end) + '</div><div class="m">' + time(e.end) + '</div></div></div>'
   ).join('') : '<div class="empty">Nothing is ending.</div>';
 
   const fd = d.feed.slice(0, ui.showFeed);
   $('feed').innerHTML = fd.length ? fd.map((f) => {
-    const what = f.ev === 'email.sent' ? (KIND[f.kind] || f.kind) + ' email' : f.ev === 'item.ended' ? 'ended at ' + yen(f.price) : 'added';
+    const what = f.ev === 'email.sent' ? (KIND[f.kind] || f.kind) + ' email' : f.ev === 'item.ended' ? 'ended at ' + yen(f.price) : f.ev === 'item.relisted' ? 'came back at ' + yen(f.price) : 'added';
     return '<div class="row"><div class="ic">' + (EV[f.ev] || '·') + '</div><div class="main"><span class="t" title="' + esc(f.title) + '">' + esc(f.title) + '</span><div class="m one">' + esc(f.who) + ' · ' + esc(what) + '</div></div><div class="r m">' + time(f.t) + '</div></div>';
   }).join('') : '<div class="empty">No activity in the last 24 hours.</div>';
   more('feedMore', ui.showFeed, d.feed.length, 'feed', 14);
@@ -489,7 +659,7 @@ function renderFoot(d) {
     'Up ' + (up >= 24 ? Math.floor(up / 24) + ' d ' + (up % 24) + ' h' : up + ' h'),
     'Today: ' + (today.reads || 0).toLocaleString('en-US') + ' reads, ' + (today.unchanged || 0).toLocaleString('en-US') + ' unchanged, ' + (today.errors || 0) + ' errors' + (today.slow ? ' · <span class="warn">slowed down by Yahoo</span>' : ''),
     (d.totals.errors24h ? '<span class="' + (Date.now() - ms(d.totals.lastError) < 3600000 ? 'warn' : '') + '">' + plural(d.totals.errors24h, 'error') + ' in the log · 24 h · last at ' + time(d.totals.lastError) + '</span>' : ''),
-    d.rate ? '¥1 = ฿' + d.rate.toFixed(4) : (cur === 'thb' ? '<span class="warn">No exchange rate yet: prices in ¥</span>' : ''),
+    d.rate ? '¥1 = ฿' + d.rate.toFixed(5) + (d.rateInfo && d.rateInfo.source === 'buyee' ? ' · Buyee’s rate, seen ' + time(d.rateInfo.at) : ' · estimate: market +' + ((d.rateInfo && d.rateInfo.markupPct) ?? 5.8) + '% until a Buyee page is opened') : (cur === 'thb' ? '<span class="warn">No exchange rate yet: prices in ¥</span>' : ''),
     'Refreshes every 30 s · this PC only',
   ].filter(Boolean).map((x) => '<span>' + x + '</span>').join('');
 }
@@ -504,6 +674,33 @@ const KIND_ICON = {
   bulk: '<svg class="ki" viewBox="0 0 14 14" aria-label="Bulk lots"><rect x="1" y="1" width="3.5" height="3.5" rx="1"/><rect x="5.25" y="1" width="3.5" height="3.5" rx="1"/><rect x="9.5" y="1" width="3.5" height="3.5" rx="1"/><rect x="1" y="5.25" width="3.5" height="3.5" rx="1"/><rect x="5.25" y="5.25" width="3.5" height="3.5" rx="1"/><rect x="9.5" y="5.25" width="3.5" height="3.5" rx="1"/><rect x="1" y="9.5" width="3.5" height="3.5" rx="1"/><rect x="5.25" y="9.5" width="3.5" height="3.5" rx="1"/></svg>',
   single: '<svg class="ki" viewBox="0 0 14 14" aria-label="Single items"><rect x="2.5" y="2.5" width="9" height="9" rx="2.4"/></svg>',
 };
+// Not sold · no bids → search words + the Buyee Search Builder icon to search it again on Buyee (v0.7.36).
+const APP_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAHIklEQVR42s2ZXWxVWRXHf2ufe+4Htx+35bbCUCCRPnRA40MtMwoJxNEmJJMgoMhD7WReGpFgBN/EjAn6xEMTHg0f1kSTAQYZ0Bcm6sDQJh2rBpgmCIIzINJO2/vV3ra3vefs5QO3zW25/YKWuJOd5pzbc/bv/tfaa629Ljw7BHB4+cMprP0MzOxrBaiurq5T1TeBrar6CmCWGUhF5HNV7VHVP2YymU8L9w1gSwEawNbV1UWy2ezPgYPGmIqXIZ2qjgFngZ+lUqlMMaQUw9XU1KzxPO+SMeZ1ay2AN4fSy8ZW+BsQEYBe3/d3ZzKZf08xSWFxqaurC42Ojl4XkSZVnQTcFQQrBeqJiKuqd621X8tkMhlAnYJzWmPML40x+wtwwZcIV7wx8yJSC8RzudxlwBGA1atXv2KtvQdEphRdzFuNMYgIIoKqzpgvoKQWBPtSIpG4awCstbtFJFpwzAXhHMdBRBgbGyOVSjE4OEgymSSbzWKtJRAIvIiSVkQCvu/vB5h602tFDjv30yIYY0in0wSDQTZv3syWLVuIx+OMjIxw9+5dent7GRoaIhaLYYyhsNmWComIbJ0GVNW18nQbyXxwqko6nWbPnj0cPnyYpqYmwuHw9P9Ya7lz5w5nzpzh9OnTqCrhcBjf95cMCNROX8RisQ+MMd9SVb9UFpmCGx8f5+TJk7S1tS24yrVr12hpaSGdThMOh5eipBURo6o9qVRq66KcRUTIZrOcOnWK1tbWabUuXbrE1atX6e/vp7Kykm3btnHgwAFisRg7d+7kypUr7Nq1i4mJCRzHef7NE4vFPqiurtaqqiqvqqpKi2dNTY0aY/TgwYOqqur7vj5+/Fibm5tVRNQYo67rquM4CmhDQ4N2dnbq1Ojo6FBjjMbjcZ397jmmX2D564ImFhGstbiuS09PD+vXryeXy9Hc3ExXVxe1tbUzwooxhkwmQ0VFBZ2dndTX16OqbN++nZs3bxKNRhdj6hkmNgvFuWw2y44dO9i4cSPGGM6ePUtXVxdr1qwhn8/jeR6+7+P7Pvl8nlgsxtDQEMePH8cYg+M47Nu3j1wuhzFLrzfMQr7neR5NTU2oKtZaLl68SCgUIp/Pl3wmn89TUVHBhx9+SF9fHwCNjY2EQqHnCTkLl1Aiwrp16xARhoeHefLkCa7rzunwqorjOGQyGR4+fAhAPB4nEomsDOCUKgCu684LN9s9QqEQAL7vPxfcogBVlfv37wMQjUZpaGiYDhtzKT45OcnatWvZtGkTqsqjR48YHR2d85nnBrTWEgqF6OzsnN6tbW1t05lhttOLCMFgkGw2S2trKxUVFYgIH12/ju/7FGq+5QUsKyuju7ubGzduICI0Nzdz9OhRBgcHyefzOI4zPVWV/v5+3njjmxw5cgTU8vBJknMX3qOysnypKW/xPghw7NgxPM/DWsuJEydob28nFouRSqVIJpMkk0lEhEOHDnHx4nusioTwxXD79z9lLPkIK2EM+lzlzYK5OBAIkEwmaWlpoaOjY/r+wMAA3d3d9PX1EYvFaGxspL6+fvrzvj//gnjvO3T9N8h3TkeZ8CHsgm8XH6gXBThVAyYSCfbu3Ut7ezsbNmyYc4XU8Cj9f3qH9Z+247kOsVU+f/lngP2/LmfCE8Kuzgc5A9ABCIfD3xeRTYWa0My1m6PRKLdu3eL8+fMkEgkikch0KMlms9y7d49z597lBz/8Ef+4/j7f+7ohIJbhcdiyzvLV9R6XbrtMeIagM2cBqoXS70kulzu1aAWLlZycnGRkZIRIJEJtbS3l5eXkcjkGBgYYHh6mLBph1EbZvWWc376VRYCxSVhdTpGSc5p78bm41PB9n0AgQDweJxwOk0gkePDgAX19fRhjiMfjuKEIqyMe738SpOU3ZSiwKgiJEfhGg8f5t0cIBZRcXgqnomXYxbPN7XkeqorrukQiEYLBIMDT+9biWYiXKZfmhMwSDig5D+YLj2YZugJYa0umP8+H2jItreSrHr9rHSHgwHyZc7n7Lc/mcR9qSij5eRqav+zx3a9MkBkXAmZ+QH2ZkL7CF2JPD7lDYwbHzA0QKOTQgaJD84oMz4eaqHKlN8ibv6rg7ddzdD1wuXonSHl4RlzUgusMFh87e0SkZaXN7VmoWqV8/FmAj/5VRsCBspDO9kEtiPb3YhNfVtWJwvWKmtu3EA0q8TKlMlJyKaOqFrgwBeik0+mHwGkRMUUttxUbVp+qWSJI5wtB+kIqlfoEcKYahQY4Zq29IyIukF9pJUvtJRFxrbX/cV33x1PWnNHArKys/KIx5g8isrkQ17yldLteoJvlFPLvZ9ba3el0+nZxA5NZkFWO45xQ1bcKar6MFrCq6ruBQOAnQ0NDfYV6wC/V2p3uDVdXV79qrf22iLymqmsK/qnLqKYFBkXkb77vX85kMjdLNdH5P/oZwpT68v8Deom3Y4NcxQ0AAAAASUVORK5CYII=';
+// One item's climb: "¥1 start · 1 day ¥3,200 → 1 h ¥7,800 → 5 min ¥9,000 → final ¥9,100" (v0.7.43).
+const pathLine = (a) => !a.sold || (a.start_yen || 0) > 1000 || a.price_1h_before == null ? '' :
+  '<div class="path">' + esc(yenText(a.start_yen || 1)) + ' start · ' + [['1 day', a.price_1d_before], ['1 h', a.price_1h_before], ['5 min', a.price_5m_before]].filter(([, v]) => v != null).map(([l, v]) => l + ' ' + esc(yen(v))).join(' → ') + ' → final <b>' + esc(yen(a.final_yen)) + '</b></div>';
+// Bid steps we saw near the end (v0.7.50): a small step line and what the last hour / 5 minutes added.
+function spark(a) {
+  const p = a.spark;
+  if (!p || p.length < 2) return '';
+  const W = 96, H = 24, t0 = p[0][0];
+  const ys = p.map((x) => x[1]), lo = Math.min(...ys), hi = Math.max(...ys);
+  // Square-root time: the last hour gets as much room as the hours before it, where the bids are.
+  const X = (t) => (t0 === 0 ? W : (1 - Math.sqrt(t / t0)) * W).toFixed(1);
+  const Y = (v) => (hi === lo ? H / 2 : H - 2 - ((v - lo) / (hi - lo)) * (H - 4)).toFixed(1);
+  let d = 'M' + X(p[0][0]) + ' ' + Y(p[0][1]);
+  for (let i = 1; i < p.length; i++) d += ' H' + X(p[i][0]) + ' V' + Y(p[i][1]);
+  return '<svg class="spk" viewBox="0 0 96 24" aria-hidden="true"><path d="' + d + ' H' + W + '"/></svg>';
+}
+function lateLine(a) {
+  const l = a.late;
+  if (!l || !a.sold) return '';
+  const part = (w, label) => (w ? '<span class="nw">' + label + ' <b>+' + esc(yen(w.add)) + '</b></span>' + (w.bids != null ? ' · <span class="nw">' + plural(w.bids, 'bid') + '</span>' : '') : '');
+  const bits = [part(l.h1, 'last hour')].filter(Boolean); // not "last 5 min": auto-extend makes it 0
+  if (!bits.length) return '';
+  return '<div class="path late">' + spark(a) + '<span>Near the end: ' + bits.join(' &nbsp;·&nbsp; ') + '</span></div>';
+}
+const again = (a) => a.sold || !a.keyword ? '' : '<a class="again" href="https://buyee.jp/item/search/query/' + encodeURIComponent(a.keyword) + '" target="_blank" rel="noopener" title="Search Buyee again for these words"><img alt="" src="' + APP_ICON + '"><span>' + esc(a.keyword) + '</span></a>';
 const median = (a) => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; };
 // ---- Storage budget (v0.7.27) ----
 const size = (b) => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
@@ -546,21 +743,34 @@ function renderArc() {
   const fl = arc.filter;
   // The 4 numbers follow the chosen filter (v0.7.32).
   const kindOk = (a) => arc.kind === 'all' || (arc.kind === 'bulk') === isBulk(a);
-  const shown = all.filter((a) => (fl === 'all' || (fl === 'sold' && a.sold) || (fl === 'unsold' && !a.sold) || (fl.startsWith('c:') && (a.category || 'Other') === fl.slice(2))) && kindOk(a));
+  const lowStart = (a) => (a.start_yen || 0) <= 1000;
+  const shown = all.filter((a) => (fl === 'all' || (fl === 'sold' && a.sold) || (fl === 'unsold' && !a.sold) || (fl === 'low' && lowStart(a)) || (fl.startsWith('c:') && (a.category || 'Other') === fl.slice(2))) && kindOk(a));
   const sold = shown.filter((a) => a.sold);
   $('arcCount').textContent = all.length ? all.length : '';
   $('arcWhere').textContent = arc.dir ? 'Saved in ' + arc.dir + (arc.photoMB != null ? ' · photos ' + arc.photoMB + ' MB' : '') : '';
   $('arcTop').innerHTML = all.length ? [
-    [sold.length + ' / ' + shown.length, 'sold' + (fl === 'all' ? '' : ' · ' + (fl === 'sold' ? 'Sold' : fl === 'unsold' ? 'Not sold' : fl.slice(2))) + (arc.kind === 'all' ? '' : ' · ' + (arc.kind === 'bulk' ? 'bulk lots' : 'single items'))],
+    [sold.length + ' / ' + shown.length, 'sold' + (fl === 'all' ? '' : ' · ' + (fl === 'sold' ? 'Sold' : fl === 'unsold' ? 'Not sold' : fl === 'low' ? 'Low start' : fl.slice(2))) + (arc.kind === 'all' ? '' : ' · ' + (arc.kind === 'bulk' ? 'bulk lots' : 'single items'))],
     [yen(median(sold.map((a) => a.final_yen))), 'median sold price'],
     [yen(sold.reduce((t, a) => t + a.final_yen, 0)), 'total sold value'],
     [sold.length ? Math.round(sold.reduce((t, a) => t + a.bids, 0) / sold.length) : 0, 'bids per sold item'],
   ].map(([n, l]) => '<div class="kpi"><div class="n">' + esc(n) + '</div><div class="l">' + l + '</div></div>').join('') : '';
   const cats = [...new Set(all.map((a) => a.category || 'Other'))].sort((x, y) => all.filter((a) => a.category === y).length - all.filter((a) => a.category === x).length);
-  $('arcSeg').innerHTML = all.length ? [['all', 'All'], ['sold', 'Sold'], ['unsold', 'Not sold'], ...cats.map((c) => ['c:' + c, c + ' · ' + all.filter((a) => (a.category || 'Other') === c).length])]
+  $('arcSeg').innerHTML = all.length ? [['all', 'All'], ['sold', 'Sold'], ['unsold', 'Not sold'], ['low', 'Low start · ¥1–1,000'], ...cats.map((c) => ['c:' + c, c + ' · ' + all.filter((a) => (a.category || 'Other') === c).length])]
     .map(([k, l]) => '<button data-arc="' + esc(k) + '" class="' + (arc.filter === k ? 'on' : '') + '"' + (arc.filter === k ? ' title="Click again: bulk lots → single items → all"' : '') + '>' + (arc.filter === k ? KIND_ICON[arc.kind] : '') + esc(l) + '</button>').join('') : '';
   const f = arc.filter;
   const list = shown;
+  // How low-start auctions climb (v0.7.43): share of the final price 1 day, 1 hour and 5 min before the end.
+  const climbers = shown.filter((a) => a.sold && lowStart(a) && a.final_yen > 0 && a.price_1h_before != null);
+  const share = (k) => { const v = climbers.filter((a) => a[k] != null).map((a) => a[k] / a.final_yen); return v.length ? Math.round(100 * median(v)) + '%' : '–'; };
+  // The last hour (v0.7.52): how many bids and how much of the price come near the end. Not the last
+  // 5 minutes: with auto-extend an auction only ends after 5 minutes without a bid, so that is always 0.
+  const lateH = shown.filter((a) => a.sold && a.final_yen > 0 && a.late && a.late.h1 && a.late.h1.bids != null);
+  const lateTxt = lateH.length >= 3
+    ? 'In the last hour (' + lateH.length + ' auctions we saw then): the middle auction got <b>' + plural(Math.round(median(lateH.map((a) => a.late.h1.bids))), 'bid') + '</b> and <b>+' + Math.round(100 * median(lateH.map((a) => a.late.h1.add / a.final_yen))) + '%</b> of its final price.'
+    : '';
+  $('arcClimb').innerHTML = [climbers.length >= 3
+    ? 'How low-start auctions climb (' + climbers.length + ' sold): <b>' + share('price_1d_before') + '</b> of the final price a day before · <b>' + share('price_1h_before') + '</b> an hour before · <b>' + share('price_5m_before') + '</b> 5 minutes before.'
+    : '', lateTxt].filter(Boolean).join('<br>');
   document.querySelectorAll('[data-view]').forEach((b) => { b.classList.toggle('on', b.dataset.view === arc.view); b.setAttribute('aria-pressed', b.dataset.view === arc.view); });
   $('arc').className = arc.view === 'grid' && list.length ? 'grid' : 'list';
   const photo = (a) => {
@@ -571,6 +781,7 @@ function renderArc() {
     $('arc').innerHTML = list.slice(0, arc.show).map((a) => '<div class="tile">' + photo(a) + '<div class="body">'
       + title(buyee(a.auction_id), a.product || a.title_en || a.title_ja)
       + '<div class="m one">' + esc(a.category || 'Other') + ' · ' + endedAt(a.ended_at) + '</div>'
+      + pathLine(a) + lateLine(a) + again(a)
       + '<div class="foot">' + (a.sold ? '<span class="price">' + yen(a.final_yen) + '</span><span class="m">' + plural(a.bids, 'bid') + '</span>' : '<span class="ns">Not sold · no bids</span>') + '</div>'
       + '</div></div>').join('');
     return more('arcMore', arc.show, list.length, 'arc', 24);
@@ -582,11 +793,83 @@ function renderArc() {
     const price = a.sold ? '<div class="price">' + yen(a.final_yen) + '</div><div class="m">' + plural(a.bids, 'bid') + (a.start_yen ? ' · from ' + (yen(a.start_yen).replace(/[^\d]/g, '') === '0' ? '¥' + a.start_yen : yen(a.start_yen)) : '') + '</div>'
       : '<div class="ns">Not sold · no bids</div><div class="m">asked ' + yen(a.final_yen) + '</div>';
     return '<div class="row">' + ph + '<div class="main">' + title(buyee(a.auction_id), a.product || a.title_en || a.title_ja)
-      + sum + '<div class="m one">' + esc(a.category || 'Other') + ' · ended ' + endedAt(a.ended_at) + (a.price_source === 'last seen' ? ' · last price seen' : '') + '</div></div>'
+      + sum + pathLine(a) + lateLine(a) + again(a) + '<div class="m one">' + esc(a.category || 'Other') + ' · ended ' + endedAt(a.ended_at) + (a.price_source === 'last seen' ? ' · last price seen' : '') + '</div></div>'
       + '<div class="r">' + price + '</div></div>';
   }).join('') : '<div class="empty">' + (all.length ? 'Nothing in this filter.' : 'No ended auctions saved yet. They appear here when auctions end.') + '</div>';
   more('arcMore', arc.show, list.length, 'arc', 24);
 }
+// ---- What it's worth (v0.7.49): search the price archive by brand + model ----
+const worth = { d: null, q: store.get('worthQ', ''), seq: 0, timer: 0 };
+function renderWorth() {
+  const d = worth.d;
+  if (!d || !d.q) {
+    $('wCount').textContent = '';
+    $('wTop').innerHTML = '';
+    $('wNote').innerHTML = 'Type a brand and model to see what it really sold for: the middle price, the usual range and every sale with its photo.';
+    $('wKeys').innerHTML = '';
+    $('wList').hidden = true;
+    $('wMore').textContent = '';
+    return;
+  }
+  const s = d.stats;
+  // Baht at the rate the lookup used (today's Buyee rate), else yen.
+  const rate = d.rate || (ui.data && ui.data.rate);
+  const yen = (n) => (cur === 'thb' && rate ? '฿' + Math.round((n || 0) * rate).toLocaleString('en-US') : yenText(n));
+  $('wCount').textContent = d.n ? d.n + ' found' : '';
+  $('wTop').innerHTML = s ? [
+    [yen(s.yen.median), 'middle price · half sold for less, half for more', 'main'],
+    [yen(s.yen.low) + '–' + yen(s.yen.high), 'usual range · the middle half of sales', 'rng'],
+    [d.sold + ' / ' + d.n, 'sold' + (d.unsold ? ' · ' + d.unsold + ' had no bids' : ''), ''],
+    [yen(s.yen.min) + '–' + yen(s.yen.max), 'cheapest and highest', 'rng'],
+  ].map(([n, l, c]) => '<div class="kpi ' + c + '"><div class="n">' + esc(n) + '</div><div class="l">' + l + '</div></div>').join('') : '';
+  const notes = [];
+  if (!d.n) notes.push('Nothing found for “' + esc(d.q) + '”. Try fewer words, or only the model (like “IXY 650”).');
+  else if (!s) notes.push('Found ' + d.n + ', but none of them sold. Nobody bid at the asked price.');
+  else if (s.n < 5) notes.push('Only ' + s.n + ' sold so far, so take the range as a first hint.');
+  if (d.lowStart && s) notes.push('Low starts (¥1–1,000): <b>' + d.lowStart.n + '</b> sold, middle price <b>' + esc(yen(d.lowStart.yen.median)) + '</b>.');
+  if (cur === 'thb' && d.rate) notes.push('Baht at today’s Buyee rate (¥1 = ฿' + d.rate.toFixed(5) + '), so old and new sales compare fairly.');
+  $('wNote').innerHTML = notes.join(' ');
+  $('wKeys').innerHTML = d.keywords && d.keywords.length > 1 ? d.keywords.map((k) => '<button data-wq="' + esc(k.k) + '">' + esc(k.k) + ' · ' + k.n + '</button>').join('') : '';
+  const items = d.items || [];
+  $('wList').hidden = !items.length;
+  $('wList').innerHTML = items.map((a) => {
+    const ph = a.img ? '<button class="phb" data-full="' + esc(a.img) + '" data-cap="' + esc(a.product) + '" aria-label="Show the full photo"><img class="ph" loading="lazy" alt="" src="' + esc(a.img) + '"></button>' : '<div class="ph">' + esc((a.category || '?').slice(0, 2)) + '</div>';
+    const price = a.sold ? '<div class="price">' + yen(a.final_yen) + '</div><div class="m">' + plural(a.bids, 'bid') + (a.start_yen ? ' · from ' + yenText(a.start_yen) : '') + '</div>'
+      : '<div class="ns">Not sold · no bids</div><div class="m">asked ' + yen(a.final_yen) + '</div>';
+    return '<div class="row">' + ph + '<div class="main">' + title(a.buyee_url, a.product) + '<div class="m one">' + esc(a.category || 'Other') + ' · ended ' + endedAt(a.ended_at) + '</div></div><div class="r">' + price + '</div></div>';
+  }).join('');
+  $('wMore').textContent = d.n > items.length ? 'Showing the newest ' + items.length + ' of ' + d.n + '. Add a word to narrow it down.' : '';
+}
+async function lookupWorth(q) {
+  worth.q = String(q || '').trim();
+  store.set('worthQ', worth.q);
+  const my = ++worth.seq;
+  if (!worth.q) { worth.d = null; renderWorth(); return; }
+  try {
+    const r = await fetch('/monitor/worth?q=' + encodeURIComponent(worth.q), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (my !== worth.seq) return; // a newer search is on its way
+    worth.d = d;
+  } catch (e) {
+    if (my !== worth.seq) return;
+    worth.d = { q: worth.q, n: 0, sold: 0, unsold: 0, stats: null, items: [], keywords: [] };
+    $('wNote').textContent = 'The lookup is not answering right now (' + e.message + ').';
+    return;
+  }
+  renderWorth();
+}
+$('wForm').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(worth.timer); lookupWorth($('wq').value); });
+$('wq').addEventListener('input', () => { clearTimeout(worth.timer); worth.timer = setTimeout(() => lookupWorth($('wq').value), 350); });
+document.addEventListener('click', (e) => {
+  const k = e.target.closest('[data-wq]');
+  if (!k) return;
+  $('wq').value = k.dataset.wq;
+  lookupWorth(k.dataset.wq);
+});
+$('wq').value = worth.q;
+lookupWorth(worth.q);
+
 async function loadArc() {
   try {
     const r = await fetch('/monitor/archive', { cache: 'no-store' });
@@ -605,6 +888,7 @@ function render() {
   const d = ui.data;
   if (!d) return;
   renderArc();
+  renderWorth();
   renderTop(d);
   renderCustomers(d);
   renderLists(d);
@@ -616,10 +900,17 @@ const FILTERS = [['live', 'Watching'], ['off', 'Alerts off'], ['ended', 'Ended �
 function renderDetail() {
   const dt = ui.detail;
   if (!dt) return;
+  $('dSeg').hidden = $('dTools').hidden = Boolean(dt.gone);
+  $('dActs').hidden = $('dDig').hidden = Boolean(dt.gone) || dt.id === 'none';
+  if (dt.gone) { $('dWho').innerHTML = $('dList').innerHTML = ''; return; }
   const c = (ui.data && (ui.data.customers.find((x) => (x.id || 'none') === dt.id) || (dt.id === 'none' && ui.data.orphans))) || { name: 'Customer', email: '' };
-  $('dWho').innerHTML = avatar(c) + '<div><span class="nm">' + esc(c.name || 'No owner') + '</span><span class="em">' + esc(c.email || 'items from before sign-in') + (c.level ? ' · priority ' + esc(c.level) : '') + '</span>'
-    + (dt.id !== 'none' ? '<span class="em">Summary email: <a style="color:var(--accent)" target="_blank" href="/summary/preview/' + encodeURIComponent(dt.id) + '?slot=morning">morning</a> · <a style="color:var(--accent)" target="_blank" href="/summary/preview/' + encodeURIComponent(dt.id) + '?slot=evening">evening</a>'
-      + ' · Send test: <button class="send" data-send="morning">morning</button> <button class="send" data-send="evening">evening</button> <span id="sendMsg"></span></span>' : '') + '</div>';
+  $('dWho').innerHTML = avatar(c) + '<div><span class="nm">' + esc(c.name || 'No owner') + '</span><span class="em">' + esc(c.email || 'items from before sign-in') + (c.level ? ' · priority ' + esc(c.level) : '') + '</span></div>';
+  // Made once per person, so the refresh never wipes a blinking button or its answer (v0.7.67).
+  if ($('dDig').dataset.for !== dt.id) {
+    $('dDig').dataset.for = dt.id;
+    $('dDig').innerHTML = dt.id === 'none' ? '' : '<span>See digest</span>' + DIGESTS.map(([k, l]) => '<a class="send" target="_blank" href="/summary/preview/' + encodeURIComponent(dt.id) + '?slot=' + k + '">' + l + '</a>').join('')
+      + '<span>Send a test</span>' + DIGESTS.map(([k, l]) => '<button type="button" class="send" data-send="' + k + '">' + l + '</button>').join('') + '<span id="sendMsg" aria-live="polite"></span>';
+  }
   const items = dt.items || [];
   const live = (i) => i.status === 'new' || i.status === 'running';
   const tests = { live: (i) => live(i) && i.alerts, off: (i) => live(i) && !i.alerts, ended: (i) => i.status === 'ended', all: () => true };
@@ -638,22 +929,28 @@ function renderDetail() {
     ).join('') : '<div class="empty">No emails kept yet. Copies are kept from v0.7.22 on.</div>';
     return;
   }
+  const chipsOf = (i) => { // a line of their own: on a phone the last one was cut in half
+    const t = [i.back && 'comeback', sharedSet.has(i.auction) && 'shared', live(i) && !i.alerts && 'alerts off', i.status === 'error' && 'error'].filter(Boolean);
+    return t.length ? '<div class="chips">' + t.map((x) => '<span class="chip">' + x + '</span>').join('') + '</div>' : '';
+  };
   const sharedSet = new Set((ui.data ? ui.data.shared : []).map((s) => s.auction));
   const rows = items.filter(tests[ui.dFilter]).filter((i) => !q || (i.title + ' ' + i.auction).toLowerCase().includes(q));
   $('dList').innerHTML = rows.length ? rows.map((i) =>
     '<div class="row">' + (i.img ? '<button class="phb" data-full="' + esc(i.img) + '" data-cap="' + esc(i.title) + '" aria-label="Show the full photo"><img class="ph sm" loading="lazy" alt="" src="' + esc(i.img) + '"></button>' : '<div class="ph sm"></div>')
     + '<div class="main">' + title(buyee(i.auction), i.title)
-    + '<div class="m one">' + yen(i.price) + ' · ' + plural(i.bids, 'bid') + ' · ' + esc(i.auction)
-    + (sharedSet.has(i.auction) ? '<span class="tag">shared</span>' : '') + (live(i) && !i.alerts ? '<span class="tag off">alerts off</span>' : '') + (i.status === 'error' ? '<span class="tag off">error</span>' : '') + '</div></div>'
-    + (live(i) && i.id ? '<div class="prio">' + ['normal', 'high'].map((p) => '<button class="p ' + p + (i.prio === p ? ' on' : '') + '" data-item="' + esc(i.id) + '" data-p="' + p + '">' + (i.prio === p ? '✓ ' : '') + (p === 'high' ? 'High' : 'Normal') + '</button>').join('') + '</div>' : '')
-    + '<div class="r">' + (live(i) ? '<div class="when">' + left(i.end) + '</div><div class="m">' + day(i.end) + ' ' + time(i.end) + '</div>' : '<div class="m">' + (i.status === 'ended' ? 'ended ' + day(i.end) : i.status) + '</div>') + '</div></div>'
+    + '<div class="m one">' + yen(i.price) + ' · ' + plural(i.bids, 'bid') + ' · ' + esc(i.auction) + '</div>' + chipsOf(i) + '</div>'
+    + (live(i) && i.id ? '<div class="prio">' + ['low', 'normal', 'high'].map((p) => '<button class="p ' + p + (i.prio === p ? ' on' : '') + '" aria-pressed="' + (i.prio === p) + '" data-item="' + esc(i.id) + '" data-p="' + p + '">' + ({ low: 'Low', normal: 'Normal', high: 'High' })[p] + '</button>').join('') + '</div>' : '')
+    + '<div class="r">' + (live(i) && !i.end ? '<div class="m">Reading…</div>' : live(i) ? '<div class="when">' + left(i.end) + '</div><div class="m" title="' + day(i.end) + ' ' + time(i.end) + '">' + soonDay(i.end) + time(i.end) + '</div>' : '<div class="m">' + (i.status === 'ended' ? 'ended ' + day(i.end) : i.status) + '</div>') + '</div></div>'
   ).join('') : '<div class="empty">Nothing here.</div>';
 }
 
 async function openDetail(id) {
+  closeAsk();
   ui.detail = { id, loading: true, items: [] };
   ui.dFilter = 'live';
   $('dq').value = '';
+  $('watchFor').hidden = id === 'none';
+  $('wLink').value = $('wMsg').textContent = $('viewMsg').textContent = '';
   document.body.classList.add('locked');
   $('detail').classList.add('open');
   $('sheet').setAttribute('aria-hidden', 'false');
@@ -662,13 +959,27 @@ async function openDetail(id) {
     const r = await fetch('/monitor/customer/' + encodeURIComponent(id), { cache: 'no-store' });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
-    if (ui.detail && ui.detail.id === id) ui.detail = { id, items: j.items };
+    if (ui.detail && ui.detail.id === id) ui.detail = { id, items: j.items, emails: j.emails || [] }; // emails kept too (fix v0.7.41)
   } catch (e) {
     if (ui.detail && ui.detail.id === id) ui.detail = { id, error: e.message, items: [] };
   }
   renderDetail();
 }
+// Re-read the open sheet quietly, so changes made elsewhere (an email button on a phone) show up (v0.7.41).
+async function refreshDetail() {
+  const id = ui.detail && !ui.detail.loading && !ui.detail.gone && ui.detail.id;
+  if (!id) return;
+  try {
+    const r = await fetch('/monitor/customer/' + encodeURIComponent(id), { cache: 'no-store' });
+    const j = await r.json();
+    if (!r.ok || !ui.detail || ui.detail.id !== id) return;
+    ui.detail.items = j.items;
+    ui.detail.emails = j.emails || [];
+    renderDetail();
+  } catch {}
+}
 function closeDetail() {
+  closeAsk();
   ui.detail = null;
   document.body.classList.remove('locked');
   $('detail').classList.remove('open');
@@ -722,18 +1033,113 @@ async function load() {
     const r = await fetch('/monitor/data', { cache: 'no-store' });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
+    d.customers = d.customers.filter((c) => !ui.deleted.has(c.id)); // the server may still hold the last 5 seconds
     ui.data = d;
     render();
-    if (ui.detail && !ui.detail.loading) renderDetail();
+    if (ui.detail && !ui.detail.loading) refreshDetail();
   } catch (e) {
     $('status').className = 'status down';
     $('status').innerHTML = '<b></b><span>Can’t reach the server: ' + esc(e.message) + '</span>';
   }
 }
 load();
-setInterval(load, 30000);
+// Live numbers (v0.7.41): every 10 seconds, at once after a click here, and when you come back to the tab.
+setInterval(() => { if (!document.hidden) load(); }, 10000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); loadArc(); } });
 loadArc();
 setInterval(loadArc, 5 * 60000);
+// ---- Updates from the phone (v0.7.45) ----
+// The Install button only asks; the Windows task "Buyee Watch update" installs within a minute
+// (snapshot, copy, restart, check, and back to the snapshot by itself if the new version does not start).
+const upd = { d: null, ask: '', down: 0, timer: 0 };
+const agoUpd = (iso) => { const s = Math.round((Date.now() - Date.parse(iso)) / 1000); return s < 60 ? s + ' s ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : time(iso); };
+// How long an install from the phone took, e.g. " · took 1 min 20 s" (v0.7.46).
+function took(st) {
+  const ms = Date.parse(st.at) - Date.parse(st.started);
+  if (!st.started || !(ms > 0) || ms > 3600e3) return '';
+  const sec = Math.round(ms / 1000);
+  return ' · took ' + (sec >= 60 ? Math.floor(sec / 60) + ' min ' : '') + (sec % 60) + ' s';
+}
+function renderUpdate() {
+  const d = upd.d, box = $('upd');
+  if (!d) {
+    if (upd.down) { box.hidden = false; box.innerHTML = '<div class="uh"><h3>Restarting the server…</h3></div><div class="steps"><i class="on"></i><i class="on"></i><i class="now"></i></div><div class="m">This page comes back by itself in about a minute.</div>'; }
+    return;
+  }
+  const st = d.status || {}, w = d.waiting, ready = d.runner && d.runner.ready;
+  const running = !!d.requested || st.state === 'running';
+  const fresh = st.at && Date.now() - Date.parse(st.at) < 2 * 3600e3;
+  $('updVer').textContent = 'v' + d.version;
+  $('updWhen').textContent = ready ? 'install from the phone: ready' : 'install from the phone: not set up';
+  // Top card: only when there is something to do or to know.
+  let h = '';
+  if (running) {
+    const step = d.requested ? 0 : (st.step || 0);
+    h = '<div class="uh"><h3>' + (st.action === 'rollback' || (d.requested && d.requested.action === 'rollback') ? 'Going back…' : 'Installing v' + esc((d.requested && d.requested.to) || st.to || '') + '…') + '</h3></div>'
+      + '<div class="steps">' + [1, 2, 3].map((n) => '<i class="' + (step > n ? 'on' : step === n ? 'now' : n === 1 && !step ? 'now' : '') + '"></i>').join('') + '</div>'
+      + '<div class="m">' + esc(d.requested ? (ready ? 'Asked. The PC starts within a minute.' : 'Asked, but install from the phone is not set up on the PC yet.') : st.message || '') + '</div>';
+  } else if (w) {
+    const n = w.notes;
+    h = '<div class="uh"><h3>Update ready · v' + esc(w.version) + '</h3><span class="m">now v' + esc(d.version) + ' · ' + w.files + ' files</span></div>'
+      + (n ? '<div class="m">' + esc(n.title) + '</div><ul>' + n.points.map((p) => '<li>' + esc(p.length > 160 ? p.slice(0, 157) + '…' : p) + '</li>').join('') + (n.more ? '<li class="m">and ' + n.more + ' more</li>' : '') + '</ul>' : '')
+      + (fresh && st.state && st.state !== 'done' ? '<div class="warnTxt">' + esc(st.message || '') + '</div>' : '')
+      + '<div class="acts">' + (upd.ask === 'install'
+        ? '<button class="ubtn" data-upd="install">Install now</button><button class="ubtn ghost" data-upd="cancel">Cancel</button><span class="m">The server restarts for about a minute. A snapshot is taken first.</span>'
+        : '<button class="ubtn" data-upd="ask-install"' + (ready ? '' : ' disabled') + '>Install v' + esc(w.version) + '</button>' + (ready ? '' : '<span class="m">Not set up yet: on the PC, double-click remote-update.cmd once.</span>')) + '</div>';
+  } else if (fresh && st.state && st.state !== 'nothing') {
+    const ok = st.state === 'done';
+    h = '<div class="uh"><h3 class="' + (ok ? 'okTxt' : 'warnTxt') + '">' + esc(st.message || '') + '</h3><button class="ubtn ghost" data-upd="hide">OK</button></div>'
+      + '<div class="m">' + esc(time(st.at)) + (st.from && st.to && st.from !== st.to ? ' · v' + esc(st.from) + ' → v' + esc(st.to) : '') + took(st) + '</div>';
+    try { if (localStorage.getItem('bw.updSeen') === st.at) h = ''; } catch {}
+  }
+  box.hidden = !h;
+  box.innerHTML = h;
+  // Row under Server health: always there, with Roll back.
+  const last = (d.installed || [])[0];
+  $('updRow').innerHTML = '<div class="row"><div class="main"><span class="t">Buyee Watch v' + esc(d.version) + '</span><div class="m">'
+    + (last ? 'Installed ' + esc(last.when) : 'Install date unknown') + ' · ' + (ready ? 'install from the phone: ready, checked ' + esc(agoUpd(d.runner.seen)) : 'install from the phone: not set up (remote-update.cmd)') + '</div></div>'
+    + '<div class="r">' + (upd.ask === 'rollback'
+      ? '<button class="send" data-upd="rollback">Yes, go back</button> <button class="send" data-upd="cancel">Cancel</button>'
+      : '<button class="send" data-upd="ask-rollback"' + (ready && !running ? '' : ' disabled') + '>Roll back</button>') + '</div></div>'
+    + (upd.ask === 'rollback' ? '<div class="row"><div class="main"><div class="m">Goes back to the version before v' + esc(d.version) + ' (code only; your data stays). The server restarts for about a minute.</div></div></div>' : '')
+    // Earlier installs (v0.7.46), newest first.
+    + ((d.installed || []).length > 1 ? '<div class="row"><div class="main"><div class="m">Earlier: ' + d.installed.slice(1, 4).map((x) => 'v' + esc(x.version) + ' on ' + esc(x.when)).join(' · ') + '</div></div></div>' : '');
+}
+async function loadUpdate() {
+  clearTimeout(upd.timer);
+  try {
+    const r = await fetch('/monitor/update', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    upd.d = await r.json();
+    upd.down = 0;
+  } catch (e) {
+    // During the restart the server does not answer for a while: that is expected.
+    const was = upd.d && (upd.d.requested || (upd.d.status && upd.d.status.state === 'running'));
+    if (was || upd.down) { upd.d = null; upd.down++; }
+  }
+  renderUpdate();
+  const busy = upd.down || (upd.d && (upd.d.requested || (upd.d.status && upd.d.status.state === 'running')));
+  upd.timer = setTimeout(loadUpdate, busy ? 3000 : 30000);
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-upd]');
+  if (!b) return;
+  const a = b.dataset.upd;
+  if (a === 'ask-install' || a === 'ask-rollback') { upd.ask = a.slice(4); renderUpdate(); return; }
+  if (a === 'cancel') { upd.ask = ''; renderUpdate(); return; }
+  if (a === 'hide') { try { localStorage.setItem('bw.updSeen', upd.d.status.at); } catch {} renderUpdate(); return; }
+  b.disabled = true;
+  try {
+    const r = await fetch('/monitor/update/' + a, { method: 'POST', headers: { 'X-Buyee-Watch': 'monitor' } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+  } catch (err) {
+    alert('Not started: ' + err.message);
+  }
+  upd.ask = '';
+  loadUpdate();
+});
+loadUpdate();
 loadStorage();
 setInterval(loadStorage, 5 * 60000);
 // Blue Normal / High buttons on each item in a customer's sheet (v0.7.21).
@@ -746,12 +1152,161 @@ document.addEventListener('click', async (e) => {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
     const it = (ui.detail.items || []).find((x) => x.id === d.id);
+    // Move the count on the customer's card at once, then read the real numbers (v0.7.41).
+    const c = ui.data && ui.data.customers.find((x) => x.id === ui.detail.id);
+    if (it && c && it.prio !== d.prio && it.alerts !== false) { c[it.prio] = Math.max(0, (c[it.prio] || 0) - 1); c[d.prio] = (c[d.prio] || 0) + 1; }
+    if (it && c && it.alerts === false) { c.alertsOff = Math.max(0, (c.alertsOff || 0) - 1); c.watching = (c.watching || 0) + 1; c[d.prio] = (c[d.prio] || 0) + 1; }
     if (it) { it.prio = d.prio; it.alerts = true; }
     renderDetail();
+    render();
+    load();
   } catch (err) {
     b.disabled = false;
     b.title = 'Not saved: ' + err.message;
   }
+});
+
+// "View as this user" (v0.7.58): their Home page, look-only, in a new tab. The tab opens at once
+// (so the phone does not block it) and the button blinks until the link is ready.
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('#viewAs');
+  if (!b || !ui.detail) return;
+  const win = window.open('about:blank', '_blank');
+  b.classList.add('blink');
+  b.disabled = true;
+  try {
+    const r = await fetch('/monitor/viewas/' + encodeURIComponent(ui.detail.id), { cache: 'no-store' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
+    if (win) win.location = d.url; else location.href = d.url;
+    $('viewMsg').textContent = 'Opened ✓';
+  } catch (err) {
+    if (win) win.close();
+    $('viewMsg').textContent = 'Could not open: ' + err.message;
+  } finally {
+    b.classList.remove('blink');
+    b.disabled = false;
+  }
+});
+
+// Add a person, and watch an auction for them (v0.7.62). Both buttons blink until the server has saved it.
+async function savePost(btn, msg, url, body) {
+  btn.classList.add('blink');
+  btn.disabled = true;
+  msg.textContent = '';
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Buyee-Watch': 'monitor' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
+    return d;
+  } catch (err) {
+    msg.textContent = err.message;
+    return null;
+  } finally {
+    btn.classList.remove('blink');
+    btn.disabled = false;
+  }
+}
+$('addPerson').addEventListener('click', () => {
+  const open = $('personForm').hidden;
+  $('personForm').hidden = !open;
+  $('addPerson').setAttribute('aria-expanded', String(open));
+  $('pMsg').textContent = '';
+  if (open) $('pName').focus();
+});
+$('personForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const d = await savePost($('pSave'), $('pMsg'), '/monitor/person', { name: $('pName').value, email: $('pEmail').value });
+  if (!d) return;
+  $('pName').value = $('pEmail').value = '';
+  $('personForm').hidden = true;
+  $('addPerson').setAttribute('aria-expanded', 'false');
+  $('pMsg').textContent = d.existing ? d.name + ' already has a list here. It is open now.' : d.name + ' is added ✓';
+  await load();
+  openDetail(d.id);
+});
+$('watchFor').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!ui.detail) return;
+  const id = ui.detail.id;
+  const d = await savePost($('wSave'), $('wMsg'), '/monitor/watch', { owner: id, link: $('wLink').value });
+  if (!d || !ui.detail || ui.detail.id !== id) return;
+  $('wLink').value = '';
+  $('wMsg').textContent = (d.existing ? 'Already on the list, reminders are on ✓ ' : 'Watching ✓ ') + d.auction;
+  await refreshDetail();
+  load();
+});
+
+// New Home link and Delete this person (v0.7.66). The panel asks first; its button blinks until the server
+// is done. Deleting needs the person's first name typed in, so a slip on the wrong card does nothing.
+const ask = { kind: '', id: '', word: '' };
+const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+function closeAsk() {
+  ask.kind = '';
+  $('ask').hidden = true;
+}
+function showAsk({ title, text, go = '', danger = false, word = '', steps = false, gmail = '', no = 'Cancel' }) {
+  ask.word = word;
+  $('askTitle').textContent = title;
+  $('askText').textContent = text;
+  $('askSteps').hidden = !steps;
+  $('askType').hidden = !word;
+  $('askWord').textContent = word;
+  $('askName').value = $('askMsg').textContent = '';
+  $('askGo').hidden = !go;
+  $('askGo').textContent = go;
+  $('askGo').disabled = Boolean(word);
+  $('askGo').classList.toggle('danger', danger);
+  $('askGmail').hidden = !gmail;
+  if (gmail) $('askGmail').href = gmail; else $('askGmail').removeAttribute('href');
+  $('askNo').textContent = no;
+  $('ask').hidden = false;
+}
+async function openAsk(kind) {
+  const id = ui.detail.id;
+  const c = ui.data.customers.find((x) => x.id === id);
+  Object.assign(ask, { kind, id });
+  if (kind === 'link') {
+    showAsk({ title: 'New Home link for ' + c.name + '?', text: 'Every old link stops working at once, also one saved on their phone. Their next digest brings the new link.', go: 'Make a new link' });
+    return $('askGo').focus();
+  }
+  const title = 'Delete ' + c.name + '?';
+  showAsk({ title, text: 'Checking what is kept…' });
+  try {
+    const r = await fetch('/monitor/person/' + encodeURIComponent(id), { cache: 'no-store' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
+    if (ask.kind !== 'delete' || ask.id !== id) return; // closed, or another card, while this was loading
+    if (d.master) return showAsk({ title: 'This is your own account', text: 'It is the master account, so it can’t be deleted here.', no: 'OK' });
+    const kept = ['their account', plural(d.items, 'item'), d.bids && plural(d.bids, 'bid plan'), d.picture && 'their picture', d.terms && 'the terms they accepted', d.emails && plural(d.emails, 'saved email')].filter(Boolean);
+    showAsk({ title, text: 'This deletes ' + kept.slice(0, -1).join(', ') + ' and ' + kept[kept.length - 1] + '. It can’t be undone. Backups that still hold them are gone within 60 days.', go: 'Delete for good', danger: true, word: d.first });
+    $('askName').focus();
+  } catch (err) {
+    if (ask.kind === 'delete' && ask.id === id) $('askText').textContent = err.message;
+  }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ask]');
+  if (b && ui.detail && !ui.detail.loading) openAsk(b.dataset.ask);
+});
+$('askNo').addEventListener('click', () => (ui.detail && ui.detail.gone ? closeDetail() : closeAsk()));
+$('askName').addEventListener('input', () => { $('askGo').disabled = !same($('askName').value, ask.word); });
+$('ask').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const { kind, id, word } = ask;
+  if (!kind || $('askGo').hidden || $('askGo').disabled) return;
+  $('askNo').disabled = $('askName').disabled = true;
+  const d = await savePost($('askGo'), $('askMsg'), '/monitor/person/' + (kind === 'link' ? 'link' : 'delete'), { id, name: $('askName').value });
+  $('askNo').disabled = $('askName').disabled = false;
+  if (!d) return;
+  if (kind === 'link') return showAsk({ title: 'Done ✓', text: 'The old links are closed. ' + d.first + ' gets the new one in the next digest.', no: 'OK' });
+  ui.deleted.add(id);
+  ui.data.customers = ui.data.customers.filter((c) => c.id !== id);
+  ui.detail = { id, gone: true, items: [] };
+  $('watchFor').hidden = true;
+  render();
+  renderDetail();
+  showAsk({ title: word + ' is deleted ✓', text: 'One step is left for you: the emails in your Gmail Sent folder. This server can’t delete email.', steps: true, gmail: d.gmail, no: 'Close' });
 });
 
 // "Send test" in a customer's sheet (v0.7.18): emails that summary now, marked [TEST].

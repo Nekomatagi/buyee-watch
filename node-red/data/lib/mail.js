@@ -8,6 +8,7 @@ const KIND_LABEL = {
   '5m': '⏰ 5 min left',
   extended: '🔁 Extended',
   jump: '📈 Price jump',
+  move: '🔨 New bid',
 };
 
 function fmtTime(iso, timeZone) {
@@ -24,6 +25,11 @@ function fmtTime(iso, timeZone) {
 
 function yen(n) {
   return '¥' + Math.round(n).toLocaleString('en-US');
+}
+
+// One line under every email with baht in it, so nobody wonders which rate it is.
+function rateLine(rate) {
+  return rate ? 'Baht at Buyee’s rate, ¥1 = ฿' + rate.toFixed(5) + '.' : '';
 }
 
 function baht(n, rate) {
@@ -51,10 +57,14 @@ const SOFT = '#f6f6f3';
 const PEACH = '#fdebd0';
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
 const bidsText = (n) => (n === 1 ? '1 bid' : (n || 0) + ' bids');
-const HEAD = { '1h': '1 hour left', '15m': '15 minutes left', '5m': '5 minutes left', extended: 'Extended', jump: 'Price jump', ended: 'Ended' };
+const HEAD = { '1h': '1 hour left', '15m': '15 minutes left', '5m': '5 minutes left', extended: 'Extended', jump: 'Price jump', move: 'New bid', ended: 'Ended' };
 // Subjects start with the emoji and the time left, like "⏰ 5 min left — …" (CEO, 2 Dec, v0.7.21).
-const SHORT = { '1h': '⏰ 1 hour left', '15m': '⏰ 15 min left', '5m': '⏰ 5 min left', extended: '⏳ Extended', jump: '📈 Price jump', ended: '🏁 Ended' };
-const LEVEL_SAYS = { normal: 'Normal: 5 minutes before the end', high: 'High: 1 hour, 15 and 5 minutes before the end, extended, final price' };
+const SHORT = { '1h': '⏰ 1 hour left', '15m': '⏰ 15 min left', '5m': '⏰ 5 min left', extended: '⏳ Extended', jump: '📈 Price jump', move: '🔨 New bid', ended: '🏁 Ended', snipe: '⚠️ Snipe at risk' };
+const LEVEL_SAYS = {
+  low: 'Low: only the 4 daily digests',
+  normal: 'Normal: digests, 1 hour and 5 minutes before the end, big price jumps',
+  high: 'High: every movement, from each new bid to the final price',
+};
 
 function hm(t) {
   return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(t));
@@ -104,7 +114,30 @@ function productName(t) {
     }
     break;
   }
-  return s || cleanTitle(t);
+  // Too little left (e.g. a title that is one big [tag]): keep the cleaned title (v0.7.36).
+  return (s.replace(/[^\p{L}\p{N}]/gu, '').length >= 3 ? s : '') || cleanTitle(t).replace(/^[\s\[\]【】()]+/, '');
+}
+
+// Search words to find the same product again: brand + model ("YAMAHA GB-100"), else the first
+// 3 words of the product name (v0.7.36, CEO: a library of unsold items to search again).
+function searchKeyword(t) {
+  const NOISE = /^(used|new|junk|shipping|information|immediate|sale|starting|tested|working|rare|vintage|retro|showa|set|bulk|lot|this|these|is|are|a|an|the|of|item|items|bundle)$/i;
+  // A title written as a sentence ("This is a bundle of four Dragon Ball figures"): start at the thing.
+  const plain = productName(t).replace(/^(this|these|it)\s+(is|are)\s+(an?\s+|the\s+)?((bundle|set|lot|collection|pair)\s+of\s+)?((\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+)?/i, '');
+  const tok = plain.split(/[\s/|]+/).map((w) => w.replace(/^[\[\]【】()"'!*#:;,.]+|[\[\]【】()"'!*#:;,.]+$/g, '')).filter((w) => /[\p{L}\p{N}]/u.test(w));
+  const isBrand = (w, nx) => BRANDS.includes(w.toLowerCase()) || BRANDS.includes((w + ' ' + (nx || '')).toLowerCase()) || /^[A-Z][A-Z&-]{2,}$/.test(w);
+  const isModel = (w, k) => /\d/.test(w) && !/^\d+-?[a-z]+$/i.test(w) && (/[A-Za-z]/.test(w) || k > 1); // "GB-100", "Q10"; not "61-Key"
+  for (let i = 0; i < Math.min(tok.length, 8); i++) {
+    if (NOISE.test(tok[i]) || !isBrand(tok[i], tok[i + 1])) continue;
+    for (let j = i + 1; j <= i + 3 && j < tok.length; j++) {
+      if (/^(with|and|for|of|the|in|from)$/i.test(tok[j])) break; // "CMX II with YMC2": stop at "with"
+      if (isModel(tok[j], j - i)) return tok.slice(i, j + 1).filter((w, k, all) => k === 0 || w.toLowerCase() !== all[0].toLowerCase()).join(' ');
+    }
+  }
+  // No model number: the first brand and the 2 words after it, else the first 3 real words.
+  const i = tok.findIndex((w, k) => !NOISE.test(w) && BRANDS.includes(w.toLowerCase()));
+  const from = i >= 0 ? i : Math.max(0, tok.findIndex((w) => !NOISE.test(w)));
+  return tok.slice(from, from + 3).join(' ');
 }
 function shortTitle(t, max = 48) {
   const s = productName(t);
@@ -165,7 +198,7 @@ function tiles(list) {
       .map(
         (r) =>
           '<tr>' +
-          r.map((x, k) => '<td width="50%" style="padding:' + (k === 0 ? '0 5px 0 0' : '0 0 0 5px') + '"><div style="padding:12px;border-radius:12px;background:' + SOFT + '"><div style="font-size:12px;color:' + MUTE + '">' + esc(x[0]) + '</div><div style="font-size:17px;font-weight:700;color:' + INK + '">' + esc(x[1]) + '</div></div></td>').join('') +
+          r.map((x, k) => '<td width="50%" style="padding:' + (k === 0 ? '0 5px 0 0' : '0 0 0 5px') + '"><div style="padding:12px 14px;border-radius:' + look.R.box + ';background:' + SOFT + '"><div style="font-size:12px;color:' + MUTE + '">' + esc(x[0]) + '</div><div style="font-size:17px;font-weight:700;color:' + INK + '">' + esc(x[1]) + '</div></div></td>').join('') +
           (r.length === 1 ? '<td width="50%"></td>' : '') +
           '</tr>'
       )
@@ -198,11 +231,11 @@ function metricsBlock(kind, m, rate) {
 
 // item: stored record merged with fresh data.
 // opts: rate (yen→baht), prevPrice (jumps), stopUrl (pause link), history (price rows), now, level.
-function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', priorityUrl = null, history = null, now = Date.now(), level = '' } = {}) {
+function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', priorityUrl = null, history = null, now = Date.now(), level = '', similar = null } = {}) {
   const title = cleanTitle(item.title_en || item.title_ja) || item.auction_id;
   const ended = kind === 'ended';
   const price = ended ? Number(item.final_price || item.price) || 0 : Number(item.price) || 0;
-  const noBids = !ended && !item.bids && kind !== 'jump';
+  const noBids = !ended && !item.bids && kind !== 'jump' && kind !== 'move';
   const unsold = ended && !item.bids; // ended with 0 bids: nobody bought it (v0.7.19)
   const endMs = new Date(item.end_time).getTime();
   const t = typeof now === 'number' ? now : new Date(now).getTime();
@@ -225,10 +258,13 @@ function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', p
     '<div style="font-family:' + FONT + ';max-width:600px;margin:0 auto;color:' + INK + '">',
     look.header(t), // same header as the summaries (v0.7.21)
     pics[0]
-      ? '<a href="' + buyee + '" style="display:block;margin-top:14px"><img src="' + esc(pics[0]) + '" width="600" alt="" style="width:100%;max-width:600px;height:auto;border-radius:16px;display:block;background:' + SOFT + '"></a>'
+      ? '<a href="' + buyee + '" style="display:block;margin-top:14px"><img src="' + esc(pics[0]) + '" width="600" alt="" style="width:100%;max-width:600px;height:auto;box-sizing:border-box;border:' + look.R.edge + ';border-radius:' + look.R.card + ';display:block;background:' + SOFT + '"></a>'
       : '',
     // Orange text only, centred, italic (CEO, 2 Dec, v0.7.21).
     noBids ? '<div style="margin-top:16px;text-align:center;color:' + ORANGE + ';font-style:italic;font-size:15px;line-height:21px;font-weight:600">No bids yet · you could win it at ' + esc(yen(price) + baht(price, rate)) + '</div>' : '',
+    kind === 'snipe'
+      ? '<div style="margin-top:16px;padding:14px 18px;border-radius:' + look.R.card + ';background:#fdecea;color:#7a1a12;font-size:15px;line-height:22px"><b>The price is ' + esc(yen(price)) + ', at or over your sniper max ' + esc(yen(item.bid_max)) + '.</b><br>Buyee cancels a sniper bid when someone bids higher before it fires. Raise your max on Buyee (then on your Home page), or let it go.</div>'
+      : '',
     '<div style="font-size:21px;line-height:26px;font-weight:700;letter-spacing:-0.2px;margin-top:16px">' + esc(title) + '</div>',
     lines[0] && !ended ? '<div style="font-size:15px;line-height:21px;color:' + MUTE + ';margin-top:4px">' + esc(lines[0]) + '</div>' : '',
     ended ? '<div style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:' + MUTE + ';margin-top:16px">' + (unsold ? 'Not sold · no bids' : 'Final price') + '</div>' : '',
@@ -237,25 +273,26 @@ function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', p
     '<div style="font-size:15px;line-height:22px;color:' + MUTE + ';margin-top:4px">' +
       (ended
         ? bidsText(item.bids) + (m && m.extensions.count ? ' · extended ' + m.extensions.count + '×' : '') + ' · ended ' + look.timePair(endMs) + (m && m.extensions.count ? ' <span style="color:' + MUTE + '">(planned ' + hm(m.extensions.planned) + ')</span>' : '')
-        : bidsText(item.bids) + (prevPrice != null ? ' · was ' + yen(prevPrice) + ' an hour ago' : '')) +
+        : bidsText(item.bids) + (prevPrice != null ? ' · was ' + yen(prevPrice) + (kind === 'move' ? ' before this bid' : ' an hour ago') : '')) +
       '</div>',
+    ended ? '' : worthBlock(similar, price, rate),
     ended
       ? ''
-      : '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;background:' + SOFT + ';border-radius:14px"><tr><td style="padding:14px 16px">' +
+      : '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;background:' + SOFT + ';border-radius:' + look.R.card + '"><tr><td style="padding:14px 18px">' +
         '<div style="font-size:16px;font-weight:700">Ends in ' + duration(minsLeft * 60000) + ' · ' + look.timePair(endMs) + '</div>' +
         '<div style="font-size:13px;color:' + MUTE + ';margin-top:2px">' + look.dayIn(endMs, 'Asia/Bangkok') + (item.auto_extend ? ' · late bids add 5 minutes' : '') +
         (kind === 'extended' ? '<br>The auction was extended (自動延長).' : '') + '</div></td></tr></table>',
     '<a href="' + buyee + '" style="display:block;margin-top:20px;text-align:center;background:' + ORANGE + ';color:#141414;text-decoration:none;font-weight:700;font-size:17px;line-height:52px;border-radius:999px">' + (ended ? 'See the result on Buyee ↗' : 'Open on Buyee ↗') + '</a>',
     !ended && stopUrl
-      ? '<a href="' + esc(stopUrl) + '" style="display:block;margin-top:10px;text-align:center;border:1px solid #dcdcd6;color:' + INK + ';text-decoration:none;font-weight:600;font-size:15px;line-height:46px;border-radius:999px">Pause alerts until it ends</a>'
+      ? '<a href="' + esc(stopUrl) + '" style="display:block;margin-top:10px;text-align:center;border:1px solid ' + LINE + ';color:' + INK + ';text-decoration:none;font-weight:600;font-size:15px;line-height:46px;border-radius:999px">Pause alerts until it ends</a>'
       : '',
     !ended && priorityUrl
       ? '<div style="margin-top:12px;text-align:center;font-size:13px;line-height:20px;color:' + MUTE + '">Priority for this item&nbsp; ' + look.prioButtons(level, priorityUrl) + '</div>'
       : '',
     !ended && pics.length > 1
       ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;table-layout:fixed"><tr>' +
-        pics.slice(1, 4).map((u) => '<td style="padding:0 3px 0 0"><a href="' + esc(u) + '"><img src="' + esc(u) + '" width="100%" alt="" style="width:100%;height:78px;object-fit:cover;border-radius:10px;display:block"></a></td>').join('') +
-        (pics.length > 4 ? '<td style="padding:0"><a href="' + buyee + '" style="display:block;height:78px;line-height:78px;text-align:center;border-radius:10px;background:#e4e4de;color:' + INK + ';font-weight:700;text-decoration:none">+' + (pics.length - 4) + '</a></td>' : '') +
+        pics.slice(1, 4).map((u) => '<td style="padding:0 3px 0 0"><a href="' + esc(u) + '"><img src="' + esc(u) + '" width="100%" alt="" style="width:100%;height:78px;object-fit:cover;box-sizing:border-box;border:' + look.R.edge + ';border-radius:' + look.R.box + ';display:block"></a></td>').join('') +
+        (pics.length > 4 ? '<td style="padding:0"><a href="' + buyee + '" style="display:block;height:78px;line-height:78px;text-align:center;border-radius:' + look.R.box + ';background:#e4e4de;color:' + INK + ';font-weight:700;text-decoration:none">+' + (pics.length - 4) + '</a></td>' : '') +
         '</tr></table>'
       : '',
     metricsBlock(kind, m && m.points > 1 ? m : null, rate),
@@ -271,10 +308,28 @@ function buildEmail(kind, item, { rate = null, prevPrice = null, stopUrl = '', p
       : '',
     '<div style="margin-top:28px;padding:16px 0 8px;border-top:1px solid ' + LINE + ';font-size:13px;line-height:20px;color:' + MUTE + '">' +
       (ended ? 'This is the last email for this auction.' : (level && LEVEL_SAYS[level] ? 'Priority ' + LEVEL_SAYS[level] + '. Change it with the blue buttons, here or in your summary email.' : '')) +
+      (rate ? '<br>' + rateLine(rate) : '') +
       '<br>You get this because you watch this item on Buyee. Auction ' + esc(item.auction_id) + '.</div>',
     '</div>',
   ];
   return { subject, html: html.filter(Boolean).join('\n'), preheader };
+}
+
+// "What it's worth" (v0.7.49): what the same brand + model sold for before, from the price archive.
+// Shown only with 2+ sold auctions that share the model number, so it is a real price, not a guess.
+function worthBlock(sim, price, rate) {
+  if (!sim || !sim.n || !sim.yen) return '';
+  const money = (v) => (rate ? '฿' + Math.round(v * rate).toLocaleString('en-US') : yen(v));
+  const now = Number(price) || 0;
+  const where = now < sim.yen.low ? 'Now below the usual range' : now > sim.yen.high ? 'Now above the usual range' : 'Now inside the usual range';
+  return (
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;border:1px solid ' + LINE + ';border-radius:' + look.R.card + '"><tr><td style="padding:14px 18px">' +
+    '<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:' + MUTE + '">What it\'s worth</div>' +
+    '<div style="font-size:17px;line-height:24px;font-weight:700;margin-top:4px">Similar sold for ' + money(sim.yen.median) + '</div>' +
+    '<div style="font-size:14px;line-height:21px;color:' + MUTE + ';margin-top:2px">Usual range ' + money(sim.yen.low) + '–' + money(sim.yen.high) +
+    ' · ' + sim.n + ' sold · ' + esc(sim.q) + '<br>' + where + (sim.n < 5 ? ' (few sales so far)' : '') + '</div>' +
+    '</td></tr></table>'
+  );
 }
 
 function encodeHeader(s) {
@@ -338,4 +393,4 @@ function createMailer({ clientId, clientSecret, refreshToken, address, fetchImpl
   return { send };
 }
 
-module.exports = { buildEmail, buildRaw, createMailer, fmtTime, cleanTitle, productName };
+module.exports = { searchKeyword, buildEmail, buildRaw, createMailer, fmtTime, cleanTitle, productName, rateLine };

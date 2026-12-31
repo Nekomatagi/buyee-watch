@@ -7,8 +7,9 @@ const { createJobs } = require('../node-red/data/lib/jobs');
 const M = 60e3;
 const S = 1e3;
 
-function setup(items, { pages, now = new Date('2026-12-02T10:00:00Z'), mailFails = 0, listFailures = 0, title = 'Test item', archive = null } = {}) {
+function setup(items, { pages, now = new Date('2026-12-02T10:00:00Z'), mailFails = 0, listFailures = 0, title = 'Test item', archive = null, aiDown = false } = {}) {
   const clock = { t: now };
+  const aiCalls = { n: 0 };
   const updates = { n: 0 };
   const listFails = { n: listFailures };
   const db = { items: items.map((i) => ({ ...i })), history: [] };
@@ -36,14 +37,14 @@ function setup(items, { pages, now = new Date('2026-12-02T10:00:00Z'), mailFails
       if (p instanceof Error) throw p;
       return { title: 'テスト', price: 1000, bids: 0, status: 'running', imageUrls: [], ...p };
     },
-    ai: { translateTitle: async () => title, summarize: async () => 'Line 1\nLine 2', summarizeJa: async () => '1行\n2行' },
+    ai: { translateTitle: async () => title, summarizeBoth: async () => (aiCalls.n++, aiDown ? Promise.reject(new Error('connect ECONNREFUSED')) : { en: 'Line 1\nLine 2', ja: '1行\n2行' }) },
     mailer: { send: async (m) => { if (fails > 0) { fails--; throw new Error('Gmail down'); } sent.push(m); } },
     sleep: async () => {},
     now: () => clock.t,
     logger: { info: (ev, d) => logs.push({ ev, ...d }), warn: (ev, d) => logs.push({ ev, ...d }), error: (ev, d) => logs.push({ ev, ...d }) },
   });
   const advance = (ms) => (clock.t = new Date(clock.t.getTime() + ms));
-  return { jobs, db, reads, sent, logs, clock, advance, updates };
+  return { jobs, db, reads, sent, logs, clock, advance, updates, aiCalls };
 }
 
 const iso = (d) => new Date(d).toISOString();
@@ -176,8 +177,9 @@ test('tick: price jump against the price at the start of the hour', async () => 
   advance(10 * M);
   price = 2600; // +73%, +1,100 yen
   await jobs.tick();
-  assert.equal(sent.length, 0, 'price-jump emails are paused (v0.7.22)');
-  assert.ok(logs.some((l) => l.ev === 'price.jump' && l.from === 1500 && l.to === 2600 && l.pct === 73), 'but every jump is logged');
+  // v0.7.40: a jump is logged for the digests, and High / no-owner items also get it right away.
+  assert.ok(logs.some((l) => l.ev === 'price.jump' && l.from === 1500 && l.to === 2600 && l.pct === 73), 'every jump is logged');
+  assert.ok(sent.some((m) => m.subject.startsWith('📈 Price jump')), 'price-jump email');
 });
 
 test('tick: a failed read waits at least a minute; a bad new link becomes an error', async () => {
@@ -309,19 +311,35 @@ test('stats: today\'s counts survive a restart (same Thai day only)', () => {
   assert.equal(old.stats().reads, 0);
 });
 
-test('alert level: a Low customer gets "5 min left" but not "1 hour left"; Normal gets both', async () => {
+test('priorities (v0.7.40): Low gets no alert emails, Normal gets "1 hour left", High gets it too', async () => {
   const end = '2026-12-02T10:30:00.000Z'; // 30 minutes after the test clock
-  const owner = (level) => ({ expand: { owner: { email: level + '@example.com', alert_level: level } } });
+  const owner = (p) => ({ expand: { owner: { email: p + '@example.com', priority: p } } });
   const s = setup(
-    [
-      { id: 'r1', auction_id: 'x1', status: 'running', end_time: end, alert_1h: true, alert_5m: true, notified_1h_for: '', ...owner('low') },
-      { id: 'r2', auction_id: 'x2', status: 'running', end_time: end, alert_1h: true, alert_5m: true, notified_1h_for: '', ...owner('normal') },
-    ],
+    ['low', 'normal', 'high'].map((p, k) => ({ id: 'r' + k, auction_id: 'x' + k, status: 'running', end_time: end, alert_1h: true, alert_5m: true, notified_1h_for: '', ...owner(p) })),
     { pages: () => ({ endTime: end }) }
   );
   await s.jobs.tick();
-  assert.deepEqual(s.sent.map((m) => m.to), ['normal@example.com']);
+  assert.deepEqual(s.sent.map((m) => m.to).sort(), ['high@example.com', 'normal@example.com']);
   assert.equal(s.db.items[0].notified_1h_for || '', ''); // not marked: if Low changes to Normal in time, it still goes out
+});
+
+test('High: a new bid sends "New bid" (at most every 30 minutes); Normal does not', async () => {
+  const end = '2026-12-02T14:00:00.000Z';
+  let bids = 1;
+  const owner = (p) => ({ expand: { owner: { email: p + '@example.com', priority: p } } });
+  const s = setup(
+    ['normal', 'high'].map((p, k) => ({ id: 'r' + k, auction_id: 'x' + k, status: 'running', price: 1000, bids: 1, end_time: end, alert_1h: true, alert_5m: true, ...owner(p) })),
+    { pages: () => ({ price: 900 + bids * 100, bids, endTime: end }) }
+  );
+  await s.jobs.tick();
+  bids = 2;
+  s.advance(10 * M);
+  await s.jobs.tick();
+  bids = 3;
+  s.advance(10 * M);
+  await s.jobs.tick();
+  const moves = s.sent.filter((m) => m.subject.startsWith('🔨 New bid'));
+  assert.deepEqual(moves.map((m) => m.to), ['high@example.com'], 'one, not two: 30-minute limit');
 });
 
 test('ended: one "final price" email when a watched auction ends (Normal and All only)', async () => {
@@ -370,16 +388,18 @@ test('Yahoo closed the page (HTTP 500) after the end: item ends with the last pr
   const kept = [];
   const archive = { record: async (item, o) => kept.push({ id: item.auction_id, price: item.final_price, source: o.source }) };
   const e500 = Object.assign(new Error('Yahoo returned HTTP 500 for x1'), { status: 500 });
-  const { jobs, db, reads, logs, advance } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 9100, bids: 83, end_time: '2026-12-02T09:59:00Z', next_check_at: '' }], { pages: { x1: e500 }, archive });
+  const { jobs, db, reads, logs, advance } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 9100, bids: 83, end_time: '2026-12-02T09:45:00Z', next_check_at: '' }], { pages: { x1: e500 }, archive });
+  // v0.7.68: 5 answers over about 1.5 hours before the last price is used, also long after the end.
+  for (const wait of [1, 5, 20, 60]) { await jobs.tick(); assert.equal(db.items[0].status, 'running'); advance(wait * M); }
   await jobs.tick();
   assert.equal(db.items[0].status, 'ended');
   assert.equal(db.items[0].final_price, 9100);
   assert.equal(db.items[0].next_check_at, '');
   assert.deepEqual(kept, [{ id: 'x1', price: 9100, source: 'last seen' }]);
-  assert.equal(logs.filter((l) => l.ev === 'item.error').length, 0, 'no error line');
+  assert.equal(logs.filter((l) => l.ev === 'item.error').length, 4, 'one line per failed try');
   advance(60 * M);
   await jobs.tick();
-  assert.equal(reads.length, 1, 'never read again');
+  assert.equal(reads.length, 5, 'never read again');
 });
 
 test('HTTP 500 before the end is still an error and is tried again (v0.7.24)', async () => {
@@ -407,4 +427,55 @@ test('Japanese 2 lines: made for a new item; old items catch up only far from th
   await jobs.tick();
   assert.equal(db.items[0].summary_ja, '1行\n2行');
   assert.ok(!db.items[1].summary_ja, 'last 30 min: no extra AI call');
+});
+
+test('final price (v0.7.42): after a 500 just after the end, it tries again before saving "last seen"', async () => {
+  let fail = true;
+  const e500 = () => Object.assign(new Error('Yahoo returned HTTP 500 for x1'), { status: 500 });
+  const { jobs, db, advance } = setup([{ id: 'r1', auction_id: 'x1', status: 'running', price: 9100, bids: 83, end_time: '2026-12-02T09:59:00Z', next_check_at: '' }], {
+    pages: () => (fail ? e500() : { price: 9800, bids: 85, status: 'ended', endTime: '2026-12-02T09:59:00Z' }),
+  });
+  await jobs.tick();
+  assert.equal(db.items[0].status, 'running', 'not closed yet: try again');
+  fail = false;
+  advance(2 * M);
+  await jobs.tick();
+  assert.equal(db.items[0].status, 'ended');
+  assert.equal(db.items[0].final_price, 9800, 'the real final price, not the last one seen');
+});
+
+test('evening rush (v0.7.42): 20 HTTP 500s in 5 minutes slow the reader down', async () => {
+  const e500 = () => Object.assign(new Error('Yahoo returned HTTP 500'), { status: 500 });
+  const rows = Array.from({ length: 22 }, (_, k) => ({ id: 'r' + k, auction_id: 'x' + k, status: 'running', price: 1000, bids: 1, end_time: '2026-12-02T20:00:00Z', next_check_at: '' }));
+  const { jobs, logs } = setup(rows, { pages: () => e500() });
+  await jobs.tick();
+  assert.ok(logs.some((l) => l.ev === 'yahoo.slow_down' && /busy/.test(String(l.why))), 'slowed down');
+});
+
+test('summaries (v0.7.56): one model call per new item, never repeated; Ollama off = try later, not every read', async () => {
+  const end = '2026-12-02T20:00:00.000Z';
+  const page = { x1252813999: { endTime: end }, x2: { endTime: end } };
+  const ok = setup([{ id: 'r1', url: 'https://buyee.jp/item/jdirectitems/auction/x1252813999', auction_id: '', status: 'new' }], { pages: page });
+  await ok.jobs.tick();
+  assert.equal(ok.db.items[0].summary_en, 'Line 1\nLine 2');
+  assert.equal(ok.db.items[0].summary_ja, '1行\n2行');
+  assert.equal(ok.aiCalls.n, 1, 'English and Japanese from one call');
+  ok.advance(60 * M);
+  for (let k = 0; k < 5; k++) { await ok.jobs.tick(); ok.advance(10 * M); }
+  assert.equal(ok.aiCalls.n, 1, 'never again');
+
+  // An old item that was asked before but came back empty: not asked again.
+  const old = setup([{ id: 'r2', auction_id: 'x2', status: 'running', price: 1000, bids: 0, end_time: end, next_check_at: '', title_en: 'B', summary_en: '', summary_ja: '', summary_tries: 2 }], { pages: page });
+  await old.jobs.tick();
+  assert.equal(old.aiCalls.n, 0);
+
+  // Ollama off when the item is new: the item is still set up; asked again after 30 minutes, not every read.
+  const off = setup([{ id: 'r3', url: 'https://buyee.jp/item/jdirectitems/auction/x1252813999', auction_id: '', status: 'new' }], { pages: page, aiDown: true });
+  await off.jobs.tick();
+  assert.equal(off.db.items[0].status, 'running');
+  assert.ok(off.logs.some((l) => l.ev === 'ai.error' && l.tool === 'Ollama'));
+  const n = off.aiCalls.n;
+  off.advance(10 * M);
+  await off.jobs.tick();
+  assert.equal(off.aiCalls.n, n, 'not within 30 minutes');
 });

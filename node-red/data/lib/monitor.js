@@ -19,7 +19,8 @@ const MB = 1024 * 1024;
 const DAY = 86400000;
 const RECENT_DAYS = 7;
 const ACTIVE = new Set(['new', 'running']);
-const FEED_EVENTS = new Set(['item.added', 'email.sent', 'item.ended']);
+const FEED_EVENTS = new Set(['item.added', 'email.sent', 'item.ended', 'item.relisted']);
+const DIGEST_NAME = { 'summary-morning': 'Morning', 'summary-noon': 'Midday', 'summary-evening': 'Evening', 'summary-night': 'Night' };
 const ITEM_FIELDS = 'id,owner,auction_id,status,alert_1h,alert_5m,alert_jump,priority,title_en,title_ja,price,bids,end_time,created';
 const USER_FIELDS = 'id,email,name,created,alert_level,priority';
 const MAX_SHARED = 200;
@@ -28,6 +29,7 @@ const ID_RE = /^[a-z0-9]{15}$/;
 
 const alertsOn = (i) => Boolean(i.alert_1h || i.alert_5m || i.alert_jump);
 const { cleanTitle } = require('./mail');
+const { pastEnds, markRelisted } = require('./relist');
 const titleOf = (i) => cleanTitle(i.title_en || i.title_ja) || i.auction_id; // no seller stars (v0.7.22)
 const ms = (d) => (d ? new Date(d).getTime() : NaN);
 // PocketBase stores dates as "2026-12-02 06:00:00.000Z"; filters compare them as text.
@@ -59,7 +61,7 @@ function createEventTail(logDir, hours = 24) {
   let events = [];
 
   function keep(e) {
-    if (FEED_EVENTS.has(e.ev)) return { t: e.t, lvl: e.lvl, ev: e.ev, kind: e.kind, auction: e.auction, owner: e.owner, to: e.to, title: e.title, price: e.price, final_price: e.final_price, upcoming: e.upcoming, ended: e.ended };
+    if (FEED_EVENTS.has(e.ev)) return { t: e.t, lvl: e.lvl, ev: e.ev, kind: e.kind, auction: e.auction, owner: e.owner, to: e.to, title: e.title, price: e.price, final_price: e.final_price, upcoming: e.upcoming, ended: e.ended, relisted: e.relisted };
     if (e.lvl === 'error') return { t: e.t, lvl: e.lvl, ev: e.ev };
     return null;
   }
@@ -120,7 +122,7 @@ function emailOwner(e, ownersOf, maskOwners) {
 }
 
 // Builds everything the overview shows. Pure: data in, summary out (easy to test).
-function summarize({ users, items, events, stats, storage, version, uptimeSec, t }) {
+function summarize({ users, items, events, stats, storage, version, uptimeSec, t, terms = {} }) {
   // Two Google accounts can have the same name: then the masked address tells them apart.
   const nameCount = new Map();
   for (const u of users) if (u.name) nameCount.set(u.name, (nameCount.get(u.name) || 0) + 1);
@@ -164,14 +166,17 @@ function summarize({ users, items, events, stats, storage, version, uptimeSec, t
       joined: u.created || '',
       watching: watching.length,
       alertsOff: active.length - watching.length,
-      normal: watching.filter((i) => levelOf(u, 'normal', i) === 'normal').length, // v0.7.31
-      high: watching.filter((i) => levelOf(u, 'normal', i) === 'high').length,
+      low: watching.filter((i) => levelOf(u, 'low', i) === 'low').length, // v0.7.40
+      normal: watching.filter((i) => levelOf(u, 'low', i) === 'normal').length, // v0.7.31
+      high: watching.filter((i) => levelOf(u, 'low', i) === 'high').length,
+      back: watching.filter((i) => i.relisted_at).length, // comebacks (v0.7.65)
       ended7d: mine.filter((i) => i.status === 'ended').length,
       errors: mine.filter((i) => i.status === 'error').length,
       shared: watching.filter((i) => ownersOf.get(i.auction_id).size > 1).length,
       emails24h: sentBy.get(u.id) || 0,
-      level: u.id ? LEVELS[levelOf(u, 'normal')].name : '', // the customer's default priority (v0.7.21)
+      level: u.id ? LEVELS[levelOf(u, 'low')].name : '', // the customer's default priority (v0.7.21)
       lastAdded,
+      terms: u.id && terms[u.id] ? { version: terms[u.id].version, at: terms[u.id].at } : null, // accepted terms (v0.7.48)
       next: next ? { auction: next.auction_id, title: titleOf(next), price: next.price || 0, bids: next.bids || 0, end: next.end_time } : null,
     };
   };
@@ -209,7 +214,7 @@ function summarize({ users, items, events, stats, storage, version, uptimeSec, t
     const live = list.filter((i) => ACTIVE.has(i.status) && alertsOn(i) && ms(i.end_time) > t);
     if (!live.length) continue;
     const i = live[0];
-    endingNext.push({ auction, title: titleOf(i), price: i.price || 0, bids: i.bids || 0, end: i.end_time, owners: live.map((x) => label(byId.get(x.owner))) });
+    endingNext.push({ auction, title: titleOf(i), price: i.price || 0, bids: i.bids || 0, end: i.end_time, back: Boolean(i.relisted_at), owners: live.map((x) => label(byId.get(x.owner))) });
   }
   endingNext.sort((a, b) => ms(a.end) - ms(b.end));
 
@@ -223,7 +228,7 @@ function summarize({ users, items, events, stats, storage, version, uptimeSec, t
       const o = e.ev === 'email.sent' ? emailOwner(e, ownersOf, maskOwners) : e.owner;
       const who = o != null ? label(byId.get(o)) : [...(ownersOf.get(e.auction) || [])].map((id) => label(byId.get(id))).join(', ') || '–';
       const summary = /^summary-/.test(e.kind || '');
-      const title = summary ? (e.kind === 'summary-morning' ? 'Morning' : 'Evening') + ' summary · ' + (e.upcoming || 0) + ' ending, ' + (e.ended || 0) + ' ended' : list[0] ? titleOf(list[0]) : e.title || e.auction || '';
+      const title = summary ? (DIGEST_NAME[e.kind] || 'Digest') + (DIGEST_NAME[e.kind] ? ' digest' : '') + ' · ' + (e.upcoming || 0) + ' ending, ' + (e.ended || 0) + ' ended' + (e.relisted ? ', ' + e.relisted + ' came back' : '') : list[0] ? titleOf(list[0]) : e.title || e.auction || '';
       return { t: e.t, ev: e.ev, kind: e.kind || '', auction: e.auction || '', title, who, price: e.final_price || e.price || 0 };
     });
 
@@ -237,6 +242,7 @@ function summarize({ users, items, events, stats, storage, version, uptimeSec, t
       customers: users.length,
       watching: active.filter(alertsOn).length,
       auctions: new Set(active.map((i) => i.auction_id)).size,
+      back: active.filter((i) => alertsOn(i) && i.relisted_at).length,
       shared: shared.filter((s) => ACTIVE.has(s.status)).length,
       emails24h: events.filter((e) => e.ev === 'email.sent').length,
       errors24h: events.filter((e) => e.lvl === 'error').length,
@@ -252,7 +258,7 @@ function summarize({ users, items, events, stats, storage, version, uptimeSec, t
   };
 }
 
-function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, version = '?', now = () => new Date(), uptime = () => process.uptime(), cacheMs = 15000 }) {
+function createMonitor({ pb, jobs, fx, sent = null, terms = () => ({}), logDir, dataDir, diskPath, version = '?', now = () => new Date(), uptime = () => process.uptime(), cacheMs = 5000 }) { // 5 s: near real time (v0.7.41)
   const tail = createEventTail(logDir);
   let sizes = { at: 0, value: null };
   let cache = { at: 0, value: null, pending: null };
@@ -272,11 +278,13 @@ function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, v
 
   async function build(t) {
     const since = pbDate(t - RECENT_DAYS * DAY);
-    const [users, items] = await Promise.all([
+    const [users, items, past] = await Promise.all([
       pb.list('users', { sort: 'created', fields: USER_FIELDS }),
       pb.list('items', { filter: 'status = "new" || status = "running" || status = "error" || end_time >= "' + since + '"', sort: 'end_time', fields: ITEM_FIELDS }),
+      pastEnds(pb, t),
     ]);
-    const rate = fx ? await fx().catch(() => null) : null; // JPY -> THB, cached 12 h by index.js
+    markRelisted(items, past);
+    const rate = fx ? await fx().catch(() => null) : null; // JPY -> THB at Buyee's rate (fx.js)
     const out = summarize({
       users,
       items,
@@ -286,8 +294,10 @@ function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, v
       version,
       uptimeSec: Math.round(uptime()),
       t,
+      terms: (() => { try { return terms() || {}; } catch { return {}; } })(),
     });
     out.rate = rate;
+    out.rateInfo = fx && fx.info ? await fx.info().catch(() => null) : null; // from Buyee, or an estimate (v0.7.44)
     return out;
   }
 
@@ -320,16 +330,17 @@ function createMonitor({ pb, jobs, fx, sent = null, logDir, dataDir, diskPath, v
       sort: 'end_time',
       fields: ITEM_FIELDS + ',image_url',
     });
+    if (owner) markRelisted(items, await pastEnds(pb, t, owner));
     const user = owner ? (await pb.list('users', { filter: 'id = "' + owner + '"', fields: USER_FIELDS }).catch(() => []))[0] : null;
     return {
       id: owner,
       // What we emailed this customer, last 7 days (copies kept since v0.7.22).
       emails: sent ? sent.list({ owner, days: 7 }).map((e) => ({ day: e.day, id: e.id, t: e.t, kind: e.kind, subject: e.subject, auction: e.auction })) : [],
-      items: items.map((i) => ({ id: i.id, auction: i.auction_id, title: titleOf(i), price: i.price || 0, bids: i.bids || 0, end: i.end_time, status: i.status, alerts: alertsOn(i), prio: levelOf(user, 'normal', i), added: i.created, img: /^https:\/\//.test(i.image_url || '') ? i.image_url : '' })),
+      items: items.map((i) => ({ id: i.id, auction: i.auction_id, title: titleOf(i), price: i.price || 0, bids: i.bids || 0, end: i.end_time, status: i.status, back: Boolean(i.relisted_at), alerts: alertsOn(i), prio: levelOf(user, 'low', i), added: i.created, img: /^https:\/\//.test(i.image_url || '') ? i.image_url : '' })),
     };
   }
 
-  // The blue Normal / High buttons in a customer's sheet (v0.7.21). Choosing one also turns alerts on.
+  // The blue Low / Normal / High buttons in a customer's sheet (v0.7.21, Low since v0.7.40). Choosing one also turns alerts on.
   async function setPriority(id, p) {
     if (!ID_RE.test(String(id || '')) || !LEVELS[p]) throw Object.assign(new Error('Unknown item or priority'), { status: 400 });
     await pb.update('items', id, { priority: p, alert_1h: true, alert_5m: true, alert_jump: true });

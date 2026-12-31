@@ -1,4 +1,4 @@
-# Watch server (v0.7.35)
+# Watch server (v0.7.68)
 
 Collects price history for the app's **Watch** tab and sends Gmail alerts.
 Private: keep this folder in the private repo only.
@@ -109,21 +109,24 @@ Change the limits in `.env`: `LOG_KEEP_DAYS`, `LOG_MAX_MB`.
   - **Watchdog:** every 5 minutes; restarts the server if it stops answering (`logs\watchdog.txt`).
   - **Windows Update:** restarts only between 01:00 and 07:00.
 - **`always-on-undo.cmd`** puts every one of those settings back. **`stop-server.cmd`** stops the server (the watchdog starts it again within 5 minutes).
+- **Wrong price in the archive?** (v0.7.68) `archive.reopen(id)` lets the next final read replace that line; old lines stay in `prices\corrections.jsonl`
+- **No internet:** auctions stay open and nothing is saved until Yahoo really answers. The log says `internet.lost` and `internet.back` once each; for digests `email.waiting` and `email.back`
 - **Downtime email:** after more than 10 minutes offline (sleep, power cut, restart, crash) you get one email with the times.
 - **BIOS (by hand):** `Settings > Platform Power > AC BACK = Always On` and `Tweaker > Advanced CPU Settings > SVM Mode = Enabled`.
 
-## Priorities and summary emails (v0.7.23)
+## Priorities and digests (v0.7.40)
 
 | Priority | Emails |
 |---|---|
-| **Normal** (everyone starts here) | 5 minutes before the end |
-| **High** | 1 hour, 15 and 5 minutes before the end, extended, final price |
+| **Low** (everyone starts here) | Only the 4 digests a day |
+| **Normal** | Low + 1 hour and 5 minutes before the end + big price jumps (at most every 6 h) |
+| **High** | Every movement: 1 hour, 15 and 5 minutes, extended, new bids (at most every 30 min), jumps, final price |
 
-Price-jump emails are paused (v0.7.23); jumps are logged as `price.jump` until a batch email is designed.
+Each customer has a default priority, and each item can have its own: the blue buttons (pale = Low, light = Normal, dark = High) in the digests, the alert emails and the console. The console updates right after a click.
 
-Each customer has a default priority (the box in their summary), and each item can have its own: the two small blue buttons (light = Normal, dark = High) next to every item in the summaries, the alert emails and the monitor. The buttons in emails work on this PC (they open 127.0.0.1).
+**Digests** at **08:00, 11:45, 17:30 and 22:30** Thai time: what ends next, 📈 price jumps (+30% and ¥1,000 or more), and results (sold first). Change the times with `SUMMARY_TIMES=08:00,11:45,17:30,22:30` in `.env` (exactly 4 times).
 
-Every customer also gets a **summary** at **08:00** and **16:20** Thai time: what ends next and what ended. Change the times with `SUMMARY_TIMES=08:00,16:20` in `.env`. See a customer's summary without sending it: open their card in the monitor → "Summary email: morning · evening", or send it now with "Send test".
+**Baht** is shown at Buyee's own rate (v0.7.44): the extension reads it from a price Buyee shows on a page you already have open, e.g. "7,000 YEN (1,566.81฿)". Until then (or after 36 hours without a report) it is the market rate + the last markup learned from Buyee (start: 5.8%, `BUYEE_FX_MARKUP` in `.env`). Every email with baht says the rate; the console footer says where it came from.
 
 ## Customer monitor (v0.7.7)
 
@@ -135,19 +138,29 @@ Open **`Open monitor.url`** in the server folder (or http://127.0.0.1:1880/monit
 - **Click a customer** for their full list (watching, alerts off, ended in the last 7 days), with search.
 - Many customers: search and sort, 12 cards at a time. The page stays fast: it loads live items and the last 7 days only, and one customer's list only when opened.
 - Top right: **฿ THB / ¥ JPY** (baht by default) and the theme dot (Dark → Paper white → Red, like the app). Both are remembered.
-- Emails are masked (m***@gmail.com). Refreshes every 30 s. Read-only.
+- Emails are masked (m***@gmail.com). Refreshes every 10 s.
+- **Delete this person** (v0.7.66): in their sheet. Shows what is kept, asks for their first name, then deletes everything about them on this PC. Do the last step yourself: their emails in the server Gmail's Sent folder and Trash (the button opens the right search). Not deleted at once: the event log (masked, 90 days) and snapshots (60 days). If you ever put back an old database, delete the person again.
+- **New Home link** (v0.7.66): in their sheet. Closes every Home link they have (`data\home-links.jsonl`); the next digest has the new one. The Low / Normal / High and Stop alerts buttons in old emails keep working: they can only change alerts, not show the list.
+- **Ended auctions**: the price archive in `C:\BuyeeWatchData` (prices, one photo each, 2-line summaries). Filters: sold, not sold, **Low start (¥1–1,000)**, category. For low-start items it shows how the price climbed: 1 day, 1 hour and 5 minutes before the end, and the median for all of them (v0.7.43). These are the prices we saw at read times, not every single bid.
 
 ## Snapshots and rollback
 
 - **`snapshot.cmd`**: saves one snapshot folder: `code.zip` (code), `db.zip` (database) and `pc\` (power plan, sleep, startup task). Optional Windows restore point (asks for admin). Make one **before every change**.
 - **Where:** picked automatically: another internal disk if the PC has one (one broken disk can't take both), otherwise `D:\buyee-watch-snapshots`. Never a USB disk. The window shows the folder; it's kept in `data\snapshot-settings.json` (edit it to change).
-- **How long:** 60 days (the newest 3 are always kept). `history.log` in that folder lists every snapshot.
+- **How long:** 60 days. The update task cleans up once a day (v0.7.66; the last result is in `data\old-copies.txt`). The newest 3 snapshots keep their code, but not their database copy. A database that a rollback set aside in `data\` goes after 60 days too. `history.log` in the snapshot folder lists every snapshot.
 - **`rollback.cmd`**: lists the snapshots and puts the code back (and the database, if you say so). It saves the current state first, so a rollback can be undone too.
 - Never in a snapshot: `.env`, Google key files, logs, programs in `bin\`.
 
 ## Day to day
 
 - **Install an update from Claude:** Claude puts the new files in `update\`. Double-click **`install-update.cmd`** and click **Yes**: it takes a snapshot, copies the files in, restarts the server and checks it. A copy of each installed update stays in `updates-installed\`.
+- **The public address repairs itself (v0.7.66):** every 15 minutes the update task asks dns.google if the PC's public name still exists. If not (it can go missing after a restart), it runs `public-links.ps1` again: only `/alerts`, `/ext` and `/home`. Last result: `data\public-address.txt`. Funnel switched off by you stays off. Tailscale must be connected: turn on **Preferences > Run unattended** once, so it also connects before anyone signs in to Windows.
+- **MASTER view (v0.7.53):** `data\roles.json` = `{"master": ["<main account email or user id>"]}`. That account's Home shows every account's auctions (one row per auction, name tags, account chips); priority buttons only on its own items.
+- **Home page (v0.7.51):** `/home?u=<user>&s=<signature>` (`lib/home.js` + `home.html`), opened from the button in every digest (only when `PUBLIC_URL` is https). Data `/home/data`, lookup `/home/worth`, priority `POST /home/priority`, photos `/home/img/…`, all checked against the signed link. Public through Funnel: `public-links.cmd` (or the update task's public-links action) adds `/home`.
+- **Bid steps (v0.7.50):** each ended auction keeps the change-only steps we read (`prices/YYYY/YYYY-MM.steps.jsonl`, `[seconds before end, price, bids]`); Ended auctions shows a step line and what the last hour / 5 min added. Yahoo's bid list (`/jp/show/bid_hist`) is disallowed by robots.txt, so it is never read.
+- **What it's worth (v0.7.49):** console section that searches the price archive (`GET /monitor/worth?q=`, `lib/worth.js`): middle price, usual range, cheapest/highest, sold count, each sale with its photo. Alert emails get a "Similar sold for" box when 2+ auctions with the same model number sold.
+- **Friends on their own PC (v0.7.48):** the extension reaches the server through `/ext` (Tailscale Funnel; sign-in and own items only). Invite a Google account by adding its email to `data\allowed-emails.json` (`{"emails": ["friend@gmail.com"]}`); it must accept the terms (v1) in the extension before adding items. Acceptances: `data\terms-accepted.jsonl`. Store zip: `npm run pack-extension`.
+- **Install from your phone (v0.7.45):** once, at home, double-click **`remote-update.cmd`** and click **Yes**. From then on the console (Tailscale, also on the iPhone) shows **Update ready · Install** when Claude has put an update in `update\`. Tap it: within a minute the PC takes a snapshot, copies, restarts and checks. If the new version does not start, it goes back to the snapshot by itself. **Roll back** is under Server health > Updates. Remove with `remote-update.cmd undo`.
 - Restart (after changing `.env`, `check-rules.json` or code): double-click `restart-server.cmd` and click **Yes** on the Windows admin prompt. The server runs "before sign-in", so a normal window may not stop it.
 - Logs (Docker): `docker compose logs -f node-red`
 - Update: `docker compose up -d --build`

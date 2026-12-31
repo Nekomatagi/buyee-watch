@@ -222,7 +222,7 @@ test('15 minutes email: subject and level line', () => {
   const e = mail.buildEmail('15m', { auction_id: 'x1', title_en: 'Canon IXY 200 red compact camera', price: 12400, bids: 23, end_time: new Date(Date.now() + 15 * 60e3).toISOString(), status: 'running' }, { rate: 0.2124, level: 'high' });
   assert.equal(e.subject, '⏰ 15 min left — ¥12,400 · Canon IXY 200 red compact camera');
   assert.match(e.html, /Ends in 15 min/);
-  assert.match(e.html, /High: 1 hour, 15 and 5 minutes before the end/);
+  assert.match(e.html, /High: every movement/);
 });
 
 test('final price email for 0 bids says "Not sold" (v0.7.19)', () => {
@@ -250,4 +250,34 @@ test('product name first in subjects (v0.7.23): no seller codes, tags or "Starti
   for (const [title, name] of cases) assert.equal(mail.productName(title), name);
   const e = mail.buildEmail('5m', { auction_id: 'x1', title_en: cases[0][0], price: 12500, bids: 9, end_time: new Date(Date.now() + 5 * 60e3).toISOString(), status: 'running' }, {});
   assert.match(e.subject, /^⏰ 5 min left — ¥12,500 · SEIKO 8F56-0040 /);
+});
+
+test('Ollama (v0.7.56): ONE call gives English and Japanese; the listing is cleaned and seller facts written out', async () => {
+  const ai = require('../node-red/data/lib/ai');
+  const L = require('./fixtures/listings.json');
+  const seiko = ai.listingText(L[7]);
+  assert.match(seiko, /Seller facts: does not work; no returns/, '不動 = does not work');
+  assert.doesNotMatch(seiko, /代引き手数料/, 'payment talk is dropped');
+  const gb = ai.listingText(L[1]);
+  assert.match(gb, /Seller facts: not tested; sold as junk/);
+  assert.doesNotMatch(gb, /クリックポスト|240円/, 'shipping table is dropped');
+  assert.ok(ai.listingText(L[0]).length < 700, 'short: only about the item');
+  const bodies = [];
+  const answer = { en1: 'Seiko Chronos watch; does not work.', en2: 'Scratches; no returns.', ja1: 'セイコーの腕時計。動きません。', ja2: '傷あり、返品不可。' };
+  const fetchImpl = async (u, o) => (bodies.push({ u, b: JSON.parse(o.body) }), { ok: true, json: async () => ({ message: { content: JSON.stringify(answer) } }) });
+  const out = await ai.summarizeBoth(L[7], { url: 'http://o', model: 'm', fetchImpl });
+  assert.deepEqual(out, {
+    en: 'Seiko Chronos watch; does not work.\nScratches; no returns. [does not work · no returns]',
+    ja: 'セイコーの腕時計。動きません。\n傷あり、返品不可。 [不動 · 返品不可]',
+  }, 'seller facts as tags at the end, from keywords');
+  assert.equal(bodies.length, 1, 'one call');
+  assert.equal(bodies[0].u, 'http://o/api/chat');
+  assert.equal(bodies[0].b.options.temperature, 0);
+  assert.deepEqual(bodies[0].b.format.required, ['en1', 'en2', 'ja1', 'ja2']);
+  assert.equal(bodies[0].b.messages[2].role, 'assistant', 'a worked example first');
+  // Wrong language: that part stays empty, and nobody asks again.
+  const bad = async () => ({ ok: true, json: async () => ({ message: { content: JSON.stringify({ ...answer, en1: '腕時計です。' }) } }) });
+  assert.equal((await ai.summarizeBoth(L[7], { url: 'http://o', model: 'm', fetchImpl: bad })).en, '[does not work · no returns]', 'wrong language: only the tags');
+  assert.equal(ai.withTags('A doll.', []), 'A doll.', 'no facts: no brackets');
+  await assert.rejects(ai.summarizeBoth(L[7], { url: 'http://o', model: 'm', fetchImpl: async () => ({ ok: false, status: 500 }) }), /Ollama HTTP 500/);
 });

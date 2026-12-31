@@ -1,9 +1,9 @@
 // Buyee Watch – background worker.
 // Listens for Buyee's own watch-list requests (sent when YOU click the watch button)
 // and copies the auction ID to your list on the watch server.
-// It never calls Buyee itself and reads nothing else from your browsing.
+// It never calls Buyee itself. From Buyee pages it only learns Buyee's baht rate (v0.1.7, see content.js).
 
-import { SERVER, ID_RE, getAuth, saveAuth, secondsLeft, signIn, pictureSaved } from './shared.js';
+import { base, pb, errorText, ID_RE, getAuth, saveAuth, secondsLeft, signIn, pictureSaved, isTester, rememberError } from './shared.js';
 
 const BUYEE_API = 'https://buyee.jp/api/v1/watch_list/';
 const FILTER = { urls: [BUYEE_API + 'add*', BUYEE_API + 'remove*'] };
@@ -61,9 +61,23 @@ chrome.webRequest.onCompleted.addListener((d) => {
   pending.delete(d.requestId);
   if (!p) return;
   if (d.statusCode !== 200) return note('Buyee did not accept the watch change for ' + p.id + ' (' + d.statusCode + ')', true);
-  const job = p.action === 'add' ? addItem(p.id) : stopAlerts(p.id);
-  job.catch((e) => note(e.message, true));
+  handle(p).catch((e) => note(e.message, true));
 }, FILTER);
+
+async function handle(p) {
+  if (await isTester()) return testerItem(p);
+  return p.action === 'add' ? addItem(p.id) : stopAlerts(p.id);
+}
+
+// Tester mode (v0.2.2): the same clicks, kept only in this browser. Nothing goes to the server.
+async function testerItem({ action, id }) {
+  if (!ID_RE.test(id)) return note('Skipped ' + id + ' (only Yahoo auctions for now)');
+  const { testItems = [] } = await chrome.storage.local.get('testItems');
+  const rest = testItems.filter((i) => i.id !== id);
+  if (action === 'add') rest.unshift({ id, at: new Date().toISOString() });
+  await chrome.storage.local.set({ testItems: rest.slice(0, 100) });
+  return note((action === 'add' ? 'Test list: added ' : 'Test list: removed ') + id);
+}
 
 chrome.webRequest.onErrorOccurred.addListener((d) => pending.delete(d.requestId), FILTER);
 
@@ -80,6 +94,29 @@ chrome.runtime.onMessage.addListener((msg) => {
   }
 });
 
+// Buyee's baht rate (v0.1.7): one yen/baht pair Buyee showed. Sent when it changes, or every 6 hours,
+// only while signed in. Buyee changes its rate once a day, so this is a few small messages a day.
+chrome.runtime.onMessage.addListener((msg) => {
+  if (!msg || msg.type !== 'buyeeRate') return;
+  sendRate(msg.yen, msg.baht).catch(() => {});
+});
+
+async function sendRate(yen, baht) {
+  if (!(yen >= 1000) || !(baht > 0)) return;
+  const rate = Math.round((baht / yen) * 1e6) / 1e6;
+  const { rateSent } = await chrome.storage.local.get('rateSent');
+  if (rateSent && rateSent.rate === rate && Date.now() - rateSent.at < 6 * 3600e3) return;
+  // Quiet: never opens the sign-in page for this; skips when not signed in or the sign-in is old.
+  const a = await getAuth();
+  if (!a || secondsLeft(a.token) < 60) return;
+  const res = await fetch((await base()) + '/fx/buyee', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: a.token },
+    body: JSON.stringify({ yen, baht }),
+  });
+  if (res.ok) await chrome.storage.local.set({ rateSent: { rate, at: Date.now() } });
+}
+
 // ---- watch server ----
 
 async function auth() {
@@ -89,7 +126,7 @@ async function auth() {
     throw new Error('Please sign in first. The sign-in page is open.');
   }
   if (secondsLeft(a.token) < 2 * 86400) {
-    const res = await fetch(SERVER + '/api/collections/users/auth-refresh', { method: 'POST', headers: { Authorization: a.token } });
+    const res = await fetch((await pb()) + '/api/collections/users/auth-refresh', { method: 'POST', headers: { Authorization: a.token } });
     if (!res.ok) {
       await chrome.storage.local.remove('auth');
       chrome.tabs.create({ url: 'welcome.html' });
@@ -105,15 +142,20 @@ async function auth() {
 async function api(a, path, method = 'GET', body) {
   let res;
   try {
-    res = await fetch(SERVER + path, {
+    res = await fetch((await pb()) + path, {
       method,
       headers: { 'Content-Type': 'application/json', Authorization: a.token },
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new Error('Cannot reach the watch server. Is it running on this PC?');
+    throw new Error('Cannot reach the watch server. Check your internet.');
   }
-  if (!res.ok) throw new Error('Watch server said ' + res.status + ': ' + (await res.text()).slice(0, 120));
+  // Terms not accepted yet (v0.2.0): open the page with the tick box.
+  if (res.status === 428) {
+    chrome.tabs.create({ url: 'welcome.html' });
+    throw new Error('Please accept the terms first. The page is open.');
+  }
+  if (!res.ok) throw new Error(await errorText(res));
   return res.status === 204 ? null : res.json();
 }
 
@@ -157,6 +199,7 @@ async function stopAlerts(id) {
 // ---- small status log + badge ----
 
 async function note(text, isError = false) {
+  if (isError) await rememberError(text);
   const { log = [] } = await chrome.storage.local.get('log');
   log.unshift({ at: new Date().toISOString(), text, error: isError });
   await chrome.storage.local.set({ log: log.slice(0, 20) });
@@ -164,3 +207,7 @@ async function note(text, isError = false) {
   await chrome.action.setBadgeText({ text: isError ? '!' : '+1' });
   if (!isError) setTimeout(() => chrome.action.setBadgeText({ text: '' }), 4000);
 }
+
+// Anything unexpected is kept for "Report a problem" (v0.2.2).
+self.addEventListener('unhandledrejection', (e) => rememberError('Unexpected: ' + ((e.reason && e.reason.message) || e.reason)));
+self.addEventListener('error', (e) => rememberError('Unexpected: ' + e.message));
